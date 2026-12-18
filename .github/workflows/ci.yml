@@ -114,3 +114,101 @@ jobs:
           name: screenshots
           path: ${{ github.workspace }}/tmp/screenshots
           if-no-files-found: ignore
+
+  deploy_staging:
+    name: Deploy to staging
+    needs: [ scan_ruby, scan_js, lint, test ]
+    # Only a push to main deploys; pull requests stop after the checks above.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://staging-open-book.nleffers.dev
+    # One staging deploy at a time. A deploy that's running is never cancelled. A newer run waits, and
+    # an even newer one takes its place in the queue, so only the latest commit is deployed next.
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      # .kamal/secrets.staging reads config/credentials/staging.key, and config/deploy.yml logs in with
+      # ~/.ssh/openbook_deploy. The host keys are the ones verified for each server (docs/deploying.md).
+      - name: Write the deploy key, the servers' host keys and staging's key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS }}
+          RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/openbook_deploy
+          chmod 600 ~/.ssh/openbook_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+          printf '%s' "$RAILS_MASTER_KEY" > config/credentials/staging.key
+
+      - name: Build, push and deploy
+        env:
+          KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: bin/kamal deploy -d staging
+
+  deploy_production:
+    name: Deploy to production
+    needs: deploy_staging
+    # Only a push to main deploys; pull requests stop after the checks above.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://open-book.nleffers.dev
+    # One production deploy at a time. A deploy that's running is never cancelled. A newer run waits, and
+    # an even newer one takes its place in the queue, so only the latest commit is deployed next.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      # .kamal/secrets.production reads config/credentials/production.key, and config/deploy.yml logs in with
+      # ~/.ssh/openbook_deploy. The host keys are the ones verified for each server (docs/deploying.md).
+      - name: Write the deploy key, the servers' host keys and production's key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS }}
+          RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/openbook_deploy
+          chmod 600 ~/.ssh/openbook_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+          printf '%s' "$RAILS_MASTER_KEY" > config/credentials/production.key
+
+      - name: Deploy the image staging got (no rebuild)
+        env:
+          KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: bin/kamal deploy -d production --skip-push
