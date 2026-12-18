@@ -92,11 +92,16 @@ If the old instance still exists, unassign the reserved IP from it first.
 
 ### 3. Forget the old host key (Mac)
 
-The new server has a new SSH host key, so SSH warns that it changed. Here that's expected:
+The new server has a new SSH host key, so SSH warns that it changed. Here that's expected. Kamal
+connects by hostname, so forget the key under both names:
 
 ```
 ssh-keygen -R <reserved IP>
+ssh-keygen -R staging-open-book.nleffers.dev   # or open-book.nleffers.dev
 ```
+
+After step 4, add the new key under the hostname again, checking it matches the one SSH accepted
+under the IP. `docs/deploying.md` has the commands.
 
 ### 4. Run the setup script (Mac)
 
@@ -131,7 +136,9 @@ restart, and a new kernel needs it anyway. Then check:
 
 ### 6. Deploy
 
-Deploy the app again with Kamal (#9). Kamal requests a new HTTPS certificate on a fresh server.
+Run `bin/kamal setup -d staging` (or `-d production`); see `docs/deploying.md`. Kamal requests a new
+HTTPS certificate on a fresh server. The Postgres data was on the old server, so the database starts
+empty unless it's restored from a backup (#30).
 
 ## By hand, outside the script
 
