@@ -30,7 +30,8 @@ them out of the image.
 | `active_record_encryption` (`primary_key`, `deterministic_key`, `key_derivation_salt`) | Encrypts chapter text in the database | In its credentials | In its credentials | Fixed, non-secret values in `development.rb` and `test.rb` | Same as test |
 | Postgres password (`postgres_password`) | The app's database login, and the password the Postgres accessory is created with | In its credentials | In its credentials | `postgres` (local Compose container) | `postgres` (CI's own container) |
 | Image registry token | Pushing and pulling the app's image in `ghcr.io` | A classic token with only `write:packages`, in the Mac's Keychain (below) | Same | — | The deploy jobs use the GitHub Actions token (`packages: write`) |
-| Resend API key | Sending email | #12 | #12 | — | — |
+| Resend API key (`resend_api_key`) | Sending email, as the SMTP password | In its credentials | In its credentials | — | — |
+| `mail_allowlist` | The only addresses staging may email. Kept here because the repo is public. | In its credentials | — | — | — |
 | Deploy SSH key | Kamal logging in as `deploy` | `~/.ssh/openbook_deploy` (#6) | Same | — | `DEPLOY_SSH_KEY` in each GitHub environment |
 
 CI's checks (scans, lint, tests) run without any staging or production secret. Only the two deploy
@@ -57,16 +58,14 @@ pull it. Each server saves that login in `/home/deploy/.docker/config.json`. So 
 one that's safe to leave on a server: a classic token with only the `write:packages` scope, which
 uploads and downloads packages and can't delete them or touch repos or account settings.
 
-- **Why not the GitHub CLI's token:** it was used at first (#9), and staging ended up holding a
-  token that could read and delete repos and add SSH keys to the account. That token was revoked
-  with `gh auth logout` (Dec 18).
+- **Why not the GitHub CLI's token:** it can do far more than handle packages, and every server
+  would hold a copy of it (decision record 0003).
 - **Why classic:** GitHub's container registry only accepts classic tokens.
 - **Creating it:** https://github.com/settings/tokens/new?scopes=write:packages. GitHub's form ticks
-  `repo` automatically when `write:packages` is picked; untick it. The current token has no expiry
-  date (decision record 0003).
+  `repo` automatically when `write:packages` is picked; untick it.
 - **Storing it:** `security add-generic-password -a nleffers -s open-book-ghcr -w` prompts for it.
   `.kamal/secrets-common` reads it back with `security find-generic-password ... -w`.
-- **Replacing it** (if it leaks, or to add an expiry): make a new one the same way, replace the
+- **Replacing it:** make a new one the same way, replace the
   Keychain item (`security delete-generic-password -a nleffers -s open-book-ghcr`, then add it again)
   and deploy each environment; Kamal saves the new login on the servers. Then delete the old token on
   GitHub's tokens page. Until then, the old copy saved on the servers still works.
@@ -74,6 +73,29 @@ uploads and downloads packages and can't delete them or touch repos or account s
   after a CI deploy, the login saved on the servers is an expired token. That token can only push to
   a package the repo has access to: `open_book`'s package settings, under "Manage Actions access",
   give this repo the Write role (#10).
+
+## The Resend keys
+
+Email goes out through Resend's SMTP server, from `open-book-mail.nleffers.dev`
+(`config/environments/production.rb`). Staging and production each have their own API key, with
+**Sending access** limited to that domain. A leaked key could send email as Open Book, but couldn't
+read or change anything in the Resend account.
+
+Where email goes in each environment:
+
+| Environment | What happens to an email |
+|---|---|
+| Production | Sent to its recipient |
+| Staging | Sent only if every recipient is under `mail_allowlist` in staging's credentials. Otherwise it's dropped, and the log says "Email not sent". With no list, nothing is sent (`app/mailers/allowlist_interceptor.rb`). |
+| Development | Written to `tmp/mails`, in a file named after the recipient. Never sent. |
+| Test and CI | Kept in memory for the specs. Never sent. |
+
+- **To add an address to staging's list:** edit staging's credentials (below), commit the encrypted
+  file and deploy.
+- **The daily limit:** Resend's free plan allows 100 emails a day for the whole account, shared by
+  staging, production and any other project on it.
+- **Replacing a key:** create a new one in Resend with the same access, put it in that environment's
+  credentials, deploy, then delete the old key in Resend.
 
 ## In CI
 
@@ -107,6 +129,18 @@ This opens the decrypted file, and Rails encrypts it again when you save and clo
 `--environment production` for production, and leave `--environment` out for development.
 `EDITOR="code --wait"` works too, once VS Code's `code` command is on your PATH.
 
+**If a YAML typo locks you out:** `credentials:edit` loads that environment's settings before it opens
+the file, and those settings read the credentials. So after saving a typo, such as an extra `:`, it
+stops with a YAML error instead of opening the editor. This opens the same file without loading
+those settings:
+
+```
+EDITOR=nano bin/rails encrypted:edit config/credentials/production.yml.enc --key config/credentials/production.key
+```
+
+Fix the line, save, then check that `credentials:edit` opens again. Restoring the file from git also
+gets past the error, but loses any change that wasn't committed.
+
 To make new encryption keys, run `bin/rails db:encryption:init`. It prints an
 `active_record_encryption:` block to paste in. Run it separately for each environment, so their keys
 differ.
@@ -116,9 +150,8 @@ differ.
 The encrypted files are safe in git. The `.key` files aren't in git, so they need a backup of their
 own.
 
-**Where they're backed up:** iCloud Keychain, in the Passwords app, as `Open Book production.key`
-and `Open Book staging.key` (Dec 18, #8). That's separate from the Mac's files, the servers and the
-database backups. If a key changes, update its entry.
+They're backed up outside the repo, separately from the Mac's files, the servers and the database
+backups. If a key changes, update its backup.
 
 Losing `production.key` means losing access to production's credentials. Once there's data, it also
 means the chapter text encrypted with those keys can't be read.
