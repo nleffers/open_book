@@ -111,3 +111,24 @@ production:
     <<: *primary_production
     database: open_book_production_cable
     migrations_paths: db/cable_migrate
+
+# Staging is shaped exactly like production, on its own server (#8). Where the host and password
+# come from is set with the Kamal config (#9).
+staging:
+  primary: &primary_staging
+    <<: *default
+    database: open_book_staging
+    username: open_book
+    password: <%= ENV["OPEN_BOOK_DATABASE_PASSWORD"] %>
+  cache:
+    <<: *primary_staging
+    database: open_book_staging_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_staging
+    database: open_book_staging_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_staging
+    database: open_book_staging_cable
+    migrations_paths: db/cable_migrate

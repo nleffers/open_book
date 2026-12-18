@@ -11,6 +11,9 @@ module OpenBook
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
+    # Open Book doesn't resize images, and the image_processing gem was removed (#32).
+    config.active_storage.variant_processor = :disabled
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
