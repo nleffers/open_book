@@ -9,6 +9,18 @@ RSpec.describe "Password reset", type: :request do
     put password_path(token), params: { password: password, password_confirmation: confirmation }
   end
 
+  it "emails a reset link to a reader who asks for one" do
+    expect { post passwords_path, params: { email_address: "one@example.com" } }
+      .to have_enqueued_mail(PasswordsMailer, :reset).with(user)
+    expect(response).to redirect_to(new_session_path)
+  end
+
+  it "gives the same answer for an unknown address, and sends nothing" do
+    expect { post passwords_path, params: { email_address: "nobody@example.com" } }.not_to have_enqueued_mail
+    expect(response).to redirect_to(new_session_path)
+    expect(flash[:notice]).to eq("Password reset instructions sent (if user with that email address exists).")
+  end
+
   it "changes the password and signs out everywhere" do
     sign_in_as user
     expect { reset("a brand new long password") }.to change { user.sessions.count }.to(0)

@@ -18,7 +18,7 @@ GitHub account.
 
 ## Decision
 
-- Kamal uses a classic GitHub token with only the `write:packages` scope and no expiry date. It's
+- Kamal uses a classic GitHub token with only the `write:packages` scope. It's
   kept in the Mac's Keychain as `open-book-ghcr`. `.kamal/secrets-common` reads it with
   `security find-generic-password`.
 - The GitHub CLI's token was revoked with `gh auth logout`. Staging's saved login was removed, and
@@ -37,8 +37,7 @@ GitHub account.
 
 - A copy taken from a server can upload and download packages, nothing else. It can't delete
   packages, read repos or change account settings.
-- The token never expires, so a copy taken from a server stays valid until the token is revoked by
-  hand. GitHub recommends an expiry; this token was kept without one. Revoking or replacing it is in
+- A copy taken from a server stays valid until the token is revoked. Replacing it is in
   `docs/secrets.md`.
 - The Mac keeps one more secret, in the Keychain.
 - CI (#10) will use the token GitHub Actions gives each run instead. That token can only push to a

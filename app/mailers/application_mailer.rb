@@ -1,4 +1,4 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: "from@example.com"
+  default from: "Open Book <no-reply@open-book-mail.nleffers.dev>"
   layout "mailer"
 end
