@@ -1,6 +1,7 @@
 # 0002. Deploying with Kamal
 
 - Status: Accepted
+- Amended by: [0003](0003-registry-token.md) (the registry token)
 - Date: 2026-12-18
 - Issue: #9
 

@@ -22,7 +22,7 @@ registry:
   server: ghcr.io
   username: nleffers
 
-  # The GitHub CLI's token, read in .kamal/secrets-common.
+  # A token with only write:packages, read in .kamal/secrets-common.
   password:
     - KAMAL_REGISTRY_PASSWORD
 
