@@ -1,0 +1,12 @@
+# Production: bin/kamal deploy -d production
+# Merged over config/deploy.yml.
+servers:
+  web:
+    - open-book.nleffers.dev
+
+proxy:
+  host: open-book.nleffers.dev
+
+env:
+  clear:
+    RAILS_ENV: production

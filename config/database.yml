@@ -96,6 +96,7 @@ test:
 production:
   primary: &primary_production
     <<: *default
+    host: <%= ENV["DB_HOST"] %>
     database: open_book_production
     username: open_book
     password: <%= ENV["OPEN_BOOK_DATABASE_PASSWORD"] %>
@@ -112,11 +113,12 @@ production:
     database: open_book_production_cable
     migrations_paths: db/cable_migrate
 
-# Staging is shaped exactly like production, on its own server (#8). Where the host and password
-# come from is set with the Kamal config (#9).
+# Staging is shaped exactly like production, on its own server (#8). DB_HOST and the password
+# come from the Kamal config (config/deploy.yml, .kamal/secrets.staging).
 staging:
   primary: &primary_staging
     <<: *default
+    host: <%= ENV["DB_HOST"] %>
     database: open_book_staging
     username: open_book
     password: <%= ENV["OPEN_BOOK_DATABASE_PASSWORD"] %>

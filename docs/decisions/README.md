@@ -1,0 +1,41 @@
+# Decision records
+
+Each record explains one decision: what the problem was, what was chosen, what else was considered,
+and what the choice costs. They're written right after the work they describe.
+
+## Records
+
+| No. | Decision | Status |
+|---|---|---|
+| [0001](0001-postgres-and-solid.md) | Postgres with Solid Queue, Cache and Cable | Accepted |
+| [0002](0002-deploying-with-kamal.md) | Deploying with Kamal | Accepted |
+
+## Format
+
+The format is Michael Nygard's architecture decision record, with one section added:
+**Alternatives considered**, so each record answers "why not X?".
+
+- Files live in `docs/decisions/`, named `NNNN-short-title.md`.
+- Numbers go up in the order records are written and are never reused.
+- A record that's replaced stays where it is: its status changes to "Superseded by NNNN", and the new
+  record links back to it.
+
+```markdown
+# NNNN. Title
+
+- Status: Proposed | Accepted | Superseded by NNNN
+- Date: YYYY-MM-DD
+- Issue: #N
+
+## Context
+The problem and the limits the answer had to fit.
+
+## Decision
+What was chosen, in a few sentences.
+
+## Alternatives considered
+Each real option, and why it lost.
+
+## Consequences
+What this makes easier, what it makes harder, and what now has to be done by hand.
+```
