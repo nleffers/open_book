@@ -8,7 +8,8 @@ and what the choice costs. They're written right after the work they describe.
 | No. | Decision | Status |
 |---|---|---|
 | [0001](0001-postgres-and-solid.md) | Postgres with Solid Queue, Cache and Cable | Accepted |
-| [0002](0002-deploying-with-kamal.md) | Deploying with Kamal | Accepted |
+| [0002](0002-deploying-with-kamal.md) | Deploying with Kamal | Accepted, amended by 0003 |
+| [0003](0003-registry-token.md) | A dedicated token for the image registry | Accepted |
 
 ## Format
 
@@ -19,6 +20,8 @@ The format is Michael Nygard's architecture decision record, with one section ad
 - Numbers go up in the order records are written and are never reused.
 - A record that's replaced stays where it is: its status changes to "Superseded by NNNN", and the new
   record links back to it.
+- A record that's changed in part also stays as it is. The new record says "Amends: NNNN", and the
+  old one gets an "Amended by: NNNN" line under its status.
 
 ```markdown
 # NNNN. Title
@@ -26,6 +29,7 @@ The format is Michael Nygard's architecture decision record, with one section ad
 - Status: Proposed | Accepted | Superseded by NNNN
 - Date: YYYY-MM-DD
 - Issue: #N
+- Amends: NNNN            (only when it changes part of an earlier record)
 
 ## Context
 The problem and the limits the answer had to fit.
