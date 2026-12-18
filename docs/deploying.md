@@ -1,14 +1,17 @@
 # Deploying
 
-Open Book deploys with Kamal 2 from the Mac. Staging and production are separate Kamal
-destinations, and every command names one with `-d staging` or `-d production`.
+Open Book deploys with Kamal 2. A merge to `main` deploys to staging from GitHub Actions, and then
+to production once it's approved ("Deploying from CI" below). The Mac can run every command too.
+Staging and production are separate Kamal destinations, and every command names one with
+`-d staging` or `-d production`.
 [Decision record 0002](decisions/0002-deploying-with-kamal.md) explains why.
 
 ## What runs where
 
 | Where | What |
 |---|---|
-| The Mac | Runs `bin/kamal`. Builds the image for amd64 and reads the secrets (`docs/secrets.md`). |
+| GitHub Actions | Deploys after a merge to `main`: builds the image and runs `bin/kamal` (`.github/workflows/ci.yml`) |
+| The Mac | Can run any `bin/kamal` command. Reads the secrets locally (`docs/secrets.md`). |
 | `ghcr.io/nleffers/open_book` | The image, in GitHub's container registry. The package is private. |
 | Each server | Three containers, on a Docker network called `kamal`: `kamal-proxy`, `open_book-db` and the app |
 
@@ -58,8 +61,8 @@ the commit's ID.
 
 ## What a deploy does
 
-1. Builds the image on the Mac for amd64 (the servers are x86 and the Mac is arm64, so the build
-   runs under emulation) and pushes it to `ghcr.io`.
+1. Builds the image for amd64 and pushes it to `ghcr.io`. In CI the runner is x86, so the build is
+   native. On the Mac (arm64) it runs under emulation, which is slower.
 2. On the server: pulls the image and starts the new app container. Its entrypoint runs
    `bin/rails db:prepare`, which creates the databases if they're missing and runs migrations.
 3. `kamal-proxy` checks `/up` on the new container once a second until it answers, then sends
@@ -68,6 +71,38 @@ the commit's ID.
 4. Prunes old containers and images.
 
 The first `setup` on staging took about 5 minutes in all (Dec 18).
+
+## Deploying from CI
+
+The `CI` workflow (`.github/workflows/ci.yml`) has two deploy jobs. They run only on a push to
+`main`, so only after a merge, never for a pull request.
+
+1. **`deploy_staging`** runs once all four checks pass (scans, lint, tests). It builds the image,
+   pushes it, and deploys it to staging: `bin/kamal deploy -d staging`.
+2. **`deploy_production`** runs after staging's deploy succeeds. It waits for approval first. Approve
+   it on the workflow run's page ("Review deployments"). It deploys the same image, without building
+   again: `bin/kamal deploy -d production --skip-push`. The version is the commit's ID, so it's
+   exactly what staging got.
+
+Each job uses a GitHub environment of the same name. The environment holds that server's secrets
+(`docs/secrets.md`), and only `main` may deploy to it. Production's secrets can't be read until the
+job is approved.
+
+**One deploy at a time.** Two things make sure of it:
+
+- Each job is in a `concurrency` group for its environment. A deploy that's running is never
+  cancelled. A newer run waits, and an even newer one takes its place in the queue, so the next
+  deploy is always the latest commit.
+- Kamal takes a lock on the server for every deploy. A deploy from the Mac while CI is deploying
+  (or the other way round) fails straight away with "Deploy lock already in place!" and the lock's
+  details. See them with `bin/kamal lock status -d staging`.
+
+**A stuck lock.** If a deploy is killed partway, for example by cancelling the workflow run, the lock
+can stay behind and every later deploy fails on it. Check nothing is deploying, then
+`bin/kamal lock release -d staging`.
+
+**Deploying from the Mac** still works, with the same commands. The Mac reads the secrets from its
+own files and Keychain, and builds under emulation.
 
 ## Postgres
 
