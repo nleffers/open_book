@@ -7,6 +7,7 @@ page explains how they're set up, and how to rebuild either one from nothing.
 
 |                     | Staging                     | Production                     |
 |---------------------|-----------------------------|--------------------------------|
+| Public name         | `staging-open-book.nleffers.dev` | `open-book.nleffers.dev` |
 | Oracle instance     | `open-book-staging`         | `open-book-production`         |
 | Hostname            | `open-book-staging-vnic`    | `open-book-production-vnic`    |
 | SSH name on the Mac | `open-book-staging`         | `open-book-production`         |
@@ -134,6 +135,14 @@ Deploy the app again with Kamal (#9). Kamal requests a new HTTPS certificate on 
 
 ## By hand, outside the script
 
+- **DNS (Cloudflare, `nleffers.dev`):**
+  - One A record per server, pointing at its reserved IP, set to **DNS only** (grey cloud). Kamal's
+    proxy gets its own certificate from Let's Encrypt, which needs to reach the server directly on
+    port 80.
+  - No AAAA records: the servers have no IPv6 addresses.
+  - The domain's CAA records already allow `letsencrypt.org`.
+  - A rebuilt server keeps its reserved IP, so DNS doesn't change.
+- **Email:** both environments send from `open-book-mail.nleffers.dev` through Resend (set up in #12).
 - **Security list:** the VCN's public subnet allows SSH (22) in, plus TCP 80 and 443 from anywhere.
   Port 80 is needed for Let's Encrypt and for redirecting to HTTPS.
 - **Reboots:** automatic reboots are off (decided Dec 18). When updates need a reboot, the server
