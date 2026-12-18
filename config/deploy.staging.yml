@@ -1,0 +1,13 @@
+# Staging: bin/kamal deploy -d staging
+# Merged over config/deploy.yml.
+servers:
+  web:
+    - staging-open-book.nleffers.dev
+
+proxy:
+  host: staging-open-book.nleffers.dev
+
+env:
+  clear:
+    # Its own Rails environment, so it reads config/credentials/staging.yml.enc (#8).
+    RAILS_ENV: staging
