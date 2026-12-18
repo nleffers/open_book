@@ -24,6 +24,12 @@ RSpec.describe "Sign-up", type: :request do
     expect(response.body).to include("reader@example.com")
   end
 
+  it "returns to the page that was asked for" do
+    get root_path(from: "invite")
+    post registration_path, params: params
+    expect(response).to redirect_to(root_url(from: "invite"))
+  end
+
   it "refuses without the 18+ confirmation" do
     params[:user][:adult_confirmation] = "0"
     expect { post registration_path, params: params }.not_to change(User, :count)

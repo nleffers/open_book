@@ -69,6 +69,10 @@ RSpec.describe User, type: :model do
       expect(build_user(adult_confirmation: nil)).not_to be_valid
     end
 
+    it "can't be skipped by skipping validations" do
+      expect { build_user(adult_confirmation: nil).save!(validate: false) }.to raise_error(ActiveRecord::NotNullViolation)
+    end
+
     it "records when it was given" do
       freeze_time do
         user = build_user.tap(&:save!)
