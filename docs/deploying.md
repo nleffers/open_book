@@ -104,6 +104,52 @@ can stay behind and every later deploy fails on it. Check nothing is deploying, 
 **Deploying from the Mac** still works, with the same commands. The Mac reads the secrets from its
 own files and Keychain, and builds under emulation.
 
+## Rolling back
+
+Rolling back starts an earlier version again, from the image already on the server. It's run from the
+Mac; there's no workflow for it. These steps were tried on staging on Dec 18: back from `7602e5f` to
+`25b657f`, then forward again. Each direction took under a minute.
+
+1. **List the versions you can go back to:**
+
+   ```
+   bin/kamal app containers -d staging
+   ```
+
+   The running container and the stopped ones are listed, each named after its version (the full
+   commit ID). Only versions with a container here are available. Kamal keeps the 5 newest stopped
+   ones and removes the rest when it prunes.
+
+2. **Roll back,** giving the full commit ID:
+
+   ```
+   bin/kamal rollback <commit ID> -d staging
+   ```
+
+3. **Check it:** `bin/kamal app containers -d staging` shows that version running, and
+   `curl -s -o /dev/null -w "%{http_code}\n" https://staging-open-book.nleffers.dev/up` prints `200`.
+
+4. **Go forward again** once the problem is fixed: merge the fix, and CI deploys it. To return to the
+   newer version without a new commit, run `rollback` again with its commit ID.
+
+What a rollback does:
+
+- **No build, no pull, no registry login.** It uses the image that's still on the server.
+- It renames that version's stopped container (adding `_replaced_` and a random suffix) and starts a
+  new container from the same image.
+- **It uses today's settings, not the old version's.** It uploads the current env file, with the
+  current secrets, so the old code runs with the current configuration.
+- kamal-proxy checks `/up` and switches traffic, as in a deploy, and the version that was running is
+  stopped.
+
+Watch out for:
+
+- **Migrations aren't undone.** If the bad version changed the database in a way the old code can't
+  handle, rolling back won't fix it. Reverse the migration first, or fix forward with a new commit.
+- **The next merge to `main` deploys again,** replacing the rollback. Hold merges until the fix is
+  ready.
+- **Production** works the same way, with `-d production`. It hasn't been rolled back yet.
+
 ## Postgres
 
 Deploys don't touch accessories. Postgres keeps running, with its data, across app deploys.
