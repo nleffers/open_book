@@ -1,0 +1,23 @@
+class User < ApplicationRecord
+  has_secure_password
+  has_many :sessions, dependent: :destroy
+
+  normalizes :email_address, with: ->(e) { e.strip.downcase }
+
+  validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+
+  # Passwords follow NIST SP 800-63B-4 for passwords used on their own: at least 15 characters, no
+  # rules about character types, and none found in known breaches. The breach check asks Pwned
+  # Passwords, sending only the first 5 characters of the password's SHA-1 hash. If it can't be
+  # reached, the password is accepted (decision record 0004). has_secure_password already rejects
+  # passwords over 72 bytes, bcrypt's limit. allow_nil skips both checks when the password isn't
+  # being set.
+  validates :password, length: { minimum: 15 }, allow_nil: true
+  validates :password, allow_nil: true,
+    not_pwned: { on_error: :valid, message: "has appeared in a known data breach, so choose a different one" }
+
+  # Open Book is for adults only. Signing up requires ticking "I'm 18 or older", and the time it
+  # was ticked is kept.
+  validates :adult_confirmation, acceptance: { allow_nil: false, message: "is required: Open Book is only for people 18 or older" }, on: :create
+  before_create { self.adult_confirmed_at = Time.current }
+end

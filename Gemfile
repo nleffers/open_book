@@ -20,7 +20,10 @@ gem "tailwindcss-rails"
 gem "jbuilder"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
-# gem "bcrypt", "~> 3.1.7"
+gem "bcrypt", "~> 3.1.7"
+
+# Rejects passwords found in known data breaches, via the Pwned Passwords range API [https://github.com/philnash/pwned]
+gem "pwned", "~> 2.4"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
@@ -65,4 +68,7 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+
+  # Stops specs from making real HTTP requests, and stubs the ones they expect [https://github.com/bblimke/webmock]
+  gem "webmock", "~> 5.1"
 end
