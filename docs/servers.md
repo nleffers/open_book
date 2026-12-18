@@ -46,11 +46,9 @@ these, in order:
    - Keeps automatic security updates on.
 3. **`rpcbind`:** stops and masks it. Only NFS uses it.
 4. **Swap:** a 2 GB swap file, kept at Ubuntu's default swappiness.
-5. **Firewall:** opens ports 80 and 443 above Oracle's reject rule, in both the live rules and
-   `/etc/iptables/rules.v4`.
-6. **Docker:** installs it from Docker's apt repository, with container logs capped at 3 files of
+5. **Docker:** installs it from Docker's apt repository, with container logs capped at 3 files of
    10 MB each.
-7. **The `deploy` user and SSH:**
+6. **The `deploy` user and SSH:**
    - Creates `deploy` with only the deploy key.
    - Turns off root login.
 
@@ -126,13 +124,13 @@ restart, and a new kernel needs it anyway. Then check:
   - `grep 127.0.1.1 /etc/hosts` prints one line, with that name.
 - **Swap:** `swapon --show` lists `/swapfile` at 2G.
 - **`rpcbind`:** `systemctl is-active rpcbind.socket rpcbind.service` prints `inactive` twice.
-- **Firewall:** `sudo iptables -S INPUT` shows ACCEPT rules for ports 80 and 443 above the REJECT.
 - **Docker:** `systemctl is-active docker` prints `active`.
 - **SSH:** `sudo sshd -T | grep permitrootlogin` prints `permitrootlogin no`.
 - **Deploy login, from the Mac:**
   `ssh -i ~/.ssh/openbook_deploy -o IdentitiesOnly=yes deploy@<reserved IP> docker ps` works.
 - **Web ports, from the Mac:** `nc -vz <reserved IP> 80` (and 443) gives "Connection refused"
-  straight away when nothing is deployed yet. A timeout means the security list is blocking it.
+  straight away when nothing is deployed yet: the server's REJECT rule answers. A timeout means the
+  security list is blocking it.
 
 ### 6. Deploy
 
@@ -166,9 +164,14 @@ empty unless it's restored from a backup (#30).
     `99-oracle-compute-infra-datasource.cfg` sets `manage_etc_hosts: localhost`, so this file's name
     has to sort after it.
 - **The `opc` user:** exists, but it's set up to tell anyone who logs in to use `ubuntu` instead.
-- **Firewall:** Oracle's image ends INPUT and FORWARD with a REJECT rule. Docker puts its own
-  forwarding rules ahead of the FORWARD reject, so container ports work. The script never saves the
-  live rules to the file, because once Docker runs, that would save Docker's rules too.
+- **Firewall:** Oracle's image ends INPUT and FORWARD with a REJECT rule, and loads them from
+  `/etc/iptables/rules.v4` at boot.
+  - Web traffic never reaches INPUT. Docker rewrites anything arriving on 80 or 443 to kamal-proxy's
+    container, so it goes through FORWARD, where Docker puts its own rules ahead of the REJECT.
+  - So the script doesn't open 80 or 443 in INPUT. It did at first; those rules carried no traffic
+    and were removed from both servers (Dec 18).
+  - The script never saves the live rules to the file, because once Docker runs, that would save
+    Docker's rules too.
 - **Idle reclaiming:** Oracle may reclaim a free instance that's idle for 7 days. A micro counts as
   idle when CPU at the 95th percentile and network use both stay under 20%. A quiet staging server
   could qualify. Rebuilding from this page is the recovery.
