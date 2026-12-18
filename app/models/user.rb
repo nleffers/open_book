@@ -17,7 +17,8 @@ class User < ApplicationRecord
     not_pwned: { on_error: :valid, message: "has appeared in a known data breach, so choose a different one" }
 
   # Open Book is for adults only. Signing up requires ticking "I'm 18 or older", and the time it
-  # was ticked is kept.
+  # was ticked is kept. Without the tick no time is set, so even a save that skips validations is
+  # refused, by the column's NOT NULL.
   validates :adult_confirmation, acceptance: { allow_nil: false, message: "is required: Open Book is only for people 18 or older" }, on: :create
-  before_create { self.adult_confirmed_at = Time.current }
+  before_create -> { self.adult_confirmed_at = Time.current }, if: -> { adult_confirmation.in?([ "1", true ]) }
 end

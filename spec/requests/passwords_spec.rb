@@ -28,6 +28,19 @@ RSpec.describe "Password reset", type: :request do
     expect(user.reload.authenticate("a brand new long password")).to be_truthy
   end
 
+  it "refuses a link that's invalid" do
+    get edit_password_path("not-a-token")
+    expect(response).to redirect_to(new_password_path)
+    expect(flash[:alert]).to eq("Password reset link is invalid or has expired.")
+  end
+
+  it "refuses a link that has expired" do
+    token
+    travel(user.password_reset_token_expires_in + 1.second) { reset("a brand new long password") }
+    expect(response).to redirect_to(new_password_path)
+    expect(user.reload.authenticate("a brand new long password")).to be(false)
+  end
+
   it "says why when the password is too short" do
     reset("too short")
     expect(response).to have_http_status(:unprocessable_content)
