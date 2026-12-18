@@ -83,8 +83,10 @@ fi
 # --- 2. Packages and automatic security updates -------------------------------------------------
 
 log "Updating packages"
-# Installing iptables-persistent would otherwise offer to save the live rules. They're edited in
-# the file below instead, so it must not.
+# Oracle's image loads its firewall from /etc/iptables/rules.v4 at boot, through iptables-persistent.
+# The live rules must never be saved over that file: once Docker runs, they include Docker's own
+# rules, which would then load at boot before Docker does. So if iptables-persistent is ever
+# installed fresh, it must not offer to save them.
 debconf-set-selections <<'EOF'
 iptables-persistent iptables-persistent/autosave_v4 boolean false
 iptables-persistent iptables-persistent/autosave_v6 boolean false
@@ -134,36 +136,7 @@ if ! swapon --show=NAME --noheadings | grep -qx /swapfile; then
 fi
 grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >>/etc/fstab
 
-# --- 5. Firewall, before Docker ------------------------------------------------------------------
-# Oracle's image ends INPUT with a REJECT and restores /etc/iptables/rules.v4 at boot. The web
-# ports are added above that REJECT, in the file and in the live rules. The live rules are never
-# saved to the file (netfilter-persistent save): once Docker runs, that would also save Docker's
-# own rules, which then come back at boot before Docker does.
-
-log "Checking the firewall"
-rules=/etc/iptables/rules.v4
-reject='-A INPUT -j REJECT --reject-with icmp-host-prohibited'
-[ -f "$rules" ] || die "$rules not found: this doesn't look like Oracle's Ubuntu image"
-grep -qxF -- "$reject" "$rules" || die "Oracle's INPUT REJECT rule isn't in $rules; check the firewall by hand"
-
-for port in 80 443; do
-  rule="-A INPUT -p tcp -m state --state NEW -m tcp --dport $port -j ACCEPT"
-  if ! grep -qxF -- "$rule" "$rules"; then
-    tmp="$(mktemp)"
-    awk -v rule="$rule" -v reject="$reject" '$0 == reject && !done { print rule; done = 1 } { print }' "$rules" >"$tmp"
-    cat "$tmp" >"$rules" # cat, not mv, keeps the file's owner and mode
-    rm -f "$tmp"
-    log "Port $port added to $rules"
-  fi
-  if ! iptables -C INPUT -p tcp -m state --state NEW -m tcp --dport "$port" -j ACCEPT 2>/dev/null; then
-    position="$(iptables -L INPUT --line-numbers -n | awk '$2 == "REJECT" { print $1; exit }')"
-    [ -n "$position" ] || die "no REJECT rule in the live INPUT chain; check the firewall by hand"
-    iptables -I INPUT "$position" -p tcp -m state --state NEW -m tcp --dport "$port" -j ACCEPT
-    log "Port $port opened in the live rules"
-  fi
-done
-
-# --- 6. Docker ----------------------------------------------------------------------------------
+# --- 5. Docker ----------------------------------------------------------------------------------
 # Installed from Docker's own apt repository, as in Docker's Ubuntu install guide. Kamal finds it
 # installed and skips its own install, which would need sudo.
 
@@ -205,7 +178,7 @@ if [ -n "$daemon_changed" ] && [ -n "$docker_was_installed" ]; then
   systemctl restart docker
 fi
 
-# --- 7. The deploy user and SSH -----------------------------------------------------------------
+# --- 6. The deploy user and SSH -----------------------------------------------------------------
 # Kamal logs in as this user. It has no sudo, but it's in the docker group, which is effectively
 # root on this server. What it adds is a key of its own, separate from the admin key.
 
