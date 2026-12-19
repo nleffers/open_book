@@ -2,6 +2,14 @@
 class Chapter < ApplicationRecord
   belongs_to :draft
 
+  scope :viewable, -> { where(viewable: true) }
+  # The writer sees every chapter. A reader only sees the viewable ones.
+  scope :visible_to, ->(user) {
+    where(draft: Draft.where(project: user.projects)).or(viewable.where(draft: Draft.where(project: user.reading)))
+  }
+  # For lists, so they don't load every chapter's text.
+  scope :without_text, -> { select(column_names - [ "body_html" ]) }
+
   # Rails compresses the text with zlib, then encrypts it. The title is encrypted too, so neither can
   # be searched or sorted in the database.
   encrypts :title, :body_html
@@ -14,6 +22,10 @@ class Chapter < ApplicationRecord
 
   # Chapters are only deleted along with their draft.
   before_destroy :refuse_to_be_deleted_alone, unless: :destroyed_by_association
+
+  def display_title
+    title.presence || "Chapter #{position}"
+  end
 
   private
     def refuse_to_be_deleted_alone

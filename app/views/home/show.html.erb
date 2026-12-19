@@ -1,6 +1,13 @@
 <% content_for :title, "Open Book" %>
 
-<div class="w-full">
-  <h1 class="font-bold text-4xl">Open Book</h1>
-  <p class="mt-4 text-gray-700">You're signed in as <%= Current.user.email_address %>.</p>
-</div>
+<h1 class="font-bold text-4xl">Your projects</h1>
+
+<section class="mt-8">
+  <h2 class="font-bold text-2xl">Writing</h2>
+  <%= render "projects", projects: @writing, none: "You haven't written any projects yet." %>
+</section>
+
+<section class="mt-8">
+  <h2 class="font-bold text-2xl">Reading</h2>
+  <%= render "projects", projects: @reading, none: "Nobody has shared a project with you yet." %>
+</section>

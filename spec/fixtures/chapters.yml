@@ -4,6 +4,7 @@ opening:
   position: 1
   title: The Letter
   body_html: <p>The lamp had gone out twice that week.</p>
+  viewable: true
 
 storm:
   draft: first

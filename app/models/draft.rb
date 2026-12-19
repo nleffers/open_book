@@ -4,7 +4,19 @@ class Draft < ApplicationRecord
   belongs_to :project
   has_many :chapters, -> { order(:position) }, dependent: :destroy
 
+  # The writer sees every draft. A reader only sees the ones with something viewable in them.
+  scope :visible_to, ->(user) {
+    where(project: user.projects).or(where(project: user.reading, id: Chapter.viewable.select(:draft_id)))
+  }
+
   before_create :take_the_next_number
+
+  # Makes these chapters viewable, and hides the draft's others.
+  def make_viewable_only(chapter_ids)
+    transaction do
+      chapters.without_text.each { |chapter| chapter.update!(viewable: chapter.id.in?(chapter_ids)) }
+    end
+  end
 
   private
     # Locks the project's row, so two uploads at once can't get the same number.

@@ -1,7 +1,7 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 # Fixtures skip validations, so this short password is fine here; it's what sign_in_as uses.
 
-<% password_digest = BCrypt::Password.create("password") %>
+<% password_digest = BCrypt::Password.create("password", cost: BCrypt::Engine::MIN_COST) %>
 
 one:
   email_address: one@example.com
@@ -10,5 +10,15 @@ one:
 
 two:
   email_address: two@example.com
+  password_digest: <%= password_digest %>
+  adult_confirmed_at: <%= 1.day.ago.to_fs(:db) %>
+
+three:
+  email_address: three@example.com
+  password_digest: <%= password_digest %>
+  adult_confirmed_at: <%= 1.day.ago.to_fs(:db) %>
+
+four:
+  email_address: four@example.com
   password_digest: <%= password_digest %>
   adult_confirmed_at: <%= 1.day.ago.to_fs(:db) %>

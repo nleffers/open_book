@@ -59,13 +59,21 @@ RSpec.describe User, type: :model do
   end
 
   describe "deleting an account" do
-    fixtures :users, :series, :projects, :drafts, :chapters
+    fixtures :users, :series, :projects, :drafts, :chapters, :readerships
 
     it "deletes everything the user wrote, and nothing of anyone else's" do
       other = Project.create!(writer: users(:two), title: "Someone else's novel")
       users(:one).destroy!
       expect(Project.all).to eq([ other ])
       expect([ Series.count, Draft.count, Chapter.count ]).to eq([ 0, 0, 0 ])
+    end
+
+    it "keeps the user's pseudonyms in projects they read, without access or a link to them" do
+      readerships = [ readerships(:reader), projects(:sequel).readerships.create!(user: users(:two)) ]
+      names = readerships.map(&:pseudonym)
+      users(:two).destroy!
+      expect(readerships.map(&:reload)).to all(have_attributes(user: nil, removed_at: be_present))
+      expect(readerships.map(&:pseudonym)).to eq(names)
     end
   end
 

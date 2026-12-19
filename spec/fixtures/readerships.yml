@@ -1,0 +1,11 @@
+# User one writes the novel. Two reads it, three used to, and four has nothing to do with it.
+reader:
+  project: novel
+  user: two
+  pseudonym: Quiet Heron
+
+removed:
+  project: novel
+  user: three
+  pseudonym: Amber Finch
+  removed_at: <%= 1.day.ago.to_fs(:db) %>

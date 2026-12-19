@@ -1,0 +1,26 @@
+<% content_for :title, @project.title %>
+
+<h1 class="font-bold text-4xl"><%= @project.title %></h1>
+
+<% if @project.description.present? %>
+  <p class="mt-4 text-gray-700"><%= @project.description %></p>
+<% end %>
+
+<% if @readership %>
+  <p class="mt-4 text-gray-600">You're reading this as <strong><%= @readership.pseudonym %></strong>.</p>
+<% end %>
+
+<section class="mt-8">
+  <h2 class="font-bold text-2xl">Drafts</h2>
+  <% if @drafts.any? %>
+    <ul class="mt-2">
+      <% @drafts.each do |draft| %>
+        <li class="py-1"><%= link_to "Draft #{draft.number}", project_draft_path(@project, draft.number), class: "underline hover:no-underline" %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-2 text-gray-600">There's nothing to read yet.</p>
+  <% end %>
+</section>
+
+<%= render "readers", project: @project, readerships: @readerships if @readerships %>
