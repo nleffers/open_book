@@ -14,5 +14,10 @@ production: &production
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12
 
+  # Deletes the files of uploads whose conversion was cut off, such as by a crash.
+  clear_left_behind_uploads:
+    command: "Upload.clear_left_behind"
+    schedule: every 10 minutes
+
 staging:
   <<: *production

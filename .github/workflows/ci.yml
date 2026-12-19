@@ -99,6 +99,12 @@ jobs:
         with:
           bundler-cache: true
 
+      # Keep the version the same as in the Dockerfile.
+      - name: Install Pandoc
+        uses: pandoc/actions/setup@v1
+        with:
+          version: "3.15"
+
       - name: Run tests
         env:
           RAILS_ENV: test

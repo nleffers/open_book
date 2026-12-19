@@ -27,6 +27,14 @@ ENV RAILS_ENV="production" \
     BUNDLE_WITHOUT="development:test" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so"
 
+# Throw-away stage that downloads Pandoc, which converts manuscripts. It's the official release because
+# Debian's package is years behind. Keep the version the same as in .github/workflows/ci.yml.
+FROM base AS pandoc
+ARG PANDOC_VERSION=3.15
+ADD --checksum=sha256:b1b952cf00581713d9141f571b1855bc40fc766061ea97e51bba6f48efa0ddac \
+    https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-linux-amd64.tar.gz /tmp/pandoc.tar.gz
+RUN tar -xzf /tmp/pandoc.tar.gz -C /usr/local --strip-components=1
+
 # Throw-away build stage to reduce size of final image
 FROM base AS build
 
@@ -59,6 +67,9 @@ RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
 
 # Final stage for app image
 FROM base
+
+# One program with no other files. Copied first, so a code change doesn't send it to the servers again.
+COPY --from=pandoc /usr/local/bin/pandoc /usr/local/bin/pandoc
 
 # Run and own only the runtime files as a non-root user for security
 RUN groupadd --system --gid 1000 rails && \

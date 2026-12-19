@@ -4,6 +4,7 @@ class Project < ApplicationRecord
   belongs_to :series, optional: true
   has_many :drafts, -> { order(:number) }, dependent: :destroy
   has_many :readerships, dependent: :destroy
+  has_many :uploads, dependent: :destroy
 
   # The projects this user wrote, and the ones they can read.
   scope :visible_to, ->(user) { where(writer: user).or(where(id: user.reading.select(:id))) }

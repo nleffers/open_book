@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   # Such as /projects/1/drafts/2/chapters/3: a draft goes by its number, and a chapter by its position.
   resources :projects, only: :show do
     resources :readerships, only: %i[ create destroy ]
+    resources :uploads, only: :show
     resources :drafts, only: %i[ show update ], param: :number do
       resources :chapters, only: :show, param: :position
     end
