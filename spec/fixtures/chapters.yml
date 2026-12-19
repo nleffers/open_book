@@ -1,0 +1,12 @@
+# Encrypted as they're loaded (encrypt_fixtures in config/environments/test.rb).
+opening:
+  draft: first
+  position: 1
+  title: The Letter
+  body_html: <p>The lamp had gone out twice that week.</p>
+
+storm:
+  draft: first
+  position: 2
+  title: The Storm
+  body_html: <p>By morning the stairs were wet.</p>

@@ -1,6 +1,8 @@
 class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
+  has_many :projects, foreign_key: :writer_id, inverse_of: :writer, dependent: :destroy
+  has_many :series, foreign_key: :writer_id, inverse_of: :writer, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 

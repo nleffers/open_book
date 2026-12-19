@@ -1,0 +1,23 @@
+# One chapter of a draft, as HTML. Position is its place in the draft, in the order it was uploaded.
+class Chapter < ApplicationRecord
+  belongs_to :draft
+
+  # Rails compresses the text with zlib, then encrypts it. The title is encrypted too, so neither can
+  # be searched or sorted in the database.
+  encrypts :title, :body_html
+
+  # The text never changes after it's created: a revised chapter goes in a new draft. An empty
+  # chapter ("") is allowed, as a placeholder.
+  attr_readonly :body_html
+
+  validates :position, numericality: { only_integer: true, greater_than: 0 }, uniqueness: { scope: :draft_id }
+
+  # Chapters are only deleted along with their draft.
+  before_destroy :refuse_to_be_deleted_alone, unless: :destroyed_by_association
+
+  private
+    def refuse_to_be_deleted_alone
+      errors.add(:base, "A chapter can't be deleted on its own, only with its draft")
+      throw :abort
+    end
+end

@@ -1,0 +1,13 @@
+novel:
+  writer: one
+  title: The Lighthouse
+  description: A keeper finds a letter addressed to her.
+  series: saga
+  series_position: 1
+  last_draft_number: 2
+
+sequel:
+  writer: one
+  title: The Harbour
+  series: saga
+  series_position: 2

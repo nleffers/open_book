@@ -1,0 +1,68 @@
+require "rails_helper"
+
+RSpec.describe Chapter, type: :model do
+  fixtures :users, :series, :projects, :drafts, :chapters
+  let(:chapter) { chapters(:opening) }
+
+  def create_chapter(**attributes)
+    drafts(:second).chapters.create!({ position: 1, body_html: "<p>Text</p>" }.merge(attributes))
+  end
+
+  # What's in the database itself, without Rails decrypting it.
+  def stored(chapter, column)
+    Chapter.connection.select_value("SELECT #{column} FROM chapters WHERE id = #{chapter.id}")
+  end
+
+  describe "encryption" do
+    it "stores the title and text encrypted, and reads them back" do
+      chapter = create_chapter(title: "The Letter", body_html: "<p>The lamp had gone out.</p>")
+      expect(stored(chapter, :title)).not_to include("Letter")
+      expect(stored(chapter, :body_html)).not_to include("lamp")
+
+      chapter = Chapter.find(chapter.id)
+      expect(chapter.title).to eq("The Letter")
+      expect(chapter.body_html).to eq("<p>The lamp had gone out.</p>")
+    end
+
+    it "compresses the text first" do
+      text = "<p>The lamp had gone out twice that week.</p>" * 200
+      expect(stored(create_chapter(body_html: text), :body_html).bytesize).to be < text.bytesize
+    end
+  end
+
+  describe "text" do
+    it "can't be changed" do
+      expect { chapter.update(body_html: "<p>Different</p>") }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+      expect(chapter.reload.body_html).to eq("<p>The lamp had gone out twice that week.</p>")
+    end
+
+    it "can be empty, for a placeholder chapter" do
+      expect(create_chapter(body_html: "").reload.body_html).to eq("")
+    end
+
+    it "can't be missing" do
+      expect { create_chapter(body_html: nil) }.to raise_error(ActiveRecord::NotNullViolation)
+    end
+  end
+
+  it "can change its other fields" do
+    chapter.update!(title: "The Second Letter", viewable: true)
+    expect(chapter.reload).to have_attributes(title: "The Second Letter", viewable: true)
+  end
+
+  it "starts hidden, and doesn't need a title" do
+    expect(create_chapter).to have_attributes(title: nil, viewable: false)
+  end
+
+  it "has a position no other chapter in its draft has" do
+    expect(drafts(:first).chapters.build(position: 1, body_html: "")).not_to be_valid
+    expect(drafts(:second).chapters.build(position: 1, body_html: "")).to be_valid
+  end
+
+  it "can't be deleted on its own" do
+    expect(chapter.destroy).to be(false)
+    expect(chapter.errors[:base]).to include("A chapter can't be deleted on its own, only with its draft")
+    expect { drafts(:first).chapters.destroy(chapter) }.to raise_error(ActiveRecord::RecordNotDestroyed)
+    expect(Chapter.exists?(chapter.id)).to be(true)
+  end
+end
