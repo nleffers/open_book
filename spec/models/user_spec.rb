@@ -58,6 +58,17 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "deleting an account" do
+    fixtures :users, :series, :projects, :drafts, :chapters
+
+    it "deletes everything the user wrote, and nothing of anyone else's" do
+      other = Project.create!(writer: users(:two), title: "Someone else's novel")
+      users(:one).destroy!
+      expect(Project.all).to eq([ other ])
+      expect([ Series.count, Draft.count, Chapter.count ]).to eq([ 0, 0, 0 ])
+    end
+  end
+
   describe "18+ confirmation" do
     it "is required on sign-up" do
       user = build_user(adult_confirmation: "0")

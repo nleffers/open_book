@@ -56,4 +56,7 @@ Rails.application.configure do
   config.active_record.encryption.primary_key = "test-primary-key"
   config.active_record.encryption.deterministic_key = "test-deterministic-key"
   config.active_record.encryption.key_derivation_salt = "test-key-derivation-salt"
+
+  # Encrypt fixtures as they're loaded, so encrypted columns can be read back in specs.
+  config.active_record.encryption.encrypt_fixtures = true
 end

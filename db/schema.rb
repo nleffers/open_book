@@ -10,9 +10,49 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_062110) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_204304) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "chapters", force: :cascade do |t|
+    t.bigint "draft_id", null: false
+    t.integer "position", null: false
+    t.string "title"
+    t.text "body_html", null: false
+    t.boolean "viewable", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["draft_id", "position"], name: "index_chapters_on_draft_id_and_position", unique: true
+  end
+
+  create_table "drafts", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.integer "number", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "number"], name: "index_drafts_on_project_id_and_number", unique: true
+  end
+
+  create_table "projects", force: :cascade do |t|
+    t.bigint "writer_id", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.bigint "series_id"
+    t.integer "series_position"
+    t.integer "last_draft_number", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["series_id", "series_position"], name: "index_projects_on_series_id_and_series_position", unique: true
+    t.index ["writer_id"], name: "index_projects_on_writer_id"
+  end
+
+  create_table "series", force: :cascade do |t|
+    t.bigint "writer_id", null: false
+    t.string "title", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["writer_id"], name: "index_series_on_writer_id"
+  end
 
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -32,5 +72,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_062110) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "chapters", "drafts"
+  add_foreign_key "drafts", "projects"
+  add_foreign_key "projects", "series"
+  add_foreign_key "projects", "users", column: "writer_id"
+  add_foreign_key "series", "users", column: "writer_id"
   add_foreign_key "sessions", "users"
 end
