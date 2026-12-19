@@ -68,7 +68,7 @@ RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
 # Final stage for app image
 FROM base
 
-# One program with no other files. Copied first, so a code change doesn't send it to the servers again.
+# One program with no other files. Copied before the code, which changes far more often.
 COPY --from=pandoc /usr/local/bin/pandoc /usr/local/bin/pandoc
 
 # Run and own only the runtime files as a non-root user for security

@@ -13,6 +13,7 @@ and what the choice costs. They're written right after the work they describe.
 | [0004](0004-rails-authentication.md) | Rails authentication | Accepted |
 | [0005](0005-chapter-storage.md) | Chapter storage: encrypted, compressed and immutable | Accepted |
 | [0006](0006-reader-anonymity.md) | Reader anonymity: pseudonyms per project | Accepted |
+| [0007](0007-pandoc-conversion.md) | Pandoc for converting manuscripts | Accepted |
 
 ## Format
 
