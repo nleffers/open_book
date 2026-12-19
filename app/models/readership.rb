@@ -1,0 +1,28 @@
+# Lets a user read someone else's project, under a pseudonym made for that project. Removing a reader
+# keeps the record, so their comments can stay. Adding them back makes a new one, with a new pseudonym.
+# It also outlives the user's account, with no user.
+class Readership < ApplicationRecord
+  belongs_to :project
+  belongs_to :user, optional: true
+
+  scope :current, -> { where(removed_at: nil) }
+
+  attr_readonly :pseudonym
+
+  validates :user, presence: true, on: :create
+  validate :user_is_not_the_writer, :user_is_not_already_a_reader, on: :create
+  before_create { self.pseudonym = Pseudonym.pick(except: project.readerships.pluck(:pseudonym)) }
+
+  def remove!
+    update!(removed_at: Time.current)
+  end
+
+  private
+    def user_is_not_the_writer
+      errors.add(:base, "You're the writer of this project") if user && project&.writer == user
+    end
+
+    def user_is_not_already_a_reader
+      errors.add(:base, "They're already a reader of this project") if user && self.class.current.exists?(project: project, user: user)
+    end
+end

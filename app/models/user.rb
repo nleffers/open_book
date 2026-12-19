@@ -3,6 +3,12 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :projects, foreign_key: :writer_id, inverse_of: :writer, dependent: :destroy
   has_many :series, foreign_key: :writer_id, inverse_of: :writer, dependent: :destroy
+  # When an account is deleted, its readerships stay without it, so the reader's comments can too.
+  before_destroy { readerships.current.each(&:remove!) }
+  has_many :readerships, dependent: :nullify
+  has_many :current_readerships, -> { current }, class_name: "Readership"
+  # Other writers' projects that this user can read now.
+  has_many :reading, through: :current_readerships, source: :project
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 

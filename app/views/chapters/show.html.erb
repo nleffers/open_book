@@ -1,0 +1,7 @@
+<% content_for :title, "#{@chapter.display_title}, #{@project.title}" %>
+
+<p>
+  <%= link_to @project.title, @project, class: "text-gray-700 underline hover:no-underline" %>,
+  <%= link_to "draft #{@draft.number}", project_draft_path(@project, @draft.number), class: "text-gray-700 underline hover:no-underline" %>
+</p>
+<h1 class="font-bold text-4xl"><%= @chapter.display_title %></h1>

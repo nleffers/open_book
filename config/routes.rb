@@ -4,6 +4,15 @@ Rails.application.routes.draw do
   resource :registration, only: %i[ new create ]
   resource :session
   resources :passwords, param: :token
+
+  # Such as /projects/1/drafts/2/chapters/3: a draft goes by its number, and a chapter by its position.
+  resources :projects, only: :show do
+    resources :readerships, only: %i[ create destroy ]
+    resources :drafts, only: %i[ show update ], param: :number do
+      resources :chapters, only: :show, param: :position
+    end
+  end
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

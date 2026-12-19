@@ -1,0 +1,33 @@
+<% content_for :title, "#{@project.title}, draft #{@draft.number}" %>
+
+<p><%= link_to @project.title, @project, class: "text-gray-700 underline hover:no-underline" %></p>
+<h1 class="font-bold text-4xl">Draft <%= @draft.number %></h1>
+
+<% if @project.writer == Current.user && @chapters.any? %>
+  <%= form_with scope: :draft, url: project_draft_path(@project, @draft.number), method: :patch, class: "mt-8" do |form| %>
+    <p class="text-gray-600">Readers can see the chapters you tick.</p>
+    <%# Sent even when nothing is ticked, so every chapter can be hidden. %>
+    <%= hidden_field_tag "draft[viewable_chapter_ids][]", "", id: nil %>
+    <ul class="mt-2">
+      <% @chapters.each do |chapter| %>
+        <li class="py-1 flex items-center gap-2">
+          <%= check_box_tag "draft[viewable_chapter_ids][]", chapter.id, chapter.viewable, id: "viewable_#{chapter.id}", aria: { label: "Readers can see #{chapter.display_title}" }, class: "h-4 w-4" %>
+          <%= chapter.position %>.
+          <%= link_to chapter.display_title, project_draft_chapter_path(@project, @draft.number, chapter.position), class: "underline hover:no-underline" %>
+        </li>
+      <% end %>
+    </ul>
+    <%= form.submit "Save", class: "mt-4 rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+  <% end %>
+<% elsif @chapters.any? %>
+  <ul class="mt-8">
+    <% @chapters.each do |chapter| %>
+      <li class="py-1">
+        <%= chapter.position %>.
+        <%= link_to chapter.display_title, project_draft_chapter_path(@project, @draft.number, chapter.position), class: "underline hover:no-underline" %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="mt-8 text-gray-600">This draft has no chapters yet.</p>
+<% end %>

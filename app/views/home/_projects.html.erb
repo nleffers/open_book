@@ -1,0 +1,9 @@
+<% if projects.any? %>
+  <ul class="mt-2">
+    <% projects.each do |project| %>
+      <li class="py-1"><%= link_to project.title, project, class: "underline hover:no-underline" %></li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="mt-2 text-gray-600"><%= none %></p>
+<% end %>

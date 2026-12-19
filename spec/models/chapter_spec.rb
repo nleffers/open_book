@@ -46,8 +46,8 @@ RSpec.describe Chapter, type: :model do
   end
 
   it "can change its other fields" do
-    chapter.update!(title: "The Second Letter", viewable: true)
-    expect(chapter.reload).to have_attributes(title: "The Second Letter", viewable: true)
+    chapter.update!(title: "The Second Letter", viewable: false)
+    expect(chapter.reload).to have_attributes(title: "The Second Letter", viewable: false)
   end
 
   it "starts hidden, and doesn't need a title" do

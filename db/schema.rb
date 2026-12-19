@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_204304) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_214332) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -46,6 +46,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_204304) do
     t.index ["writer_id"], name: "index_projects_on_writer_id"
   end
 
+  create_table "readerships", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.bigint "user_id"
+    t.string "pseudonym", null: false
+    t.datetime "removed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "pseudonym"], name: "index_readerships_on_project_id_and_pseudonym", unique: true
+    t.index ["project_id", "user_id"], name: "index_current_readerships_on_project_id_and_user_id", unique: true, where: "(removed_at IS NULL)"
+    t.index ["user_id"], name: "index_readerships_on_user_id"
+  end
+
   create_table "series", force: :cascade do |t|
     t.bigint "writer_id", null: false
     t.string "title", null: false
@@ -76,6 +88,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_204304) do
   add_foreign_key "drafts", "projects"
   add_foreign_key "projects", "series"
   add_foreign_key "projects", "users", column: "writer_id"
+  add_foreign_key "readerships", "projects"
+  add_foreign_key "readerships", "users"
   add_foreign_key "series", "users", column: "writer_id"
   add_foreign_key "sessions", "users"
 end
