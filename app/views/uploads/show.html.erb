@@ -1,0 +1,15 @@
+<% content_for :title, "#{@project.title}, upload" %>
+
+<p><%= link_to @project.title, @project, class: "text-gray-700 underline hover:no-underline" %></p>
+<h1 class="font-bold text-4xl">Your upload</h1>
+
+<% if @upload.unfinished? %>
+  <div class="mt-8" role="status" data-controller="refresh">
+    <p><%= @upload.waiting? ? "Waiting to be converted…" : "Converting…" %></p>
+    <p class="mt-2 text-gray-600">This page updates by itself.</p>
+  </div>
+<% elsif @upload.failed? %>
+  <p class="mt-8 text-red-500" role="alert"><%= @upload.failure_message %></p>
+<% else %>
+  <p class="mt-8" role="status">Converted.</p>
+<% end %>

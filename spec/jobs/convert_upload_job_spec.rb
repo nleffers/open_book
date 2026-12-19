@@ -1,0 +1,40 @@
+require "rails_helper"
+
+RSpec.describe ConvertUploadJob, type: :job do
+  fixtures :users, :series, :projects
+
+  it "converts an upload" do
+    upload = create_upload
+    described_class.perform_now(upload)
+    expect(upload.reload).to be_converted
+  end
+
+  it "picks up an upload whose first try was cut off" do
+    upload = create_upload
+    upload.converting!
+    described_class.perform_now(upload)
+    expect(upload.reload).to be_converted
+  end
+
+  it "does nothing to a finished one" do
+    upload = create_upload
+    upload.fail_with("unexpected")
+    described_class.perform_now(upload)
+    expect(upload.reload).to be_failed
+  end
+
+  it "tells the writer about an unexpected error, and still fails" do
+    upload = create_upload
+    allow(PlainText).to receive(:to_html).and_raise("a bug")
+    expect { described_class.perform_now(upload) }.to raise_error("a bug")
+    expect(upload.reload).to have_attributes(status: "failed", failure: "unexpected")
+  end
+
+  # Solid Queue does the limiting, and it isn't the adapter here, so this only checks what it's told.
+  it "shares one slot between every project, held for longer than a conversion can take" do
+    jobs = [ create_upload, create_upload(project: projects(:sequel)) ].map { |upload| described_class.new(upload) }
+    expect(jobs.map(&:concurrency_key).uniq.size).to eq(1)
+    expect(described_class.concurrency_limit).to eq(1)
+    expect(described_class.concurrency_duration).to be > Pandoc::TIME_LIMIT
+  end
+end

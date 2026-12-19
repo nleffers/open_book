@@ -30,6 +30,7 @@ You need:
 
 - Ruby, in the version named in `.ruby-version`
 - Docker, which runs Postgres
+- [Pandoc](https://pandoc.org/installing.html), which converts manuscripts (`brew install pandoc` on a Mac)
 
 Then:
 
