@@ -24,7 +24,7 @@ RSpec.describe "Chapters", type: :request do
     expect(status_for(users(:four), 1)).to eq(404)
   end
 
-  it "doesn't show the text yet, because it isn't sanitized (#18)" do
+  it "doesn't show the text until the reading page is built (#20)" do
     status_for(users(:one), 1)
     expect(response.body).not_to include("The lamp had gone out")
   end

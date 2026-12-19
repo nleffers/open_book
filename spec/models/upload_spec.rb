@@ -41,6 +41,12 @@ RSpec.describe Upload do
     expect(text.reload.html).to eq("<p>She *never* climbed.</p>")
   end
 
+  it "cleans the HTML, keeping links within the document" do
+    upload = create_upload("[One](#one) [evil](javascript:alert(1))<script>alert(1)</script>", file_type: "markdown")
+    upload.convert
+    expect(upload.reload.html).to eq("<p><a href=\"#one\">One</a> evil</p>\n")
+  end
+
   it "encrypts the HTML" do
     upload = create_upload("The lamp went out.")
     upload.convert
