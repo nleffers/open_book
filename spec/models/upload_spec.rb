@@ -20,13 +20,13 @@ RSpec.describe Upload do
     expect(upload.errors.attribute_names).to contain_exactly(:file, :file_type)
   end
 
-  it "only takes Word files" do
-    types = %w[ book.docx Book.DOCX ].map { |filename| projects(:novel).uploads.new(destination: "new", file: { io: StringIO.new("x"), filename: }) }
+  it "only takes Word files and Scrivener projects" do
+    types = %w[ book.docx Book.DOCX book.zip book.scriv.zip book.scriv ].map { |filename| projects(:novel).uploads.new(destination: "new", file: { io: StringIO.new("x"), filename: }) }
     expect(types).to all(be_valid)
 
-    %w[ book.txt book.md book.pdf book.doc book ].each do |filename|
+    %w[ book.txt book.md book.pdf book.doc book.scrivx book ].each do |filename|
       upload = projects(:novel).uploads.new(destination: "new", file: { io: StringIO.new("x"), filename: })
-      expect(upload.tap(&:valid?).errors.full_messages).to eq([ "File type must be Word (.docx)" ]), filename
+      expect(upload.tap(&:valid?).errors.full_messages).to eq([ "File type must be Word (.docx) or a zipped Scrivener project" ]), filename
     end
   end
 
@@ -83,6 +83,70 @@ RSpec.describe Upload do
     end
   end
 
+  describe "turning a Scrivener project into drafts" do
+    let(:novel) { projects(:novel) }
+    let(:two_drafts) { [ [ "First try", [ [ "Chapter A", [ [ "1", "Old." ] ] ] ] ], [ "Second try", [ [ "Chapter B", [ [ "2", "New." ] ] ] ] ] ] }
+
+    def titles_by_draft
+      novel.drafts.reload.where(number: 3..).map { |draft| draft.chapters.map(&:title) }
+    end
+
+    it "makes one draft straight away if there's nothing to choose, even if the writer asked for the current one" do
+      upload = create_scrivener_upload([ "Chapter A", [ [ "1", "Text." ] ] ], destination: "current")
+      upload.convert(upload.destination)
+      expect(upload.reload).to be_converted
+      expect(titles_by_draft).to eq([ [ "Chapter A" ] ])
+      expect(novel.drafts.last.chapters.first).to have_attributes(body_html: "<p>Text.</p>\n", viewable: false)
+    end
+
+    it "keeps the file and waits for the writer if there is" do
+      upload = create_scrivener_upload(*two_drafts)
+      expect { upload.convert("new") }.not_to change(Draft, :count)
+      expect(upload.reload).to be_choosing.and be_unfinished
+      expect(upload.folders.map(&:title)).to eq([ "First try", "Second try" ])
+    end
+
+    it "makes a draft from each folder the writer chooses, in Scrivener's order" do
+      upload = create_scrivener_upload(*two_drafts)
+      perform_enqueued_jobs
+      perform_enqueued_jobs { upload.reload.choose([ "ID-Second try", "ID-First try" ]) }
+      expect(upload.reload).to be_converted
+      expect(upload.file).not_to be_attached
+      expect(titles_by_draft).to eq([ [ "Chapter A" ], [ "Chapter B" ] ])
+    end
+
+    it "makes one draft from everything if they'd rather" do
+      upload = create_scrivener_upload(*two_drafts)
+      perform_enqueued_jobs
+      perform_enqueued_jobs { upload.reload.choose([]) }
+      expect(titles_by_draft).to eq([ [ "Chapter A", "Chapter B" ] ])
+    end
+
+    it "only lets them choose once" do
+      upload = create_scrivener_upload(*two_drafts)
+      upload.convert("new")
+      expect { 2.times { upload.choose([]) } }.to have_enqueued_job(ConvertUploadJob).once
+    end
+
+    it "saves no drafts if one of them fails" do
+      upload = create_scrivener_upload(*two_drafts)
+      allow_any_instance_of(Draft).to receive(:add_chapters).and_wrap_original do |add, chapters|
+        chapters.first[:title] == "Chapter B" ? raise("a bug") : add.call(chapters)
+      end
+      expect {
+        expect { ConvertUploadJob.perform_now(upload, "new", [ "ID-First try", "ID-Second try" ]) }.to raise_error("a bug")
+      }.not_to change(Draft, :count)
+      expect(upload.reload).to be_failed
+    end
+
+    it "says when it can't be read, and deletes the file" do
+      upload = create_upload(file: "not a zip", filename: "book.zip")
+      upload.convert("new")
+      expect(upload.reload).to have_attributes(status: "failed", failure: "unreadable")
+      expect(upload.file).not_to be_attached
+    end
+  end
+
   it "deletes the file once it's converted" do
     upload = create_upload
     key = upload.file.key
@@ -116,6 +180,14 @@ RSpec.describe Upload do
       travel(31.minutes) { described_class.clear_left_behind }
       expect(upload.reload).to be_failed
       expect(storage.exist?(key)).to be(false)
+    end
+
+    it "deletes a Scrivener project if the writer never chose what to import, and says so" do
+      upload = create_upload
+      upload.choosing!
+      travel(31.minutes) { described_class.clear_left_behind }
+      expect(upload.reload.failure_message).to include("nobody chose what to import")
+      expect(upload.file).not_to be_attached
     end
 
     it "deletes a file left by a conversion that worked" do

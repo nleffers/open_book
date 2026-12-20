@@ -5,8 +5,33 @@ Zip.write_zip64_support = false
 
 # Creates uploads the way a writer's file would, and clears the files they leave in tmp/storage.
 module UploadHelpers
-  def create_upload(text = "The lamp went out.", file: word_file(text), project: projects(:novel), destination: "new")
-    project.uploads.create!(destination:, file: { io: StringIO.new(file), filename: "The Lighthouse FINAL.docx" })
+  def create_upload(text = "The lamp went out.", file: word_file(text), filename: "The Lighthouse FINAL.docx", project: projects(:novel), destination: "new")
+    project.uploads.create!(destination:, file: { io: StringIO.new(file), filename: })
+  end
+
+  # A zipped Scrivener 3 project. Its Draft folder holds these items: a folder is a title and a list of items, and
+  # a scene is a title and its RTF text, or nil if it has none. An item's ID is "ID-" and its title.
+  def scrivener_file(*items, path: "The Lighthouse.scriv/", outline: nil, extra: {})
+    scenes = {}
+    outline ||= <<~XML
+      <?xml version="1.0" encoding="UTF-8"?>
+      <ScrivenerProject Version="2.0"><Binder>
+        <BinderItem UUID="DRAFT" Type="DraftFolder"><Title>My book</Title>#{scrivener_items(items, scenes)}</BinderItem>
+        <BinderItem UUID="RESEARCH" Type="ResearchFolder"><Title>Research</Title></BinderItem>
+      </Binder></ScrivenerProject>
+    XML
+    files = scenes.to_h { |id, text| [ "#{path}Files/Data/#{id}/content.rtf", "{\\rtf1\\ansi #{text}}" ] }
+
+    Zip::OutputStream.write_buffer { |zip|
+      { **extra, "#{path}The Lighthouse.scrivx" => outline, **files }.each do |name, content|
+        zip.put_next_entry(name)
+        zip.write(content)
+      end
+    }.string
+  end
+
+  def create_scrivener_upload(*items, **options)
+    create_upload(file: scrivener_file(*items), filename: "The Lighthouse.scriv.zip", **options)
   end
 
   # The smallest Word file Pandoc can read. A blank line starts a new paragraph.
@@ -26,6 +51,15 @@ module UploadHelpers
       end
     }.string
   end
+
+  private
+    def scrivener_items(items, scenes)
+      items.map { |title, content|
+        scenes["ID-#{title}"] = content if content.is_a?(String)
+        inside = scrivener_items(content, scenes) if content.is_a?(Array)
+        %(<BinderItem UUID="ID-#{title}" Type="#{inside ? "Folder" : "Text"}"><Title>#{title}</Title>#{inside}</BinderItem>)
+      }.join.then { |xml| "<Children>#{xml}</Children>" }
+    end
 end
 
 RSpec.configure do |config|
