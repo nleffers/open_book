@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_185256) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_215218) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -68,6 +68,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_185256) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["project_id", "number"], name: "index_drafts_on_project_id_and_number", unique: true
+  end
+
+  create_table "invitations", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.string "email_address", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "email_address"], name: "index_invitations_on_project_id_and_email_address", unique: true
   end
 
   create_table "projects", force: :cascade do |t|
@@ -139,6 +147,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_185256) do
   add_foreign_key "chapter_reads", "users"
   add_foreign_key "chapters", "drafts"
   add_foreign_key "drafts", "projects"
+  add_foreign_key "invitations", "projects"
   add_foreign_key "projects", "series"
   add_foreign_key "projects", "users", column: "writer_id"
   add_foreign_key "readerships", "projects"

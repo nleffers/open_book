@@ -1,0 +1,25 @@
+<% content_for :title, "Invitation to read #{@invitation.project.title}" %>
+
+<div class="mx-auto md:w-2/3 w-full">
+  <h1 class="font-bold text-4xl"><%= @invitation.project.title %></h1>
+  <% if @invitation.project.pen_name.present? %>
+    <p class="mt-1 text-gray-600">by <%= @invitation.project.pen_name %></p>
+  <% end %>
+
+  <p class="mt-8">You're invited to read this on Open Book. You'll be shown to other readers by a name made up for this project, never your email address.</p>
+
+  <% if !authenticated? %>
+    <p class="mt-4">This invite is for <strong><%= @invitation.email_address %></strong>.</p>
+    <p class="mt-4">
+      <% if @has_account %>
+        <%= link_to "Sign in to accept", new_session_path, class: "inline-block rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium" %>
+      <% else %>
+        <%= link_to "Sign up to accept", new_registration_path(invitation: params[:token]), class: "inline-block rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium" %>
+      <% end %>
+    </p>
+  <% elsif @invitation.for?(Current.user) %>
+    <%= button_to "Accept", accept_invitation_path(params[:token]), class: "mt-4 rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+  <% else %>
+    <p class="mt-4">This invite is for another email address. To accept it, sign out and sign in with that address.</p>
+  <% end %>
+</div>

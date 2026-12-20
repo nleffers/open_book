@@ -11,15 +11,27 @@
         </li>
       <% end %>
     </ul>
-  <% else %>
+  <% elsif invitations.none? %>
     <p class="mt-2 text-gray-600">Nobody else can see this project yet.</p>
   <% end %>
 
-  <%= form_with scope: :readership, url: project_readerships_path(project), class: "mt-4" do |form| %>
-    <%= form.label :email_address, "Add a reader by email address" %>
+  <% if invitations.any? %>
+    <h3 class="mt-4 font-bold">Invited</h3>
+    <ul class="mt-2">
+      <% invitations.each do |invitation| %>
+        <li class="py-1 flex items-center gap-4">
+          <span><%= invitation.email_address %>, sent <%= time_ago_in_words(invitation.updated_at) %> ago<%= " (expired)" if invitation.updated_at < Invitation::LIFETIME.ago %></span>
+          <%= button_to "Cancel", project_invitation_path(project, invitation), method: :delete, aria: { label: "Cancel the invite to #{invitation.email_address}" }, class: "rounded-md px-3 py-1 bg-gray-100 hover:bg-gray-200 text-sm font-medium cursor-pointer" %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= form_with scope: :invitation, url: project_invitations_path(project), class: "mt-4" do |form| %>
+    <%= form.label :email_address, "Invite a reader by email address" %>
     <div class="mt-2 flex gap-2">
       <%= form.email_field :email_address, required: true, autocomplete: "off", class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 w-full" %>
-      <%= form.submit "Add reader", class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+      <%= form.submit "Send invite", class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
     </div>
   <% end %>
 </section>
