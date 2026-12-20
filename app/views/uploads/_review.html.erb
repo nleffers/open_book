@@ -1,0 +1,68 @@
+<% splitter = split.splitter %>
+<%= render "shared/errors", record: split, action: "these chapters from being saved" %>
+
+<p class="mt-4">Check how it splits into chapters. Once they're saved, a chapter can't be changed or deleted by itself.</p>
+<% if splitter.left_out_contents? %>
+  <p class="mt-2 text-gray-600">We left out the contents page.</p>
+<% end %>
+
+<% if splitter.ways.many? %>
+  <nav class="mt-6" aria-labelledby="ways">
+    <h2 id="ways" class="font-bold text-2xl">Split by</h2>
+    <ul class="mt-2 flex flex-wrap gap-3">
+      <% splitter.ways.each do |way, count| %>
+        <li>
+          <%= link_to "#{way_label(way)} (#{pluralize(count, "chapter")})", project_upload_path(project, upload, way:),
+                aria: { current: ("true" if way == splitter.way) },
+                class: "inline-block rounded-md px-3 py-1 #{way == splitter.way ? "bg-blue-600 text-white" : "bg-gray-100 hover:bg-gray-200"}" %>
+        </li>
+      <% end %>
+    </ul>
+  </nav>
+<% end %>
+
+<%= form_with model: split, scope: :split, url: project_upload_split_path(project, upload), method: :post, class: "mt-8" do |form| %>
+  <%= hidden_field_tag "split[way]", splitter.way, id: nil %>
+  <%# Sent even when nothing is ticked, so that isn't mistaken for all of them. %>
+  <%= hidden_field_tag "split[kept][]", "", id: nil %>
+
+  <% if split.front_matter? %>
+    <fieldset>
+      <legend class="font-bold text-2xl">Before the first chapter</legend>
+      <p class="mt-2 text-gray-600"><%= word_count(ManuscriptSplitter.word_count(split.front_matter)) %>: <%= ManuscriptSplitter.opening_words(split.front_matter) %></p>
+      <p class="mt-2"><%= form.radio_button :front, "leave_out", required: true %> <%= form.label :front_leave_out, "Leave it out" %></p>
+      <p class="mt-1"><%= form.radio_button :front, "keep", required: true %> <%= form.label :front_keep, "Keep it as its own chapter, called “#{Split::FRONT_MATTER}”" %></p>
+    </fieldset>
+  <% end %>
+
+  <h2 class="mt-8 font-bold text-2xl"><%= pluralize(splitter.chapters.size, "chapter") %></h2>
+  <% if splitter.chapters.many? %>
+    <p class="mt-2 text-gray-600">Untick anything that isn't a chapter. Its text will join the chapter before it.</p>
+  <% end %>
+  <ul class="mt-2">
+    <% splitter.chapters.each_with_index do |chapter, index| %>
+      <li class="py-2 flex items-start gap-3">
+        <%= check_box_tag "split[kept][]", index, split.keeps?(index), id: "kept_#{index}", class: "mt-1 h-4 w-4 shrink-0" %>
+        <div>
+          <%= label_tag "kept_#{index}", chapter.title || "The whole file", class: "font-medium" %>
+          <span class="text-gray-600"><%= word_count(chapter.word_count) %></span>
+          <% if chapter.word_count.positive? %>
+            <p class="text-sm text-gray-600"><%= chapter.opening_words %></p>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+
+  <fieldset class="mt-8">
+    <legend class="font-bold text-2xl">Where they go</legend>
+    <p class="mt-2"><%= form.radio_button :destination, "new", required: true %> <%= form.label :destination_new, "Start draft #{project.last_draft_number + 1}" %></p>
+    <% if split.current_draft %>
+      <p class="mt-1"><%= form.radio_button :destination, "current", required: true %> <%= form.label :destination_current, "Add to the end of draft #{split.current_draft.number}, which has #{pluralize(split.current_draft.chapters.count, "chapter")}" %></p>
+    <% end %>
+  </fieldset>
+
+  <%= form.submit "Save chapters", class: "mt-6 rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+<% end %>
+
+<%= button_to "Cancel and delete this upload", project_upload_path(project, upload), method: :delete, class: "mt-4 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>

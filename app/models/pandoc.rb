@@ -12,7 +12,7 @@ module Pandoc
     end
   end
 
-  TIME_LIMIT = 60.seconds
+  TIME_LIMIT = 3.minutes
   MEMORY_LIMIT = "512M"
   OUT_OF_MEMORY = 251
 
