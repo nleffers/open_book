@@ -1,4 +1,6 @@
 class ProjectsController < ApplicationController
+  before_action :set_own_project, only: %i[ edit update ]
+
   def show
     @project = Project.visible_to(Current.user).find(params[:id])
     @drafts = @project.drafts.visible_to(Current.user)
@@ -9,4 +11,39 @@ class ProjectsController < ApplicationController
       @readership = Current.user.current_readerships.find_by!(project: @project)
     end
   end
+
+  def new
+    @project = Current.user.projects.new
+  end
+
+  def create
+    @project = Current.user.projects.new(project_params)
+
+    if @project.save
+      redirect_to @project, notice: "Project created."
+    else
+      render :new, status: :unprocessable_content
+    end
+  end
+
+  def edit
+  end
+
+  def update
+    if @project.update(project_params)
+      redirect_to @project, notice: "Project saved."
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  private
+    # Only the writer can change a project.
+    def set_own_project
+      @project = Current.user.projects.find(params[:id])
+    end
+
+    def project_params
+      params.expect(project: [ :title, :description, :series_id ])
+    end
 end

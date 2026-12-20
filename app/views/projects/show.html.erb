@@ -6,6 +6,13 @@
   <p class="mt-4 text-gray-700"><%= @project.description %></p>
 <% end %>
 
+<% if @project.writer == Current.user %>
+  <% if @project.series %>
+    <p class="mt-4 text-gray-600">In the series <%= link_to @project.series.title, @project.series, class: "underline hover:no-underline" %></p>
+  <% end %>
+  <p class="mt-4"><%= link_to "Edit project", edit_project_path(@project), class: "text-gray-700 underline hover:no-underline" %></p>
+<% end %>
+
 <% if @readership %>
   <p class="mt-4 text-gray-600">You're reading this as <strong><%= @readership.pseudonym %></strong>.</p>
 <% end %>

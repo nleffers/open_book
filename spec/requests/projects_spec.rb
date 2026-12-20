@@ -42,4 +42,65 @@ RSpec.describe "Projects", type: :request do
     get project_path(novel)
     expect(response).to redirect_to(new_session_path)
   end
+
+  describe "creating one" do
+    before { sign_in_as users(:one) }
+
+    it "makes the person who created it the writer" do
+      post projects_path, params: { project: { title: "The Crossing", description: "Two sisters and a ferry.", series_id: "" } }
+      project = users(:one).projects.find_by!(title: "The Crossing")
+      expect(response).to redirect_to(project_path(project))
+      expect(project).to have_attributes(description: "Two sisters and a ferry.", series: nil)
+    end
+
+    it "needs a title" do
+      get new_project_path
+      expect(response).to have_http_status(:ok)
+      expect { post projects_path, params: { project: { title: "", description: "", series_id: "" } } }.not_to change(Project, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Title can&#39;t be blank")
+    end
+
+    it "can't be given to another writer" do
+      post projects_path, params: { project: { title: "The Crossing", writer_id: users(:two).id } }
+      expect(Project.find_by!(title: "The Crossing").writer).to eq(users(:one))
+    end
+  end
+
+  describe "editing one" do
+    it "lets the writer change its title, description and series" do
+      sign_in_as users(:one)
+      get edit_project_path(novel)
+      expect(response.body).to include("The Lighthouse", "The Salt Road")
+      patch project_path(novel), params: { project: { title: "The Keeper", description: "", series_id: "" } }
+      expect(response).to redirect_to(project_path(novel))
+      expect(novel.reload).to have_attributes(title: "The Keeper", description: "", series: nil)
+    end
+
+    it "refuses another writer's series" do
+      other = Series.create!(writer: users(:two), title: "Not yours")
+      sign_in_as users(:one)
+      get edit_project_path(novel)
+      expect(response.body).not_to include("Not yours")
+      patch project_path(novel), params: { project: { series_id: other.id } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(novel.reload.series).to eq(series(:saga))
+    end
+
+    it "isn't found by a reader or a stranger, who don't see a link to it either" do
+      sign_in_as users(:two)
+      get project_path(novel)
+      expect(response.body).not_to include("Edit project")
+      expect(response.body).not_to include("The Salt Road")
+
+      [ users(:two), users(:four) ].each do |user|
+        sign_in_as user
+        get edit_project_path(novel)
+        expect(response).to have_http_status(:not_found)
+        patch project_path(novel), params: { project: { title: "Mine now" } }
+        expect(response).to have_http_status(:not_found)
+      end
+      expect(novel.reload.title).to eq("The Lighthouse")
+    end
+  end
 end

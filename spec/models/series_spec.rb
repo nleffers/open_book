@@ -15,6 +15,30 @@ RSpec.describe Series, type: :model do
     expect(series(:saga).projects).to eq([ projects(:sequel), prequel, projects(:novel) ])
   end
 
+  describe "moving a book" do
+    let(:saga) { series(:saga) }
+    let(:titles) { saga.projects.reload.map(&:title) }
+
+    # Places 3 and 4 are empty, as if books had left the series.
+    before { Project.create!(writer: users(:one), title: "The Crossing", series: saga, series_position: 5) }
+
+    it "swaps it with the one above or below, even across a gap" do
+      saga.move_up(saga.projects.last)
+      expect(titles).to eq([ "The Lighthouse", "The Crossing", "The Harbour" ])
+    end
+
+    it "can move one down" do
+      saga.move_down(projects(:novel))
+      expect(titles).to eq([ "The Harbour", "The Lighthouse", "The Crossing" ])
+    end
+
+    it "does nothing at either end" do
+      saga.move_up(projects(:novel))
+      saga.move_down(saga.projects.last)
+      expect(titles).to eq([ "The Lighthouse", "The Harbour", "The Crossing" ])
+    end
+  end
+
   it "keeps its projects when it's deleted" do
     expect { series(:saga).destroy! }.not_to change(Project, :count)
     expect(projects(:novel).reload.series).to be_nil
