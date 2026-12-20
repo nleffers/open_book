@@ -14,6 +14,9 @@ class Chapter < ApplicationRecord
   # be searched or sorted in the database.
   encrypts :title, :body_html
 
+  # Cleaned whenever it's set, so nothing that creates a chapter can forget to.
+  normalizes :body_html, with: ->(html) { ManuscriptHtml.sanitize(html) }
+
   # The text never changes after it's created: a revised chapter goes in a new draft. An empty
   # chapter ("") is allowed, as a placeholder.
   attr_readonly :body_html

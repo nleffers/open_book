@@ -1,5 +1,5 @@
 # A manuscript file on its way to becoming chapters. The file is deleted as soon as it's converted, or
-# fails to be. The HTML stays until it's split into chapters (#19). It isn't safe to show until #18.
+# fails to be. The HTML stays until it's split into chapters (#19).
 class Upload < ApplicationRecord
   FAILURES = {
     "unreadable" => "We couldn't read that file. It may be damaged, or not the type its name says it is.",
@@ -15,6 +15,7 @@ class Upload < ApplicationRecord
   enum :file_type, %w[ docx markdown text ].index_by(&:itself), validate: true
 
   encrypts :html
+  normalizes :html, with: ->(html) { ManuscriptHtml.sanitize(html, keep_links: true) }
 
   # Anything still here after this long was cut off: converting takes a minute at most.
   scope :left_behind, -> { joins(:file_attachment).where(updated_at: ..30.minutes.ago) }

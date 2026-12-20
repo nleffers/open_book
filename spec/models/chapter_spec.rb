@@ -36,6 +36,11 @@ RSpec.describe Chapter, type: :model do
       expect(chapter.reload.body_html).to eq("<p>The lamp had gone out twice that week.</p>")
     end
 
+    it "is cleaned before it's saved" do
+      chapter = create_chapter(body_html: '<p onclick="alert(1)">The <em>lamp</em></p><script>alert(1)</script>')
+      expect(chapter.reload.body_html).to eq("<p>The <em>lamp</em></p>")
+    end
+
     it "can be empty, for a placeholder chapter" do
       expect(create_chapter(body_html: "").reload.body_html).to eq("")
     end
