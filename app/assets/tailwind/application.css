@@ -1,1 +1,7 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* What Pandoc calls small capitals in a manuscript. */
+@utility smallcaps {
+  font-variant-caps: small-caps;
+}

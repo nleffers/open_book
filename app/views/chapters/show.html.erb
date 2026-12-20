@@ -1,7 +1,40 @@
 <% content_for :title, "#{@chapter.display_title}, #{@project.title}" %>
 
-<p>
-  <%= link_to @project.title, @project, class: "text-gray-700 underline hover:no-underline" %>,
-  <%= link_to "draft #{@draft.number}", project_draft_path(@project, @draft.number), class: "text-gray-700 underline hover:no-underline" %>
-</p>
-<h1 class="font-bold text-4xl"><%= @chapter.display_title %></h1>
+<%# Opening a chapter marks it as read, and Turbo would open it as soon as the pointer is over its link. %>
+<div class="mx-auto max-w-prose text-lg" data-turbo-prefetch="false">
+  <p class="text-base">
+    <%= link_to @project.title, @project, class: "text-gray-700 underline hover:no-underline" %>,
+    <%= link_to "draft #{@draft.number}", project_draft_path(@project, @draft.number), class: "text-gray-700 underline hover:no-underline" %>
+  </p>
+
+  <% if @chapters.many? %>
+    <nav aria-label="Chapters" class="mt-4">
+      <ol class="flex flex-wrap gap-1 text-sm">
+        <% @chapters.each do |chapter| %>
+          <li>
+            <%= link_to chapter.position, project_draft_chapter_path(@project, @draft.number, chapter.position), title: chapter.display_title, aria: { label: chapter.display_title, current: ("page" if chapter == @chapter) }, class: "block min-w-8 px-2 py-1 rounded-md text-center bg-gray-100 hover:bg-gray-200 aria-[current=page]:bg-blue-600 aria-[current=page]:text-white" %>
+          </li>
+        <% end %>
+      </ol>
+    </nav>
+  <% end %>
+
+  <h1 class="mt-8 font-bold text-4xl"><%= @chapter.display_title %></h1>
+
+  <%# It's cleaned when it's saved too. Doing it again here means this page is safe by itself. %>
+  <% text = tag.article(sanitize(@chapter.body_html, scrubber: ManuscriptHtml::Scrubber.new), class: "mt-8 prose prose-lg font-serif") %>
+  <%= @readership ? render("protected", pseudonym: @readership.pseudonym) { text } : text %>
+
+  <% if @previous || @next %>
+    <nav aria-label="Previous and next chapter" class="my-12 flex justify-between gap-8 text-base">
+      <span>
+        <% if @previous %>
+          <%= link_to "← #{@previous.display_title}", project_draft_chapter_path(@project, @draft.number, @previous.position), rel: "prev", class: "underline hover:no-underline" %>
+        <% end %>
+      </span>
+      <% if @next %>
+        <%= link_to "#{@next.display_title} →", project_draft_chapter_path(@project, @draft.number, @next.position), rel: "next", class: "text-right underline hover:no-underline" %>
+      <% end %>
+    </nav>
+  <% end %>
+</div>

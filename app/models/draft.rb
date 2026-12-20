@@ -18,18 +18,34 @@ class Draft < ApplicationRecord
     end
   end
 
-  # Adds chapters after the ones it has, except a prologue, which is chapter 0. Takes a list of titles and text.
+  # Takes a list of titles and text. If the writer numbered the chapters, those are their positions, and the number
+  # comes off the title. Otherwise they go after the ones it has, in order, except a prologue, which is chapter 0.
   def add_chapters(list)
-    list = list.dup
-
     with_lock do
-      chapters.create!(position: 0, **list.shift) if Chapter.prologue?(list.first[:title]) && !chapters.exists?(position: 0)
-      position = chapters.maximum(:position).to_i
-      list.each { |attributes| chapters.create!(position: position += 1, **attributes) }
+      numbers = numbers_in(list)
+      list = list.map { |chapter| { **chapter, title: chapter[:title][Chapter::NUMBERED, :name] || chapter[:title] } } if numbers
+      (numbers || places_after_the_last(list)).zip(list).each { |position, chapter| chapters.create!(position:, **chapter) }
     end
   end
 
   private
+    # The numbers the writer gave these chapters, or nil if they can't all be used: some have none, or one is
+    # repeated or taken. A prologue at the start and an epilogue at the end don't need one.
+    def numbers_in(list)
+      numbers = list.map { |chapter| chapter[:title].to_s[Chapter::NUMBERED, :number]&.to_i }
+      return if numbers.none?
+
+      numbers[0] ||= 0 if Chapter.prologue?(list.first[:title])
+      numbers[-1] ||= [ *numbers.compact, *chapters.pluck(:position) ].max + 1 if Chapter.epilogue?(list.last[:title])
+      numbers if numbers.all? && numbers.uniq == numbers && !chapters.exists?(position: numbers)
+    end
+
+    def places_after_the_last(list)
+      first = chapters.maximum(:position).to_i + 1
+      prologue = Chapter.prologue?(list.first[:title]) && !chapters.exists?(position: 0)
+      prologue ? [ 0, *first...(first + list.size - 1) ] : [ *first...(first + list.size) ]
+    end
+
     # Locks the project's row, so two uploads at once can't get the same number.
     def take_the_next_number
       self.number = Project.lock.find(project_id).increment!(:last_draft_number).last_draft_number

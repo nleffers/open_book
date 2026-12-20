@@ -20,7 +20,7 @@ Firefox on a Mac, the writer has to zip it first. It's uploaded and converted th
 **The outline decides the chapters.**
 
 - A folder of scenes is a chapter, named after the folder. A scene outside any chapter folder is a chapter too.
-- They stay in Scrivener's order, with a break between scenes. Empty scenes are left out.
+- They stay in Scrivener's order, unless the writer numbered them (0009), with a break between scenes. Empty scenes are left out.
 - A chapter that's only called "Chapter" is shown with its number, such as "Chapter 5".
 
 **The writer chooses when there could be several drafts.** If the Draft folder has more than one folder with
@@ -51,7 +51,7 @@ through. Each project took 5 seconds or less on a laptop.
 - **The whole project is uploaded,** with its research and snapshots, even though the app doesn't read them. A
   project with a lot of pictures in it can be over the 10 MB limit.
 - **Snapshots aren't imported yet** (#55), only the current text.
-- **Chapters grouped by point of view stay grouped.** The app doesn't reorder them by number.
+- **Chapters grouped by point of view stay grouped,** unless every one has its own number.
 - **The names of folders above the chapters are lost,** such as "Part Two".
 - **Only Scrivener 3 projects work.** Windows uses the same format according to Scrivener's manual, but that
   hasn't been tried.

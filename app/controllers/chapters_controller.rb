@@ -2,7 +2,15 @@ class ChaptersController < ApplicationController
   def show
     @project = Project.visible_to(Current.user).find(params[:project_id])
     @draft = @project.drafts.visible_to(Current.user).find_by!(number: params[:draft_number])
-    # The text stays off the page until the reading page is built (#20).
-    @chapter = @draft.chapters.visible_to(Current.user).without_text.find_by!(position: params[:position])
+    chapters = @draft.chapters.visible_to(Current.user)
+    @chapter = chapters.find_by!(position: params[:position])
+
+    @chapters = chapters.without_text.to_a
+    @previous = @chapters.reverse.find { |chapter| chapter.position < @chapter.position }
+    @next = @chapters.find { |chapter| chapter.position > @chapter.position }
+
+    # The writer has no readership, so their own visits aren't recorded.
+    @readership = Current.user.current_readerships.find_by(project: @project)
+    Current.user.chapter_reads.find_or_create_by!(chapter: @chapter) if @readership
   end
 end

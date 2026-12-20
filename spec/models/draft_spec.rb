@@ -45,6 +45,47 @@ RSpec.describe Draft, type: :model do
     expect(projects(:novel).drafts).to eq([ drafts(:second) ])
   end
 
+  describe "numbering chapters" do
+    let(:draft) { projects(:novel).drafts.create! }
+
+    def add(*titles)
+      draft.add_chapters(titles.map { |title| { title:, body_html: "" } })
+      draft.chapters.reload.map { |chapter| [ chapter.position, chapter.title ] }
+    end
+
+    it "uses the writer's numbers, however they write them, and takes them off the titles" do
+      expect(add("Chapter 0: Prologue: Anna", "Chapter 1: The Letter", "2: The Storm", "chapter 5 - The Stairs", "7. The Lamp", "Chapter 9 The Boat"))
+        .to eq([ [ 0, "Prologue: Anna" ], [ 1, "The Letter" ], [ 2, "The Storm" ], [ 5, "The Stairs" ], [ 7, "The Lamp" ], [ 9, "The Boat" ] ])
+    end
+
+    it "keeps a number as the title when there's nothing else in it" do
+      expect(add("3", "Chapter 4")).to eq([ [ 3, "3" ], [ 4, "Chapter 4" ] ])
+    end
+
+    it "puts them in the order of their numbers" do
+      expect(add("Chapter 1: A", "Chapter 3: A", "Chapter 2: B")).to eq([ [ 1, "A" ], [ 2, "B" ], [ 3, "A" ] ])
+    end
+
+    it "doesn't need a number on the prologue or epilogue" do
+      expect(add("Prologue", "Chapter 1: A", "Chapter 4: B", "Epilogue")).to eq([ [ 0, "Prologue" ], [ 1, "A" ], [ 4, "B" ], [ 5, "Epilogue" ] ])
+    end
+
+    it "uses the order they're saved in when there are only titles" do
+      expect(add("The Letter", "12 Angry Men", nil)).to eq([ [ 1, "The Letter" ], [ 2, "12 Angry Men" ], [ 3, nil ] ])
+    end
+
+    it "does the same, and keeps the whole titles, when the numbers can't all be used" do
+      expect(add("Chapter 1: A", "Interlude", "Chapter 2: B")).to eq([ [ 1, "Chapter 1: A" ], [ 2, "Interlude" ], [ 3, "Chapter 2: B" ] ])
+      expect(add("Chapter 8: C", "Chapter 8: D").last(2)).to eq([ [ 4, "Chapter 8: C" ], [ 5, "Chapter 8: D" ] ])
+    end
+
+    it "fills a gap with a chapter that's added later, unless its number is taken" do
+      add("Chapter 1: A", "Chapter 3: C")
+      expect(add("Chapter 2: B")).to eq([ [ 1, "A" ], [ 2, "B" ], [ 3, "C" ] ])
+      expect(add("Chapter 2: New").last).to eq([ 4, "Chapter 2: New" ])
+    end
+  end
+
   it "makes the prologue chapter 0, and numbers the rest after the last one" do
     draft = projects(:novel).drafts.create!
     draft.add_chapters([ { title: "One", body_html: "" }, { title: "Two", body_html: "" } ])

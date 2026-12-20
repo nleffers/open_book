@@ -19,6 +19,16 @@ RSpec.describe "Drafts", type: :request do
       expect(response.body).not_to include("Readers can see")
     end
 
+    it "shows a reader which chapters they've read, and nobody else" do
+      users(:two).chapter_reads.create!(chapter: chapters(:opening))
+      marks = [ users(:two), users(:one) ].map do |user|
+        sign_in_as user
+        get project_draft_path(novel, 1)
+        Nokogiri::HTML5(response.body).css("main span").count { |span| span.text == "Read" }
+      end
+      expect(marks).to eq([ 1, 0 ])
+    end
+
     it "isn't found by a reader when nothing in it is viewable" do
       sign_in_as users(:two)
       get project_draft_path(novel, 2)

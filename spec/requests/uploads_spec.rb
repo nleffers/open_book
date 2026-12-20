@@ -15,7 +15,7 @@ RSpec.describe "Uploads", type: :request do
 
     it "starts converting it" do
       get new_project_upload_path(novel)
-      expect(response.body).to include("Start a new draft", "Add to the end of draft 2")
+      expect(response.body).to include("Start a new draft", "Add to draft 2")
       expect {
         post project_uploads_path(novel), params: { upload: { file: uploaded(word_file("The lamp went out."), "book.docx"), destination: "current" } }
       }.to change(novel.uploads, :count).by(1).and have_enqueued_job(ConvertUploadJob).with(an_instance_of(Upload), "current")
