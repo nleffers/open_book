@@ -1,5 +1,5 @@
-# A manuscript file on its way to becoming chapters. The file is deleted as soon as it's converted, or
-# fails to be. The HTML stays until the writer has reviewed how it splits into chapters, for up to a week.
+# A Word file on its way to becoming chapters. The file is deleted as soon as its chapters are saved, or
+# something stops them from being.
 class Upload < ApplicationRecord
   FAILURES = {
     "unreadable" => "We couldn't read that file. It may be damaged, or not the type its name says it is.",
@@ -8,58 +8,50 @@ class Upload < ApplicationRecord
     "unexpected" => "Something went wrong while converting that file. Please upload it again."
   }
 
-  FILE_TYPES = { "docx" => "docx", "md" => "markdown", "markdown" => "markdown", "txt" => "text" }
-  SIZE_LIMITS = { "docx" => 10.megabytes, "markdown" => 3.megabytes, "text" => 3.megabytes }
-
-  # Reading HTML takes about 5 KB of memory a tag, so a small file of nothing but line breaks could use
-  # up the server's. A 400,000-word novel has about 60,000 tags.
-  MOST_TAGS = 100_000
+  SIZE_LIMIT = 10.megabytes
 
   belongs_to :project
   has_one_attached :file
 
   enum :status, %w[ waiting converting converted failed ].index_by(&:itself)
-  enum :file_type, %w[ docx markdown text ].index_by(&:itself),
-    validate: { message: "must be Word (.docx), Markdown (.md) or plain text (.txt)" }
+  enum :file_type, %w[ docx ].index_by(&:itself), validate: { message: "must be Word (.docx)" }
 
-  encrypts :html
-  normalizes :html, with: ->(html) { ManuscriptHtml.sanitize(html, keep_links: true) }
+  # Whether the chapters start a "new" draft or go at the end of the "current" one.
+  attr_accessor :destination
 
+  scope :unfinished, -> { where(status: %i[ waiting converting ]) }
   # Anything still here after this long was cut off: converting takes a few minutes at most.
   scope :left_behind, -> { joins(:file_attachment).where(updated_at: ..30.minutes.ago) }
 
-  # A week without being reviewed, or since it failed.
-  scope :abandoned, -> { where(status: %i[ converted failed ], updated_at: ..7.days.ago) }
-  # For lists, so they don't load whole manuscripts.
-  scope :without_html, -> { select(column_names - [ "html" ]) }
-
   before_validation :work_out_the_file_type, on: :create
+  before_validation -> { self.destination = "new" if project&.drafts&.none? }, on: :create
 
   validates :file, presence: true, on: :create
   validate :file_is_small_enough, on: :create
+  validates :destination, inclusion: { in: %w[ new current ], message: "must be a new draft or the current one" }, on: :create
 
   # The file's own name could give away the title, and this table isn't encrypted.
   before_create { file.blob.filename = "manuscript" }
   # Has to come after has_one_attached, which saves the file in the same kind of callback.
-  after_create_commit { ConvertUploadJob.perform_later(self) }
+  after_create_commit { ConvertUploadJob.perform_later(self, destination) }
 
   def self.clear_left_behind
     left_behind.find_each { |upload| upload.unfinished? ? upload.fail_with("unexpected") : upload.file.purge }
-  end
-
-  def self.clear_abandoned
-    abandoned.without_html.find_each(&:destroy!)
   end
 
   def unfinished?
     waiting? || converting?
   end
 
-  def convert
+  # Converts the file, splits it into chapters and saves them. Either every chapter is saved, or none are.
+  def convert(destination)
     converting!
-    html = converted_file
-    raise Pandoc::Error.new("too_big") if html.count("<") > MOST_TAGS
-    finish status: :converted, html:
+    chapters = ManuscriptSplitter.new(Pandoc.to_html(file.download, from: "docx")).chapters
+
+    finish(status: :converted) do
+      draft = destination == "current" ? project.drafts.last : project.drafts.create!
+      draft.add_chapters(chapters)
+    end
   rescue Pandoc::Error => error
     fail_with error.reason
   end
@@ -73,33 +65,22 @@ class Upload < ApplicationRecord
   end
 
   private
-    def converted_file
-      case file_type
-      when "docx" then Pandoc.to_html(file.download, from: "docx")
-      when "markdown" then Pandoc.to_html(text_file, from: "commonmark+footnotes")
-      when "text" then PlainText.to_html(text_file)
-      end
-    end
-
-    # A null byte means it isn't text at all, whatever its name says, or is in an encoding we can't read.
-    def text_file
-      file.download.tap { |content| raise Pandoc::Error.new("unreadable") if content.include?("\0".b) }
-    end
-
     def work_out_the_file_type
-      self.file_type ||= FILE_TYPES[file.filename.extension.downcase] if file.attached?
+      self.file_type ||= file.filename.extension.downcase if file.attached?
     end
 
     def file_is_small_enough
-      limit = SIZE_LIMITS[file_type]
-      return unless limit && file.attached? && file.blob.byte_size > limit
+      return unless file.attached? && file.blob.byte_size > SIZE_LIMIT
 
-      errors.add(:file, "is too big. The limit for this type is #{limit / 1.megabyte} MB")
+      errors.add(:file, "is too big. The limit is #{SIZE_LIMIT / 1.megabyte} MB")
     end
 
     # Deletes the file last, so a conversion that's cut off before this can still run again.
     def finish(result)
-      update!(result)
+      transaction do
+        yield if block_given?
+        update!(result)
+      end
       file.purge
     end
 end

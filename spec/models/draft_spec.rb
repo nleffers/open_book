@@ -44,4 +44,11 @@ RSpec.describe Draft, type: :model do
     expect(Chapter.count).to eq(0)
     expect(projects(:novel).drafts).to eq([ drafts(:second) ])
   end
+
+  it "makes the prologue chapter 0, and numbers the rest after the last one" do
+    draft = projects(:novel).drafts.create!
+    draft.add_chapters([ { title: "One", body_html: "" }, { title: "Two", body_html: "" } ])
+    draft.add_chapters([ { title: "Prologue", body_html: "" }, { title: "Three", body_html: "" } ])
+    expect(draft.chapters.reload.map { |chapter| [ chapter.position, chapter.title ] }).to eq([ [ 0, "Prologue" ], [ 1, "One" ], [ 2, "Two" ], [ 3, "Three" ] ])
+  end
 end

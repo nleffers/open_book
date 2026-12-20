@@ -9,9 +9,17 @@
   <%= form_with model: [ @project, @upload ] do |form| %>
     <div class="my-5">
       <%= form.label :file, "Your file" %>
-      <%= form.file_field :file, required: true, accept: ".docx,.md,.markdown,.txt", aria: { describedby: "file_hint" }, class: "block mt-2 w-full file:mr-4 file:rounded-md file:border-0 file:px-3 file:py-2 file:bg-gray-100 file:font-medium" %>
-      <p id="file_hint" class="mt-2 text-sm text-gray-500">Word (.docx) up to 10 MB, or Markdown (.md) or plain text (.txt) up to 3 MB. It can be a whole manuscript or a single chapter. We delete the file once it's converted.</p>
+      <%= form.file_field :file, required: true, accept: ".docx", aria: { describedby: "file_hint" }, class: "block mt-2 w-full file:mr-4 file:rounded-md file:border-0 file:px-3 file:py-2 file:bg-gray-100 file:font-medium" %>
+      <p id="file_hint" class="mt-2 text-sm text-gray-500">Word (.docx), up to 10 MB. It can be a whole manuscript or a single chapter. We delete the file once it's converted.</p>
     </div>
+
+    <% if (draft = @project.drafts.last) %>
+      <fieldset class="my-5">
+        <legend>Where the chapters go</legend>
+        <p class="mt-2"><%= form.radio_button :destination, "new", required: true %> <%= form.label :destination_new, "Start a new draft" %></p>
+        <p class="mt-1"><%= form.radio_button :destination, "current", required: true %> <%= form.label :destination_current, "Add to the end of draft #{draft.number}" %></p>
+      </fieldset>
+    <% end %>
 
     <%= form.submit "Upload", class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
   <% end %>

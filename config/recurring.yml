@@ -19,10 +19,5 @@ production: &production
     command: "Upload.clear_left_behind"
     schedule: every 10 minutes
 
-  # Deletes uploads that failed, or that nobody reviewed, after a week.
-  clear_abandoned_uploads:
-    command: "Upload.clear_abandoned"
-    schedule: every day at 4am
-
 staging:
   <<: *production

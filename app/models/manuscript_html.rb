@@ -2,10 +2,8 @@
 # straight through. Uses Rails' sanitizer with our own list, because its default list drops underlining
 # and tables, loads images from other sites, and lets a manuscript use the app's page styles.
 module ManuscriptHtml
-  # keep_links: also keep links within the document, and the heading IDs they point to. They show which
-  # headings are chapters (#19), but IDs could clash with the page's own, so chapters don't keep them.
-  def self.sanitize(html, keep_links: false)
-    Rails::HTML5::SafeListSanitizer.new.sanitize(html, scrubber: Scrubber.new(keep_links:))
+  def self.sanitize(html)
+    Rails::HTML5::SafeListSanitizer.new.sanitize(html, scrubber: Scrubber.new)
   end
 
   class Scrubber < Rails::HTML::PermitScrubber
@@ -16,18 +14,15 @@ module ManuscriptHtml
       table caption thead tbody tfoot tr th td figure figcaption
     ]
     ATTRIBUTES = %w[ start type colspan rowspan ]
-    HEADINGS = %w[ h1 h2 h3 h4 h5 h6 ]
 
     # What Pandoc calls a footnote, and the place in the text it belongs to: fn1 and fnref1.
     FOOTNOTE_ID = /\Afn(ref)?\d+\z/
     FOOTNOTE_LINK = /\A#fn(ref)?\d+\z/
-    INTERNAL_LINK = /\A#\S+\z/
 
-    def initialize(keep_links:)
-      super()
+    def initialize
+      super
       self.tags = TAGS
       self.attributes = ATTRIBUTES
-      @keep_links = keep_links
     end
 
     # Other tags that aren't allowed leave their text behind, but nobody wrote these to be read.
@@ -56,11 +51,11 @@ module ManuscriptHtml
 
     private
       def allowed_link?(href)
-        (@keep_links ? INTERNAL_LINK : FOOTNOTE_LINK).match?(href.to_s)
+        FOOTNOTE_LINK.match?(href.to_s)
       end
 
       def allowed_id?(node)
-        FOOTNOTE_ID.match?(node["id"].to_s) || (@keep_links && node.name.in?(HEADINGS))
+        FOOTNOTE_ID.match?(node["id"].to_s)
       end
   end
 end

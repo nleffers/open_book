@@ -1,16 +1,9 @@
 require "rails_helper"
 
 RSpec.describe Pandoc do
-  let(:word_file) { file_fixture("manuscript.docx").binread }
-
   it "converts a Word file, keeping its formatting" do
-    html = described_class.to_html(word_file, from: "docx")
+    html = described_class.to_html(file_fixture("manuscript.docx").binread, from: "docx")
     expect(html).to include("The Lamp</h1>", "<em>never</em>", "<hr />", "In her own handwriting.")
-  end
-
-  it "converts Markdown, keeping its formatting" do
-    html = described_class.to_html("# Café\n\nIt cost $5, *then* $6.\n\n***\n", from: "commonmark+footnotes")
-    expect(html).to include("<h1>Café</h1>", "It cost $5, <em>then</em> $6.", "<hr />")
   end
 
   it "says when a file can't be read" do
@@ -33,7 +26,7 @@ RSpec.describe Pandoc do
 
   it "stops a conversion that uses too much memory" do
     stub_const("Pandoc::COMMAND", Pandoc::COMMAND.map { |part| part.sub("512M", "16M") })
-    expect { described_class.to_html("The *lamp* went out.\n\n" * 20_000, from: "commonmark") }.to raise_error(Pandoc::Error) { |error|
+    expect { described_class.to_html(word_file("The lamp went out.\n\n" * 20_000), from: "docx") }.to raise_error(Pandoc::Error) { |error|
       expect(error.reason).to eq("too_big")
     }
   end

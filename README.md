@@ -11,7 +11,7 @@ It's for people 18 and older.
 Open Book is in early development.
 
 - **Working now:** signing up, signing in, and resetting a password by email. Writers can create
-  projects, connect them as a series, and upload a manuscript that's split into chapters. Every merge
+  projects, connect them as a series, and upload a Word manuscript that's split into chapters. Every merge
   deploys to staging, then to production once it's approved.
 - **Not built yet:** inviting readers, the reading page and comments. The
   [open issues](https://github.com/nleffers/open_book/issues) list what's planned.

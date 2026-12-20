@@ -62,7 +62,6 @@ RSpec.describe ManuscriptHtml do
       it "removes #{name}" do
         allowed = %w[ p h1 table ]
         expect(parts(clean(html)) - allowed).to be_empty
-        expect(parts(clean(html, keep_links: true)) - allowed - [ "id=notice" ]).to be_empty
       end
     end
 
@@ -76,10 +75,6 @@ RSpec.describe ManuscriptHtml do
 
     it "are removed, along with the headings' IDs" do
       expect(clean(html)).to eq("<p>Chapter One</p><h1>Chapter One</h1><p>x</p>")
-    end
-
-    it "are kept when asked, with the headings' IDs" do
-      expect(clean(html, keep_links: true)).to eq('<p><a href="#chapter-one">Chapter One</a></p><h1 id="chapter-one">Chapter One</h1><p>x</p>')
     end
   end
 
