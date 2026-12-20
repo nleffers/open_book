@@ -6,6 +6,7 @@ class ProjectsController < ApplicationController
     @drafts = @project.drafts.visible_to(Current.user)
 
     if @project.writer == Current.user
+      @uploads = @project.uploads.without_html.where.not(status: :failed).order(:created_at)
       @readerships = @project.readerships.current.includes(:user).order(:created_at)
     else
       @readership = Current.user.current_readerships.find_by!(project: @project)

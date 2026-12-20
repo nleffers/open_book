@@ -25,6 +25,37 @@ RSpec.describe Upload do
     expect(upload.errors.attribute_names).to contain_exactly(:file, :file_type)
   end
 
+  it "works out the type from the file's name" do
+    types = %w[ book.docx Book.DOCX book.md book.markdown book.txt book.pdf book ].map do |filename|
+      projects(:novel).uploads.new(file: { io: StringIO.new("x"), filename: }).tap(&:valid?).file_type
+    end
+    expect(types).to eq([ "docx", "docx", "markdown", "markdown", "text", nil, nil ])
+  end
+
+  it "limits the size, with more room for Word files" do
+    stub_const("#{described_class}::SIZE_LIMITS", { "docx" => 2.megabytes, "markdown" => 1.megabyte, "text" => 1.megabyte })
+    content = "x" * (1.megabyte + 1)
+    expect { create_upload(content, file_type: "docx") }.not_to raise_error
+    expect { create_upload(content) }.to raise_error(ActiveRecord::RecordInvalid, /File is too big. The limit for this type is 1 MB/)
+    expect { create_upload("x" * 1.megabyte) }.not_to raise_error
+  end
+
+  it "refuses a file with too many tags before reading its HTML" do
+    stub_const("#{described_class}::MOST_TAGS", 10)
+    upload = create_upload("x\n" * 10)
+    expect(ManuscriptHtml).not_to receive(:sanitize)
+    upload.convert
+    expect(upload.reload).to have_attributes(status: "failed", failure: "too_big")
+  end
+
+  it "refuses a file that isn't really text" do
+    %w[ text markdown ].each do |file_type|
+      upload = create_upload("PNG\0\x01\xFF".b, file_type:)
+      upload.convert
+      expect(upload.reload).to have_attributes(status: "failed", failure: "unreadable")
+    end
+  end
+
   it "doesn't keep the file's name" do
     expect(create_upload.reload.file.filename.to_s).to eq("manuscript")
   end
@@ -77,6 +108,19 @@ RSpec.describe Upload do
     perform_enqueued_jobs(only: ActiveStorage::PurgeJob) { projects(:sequel).destroy! }
     expect(described_class.where(id: upload.id)).to be_empty
     expect(storage.exist?(key)).to be(false)
+  end
+
+  describe ".clear_abandoned" do
+    it "deletes uploads nobody reviewed, and failed ones, after a week" do
+      unreviewed, failed = create_upload, create_upload
+      unreviewed.convert
+      failed.fail_with("unreadable")
+
+      travel(6.days) { described_class.clear_abandoned }
+      expect(described_class.count).to eq(2)
+      travel(8.days) { described_class.clear_abandoned }
+      expect(described_class.count).to eq(0)
+    end
   end
 
   describe ".clear_left_behind" do

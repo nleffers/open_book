@@ -1,0 +1,18 @@
+<% content_for :title, "Upload a manuscript" %>
+
+<div class="mx-auto md:w-2/3 w-full">
+  <p><%= link_to @project.title, @project, class: "text-gray-700 underline hover:no-underline" %></p>
+  <h1 class="font-bold text-4xl">Upload a manuscript</h1>
+
+  <%= render "shared/errors", record: @upload, action: "this file from being uploaded" %>
+
+  <%= form_with model: [ @project, @upload ] do |form| %>
+    <div class="my-5">
+      <%= form.label :file, "Your file" %>
+      <%= form.file_field :file, required: true, accept: ".docx,.md,.markdown,.txt", aria: { describedby: "file_hint" }, class: "block mt-2 w-full file:mr-4 file:rounded-md file:border-0 file:px-3 file:py-2 file:bg-gray-100 file:font-medium" %>
+      <p id="file_hint" class="mt-2 text-sm text-gray-500">Word (.docx) up to 10 MB, or Markdown (.md) or plain text (.txt) up to 3 MB. It can be a whole manuscript or a single chapter. We delete the file once it's converted.</p>
+    </div>
+
+    <%= form.submit "Upload", class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+  <% end %>
+</div>

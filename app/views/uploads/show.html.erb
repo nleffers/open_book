@@ -10,6 +10,7 @@
   </div>
 <% elsif @upload.failed? %>
   <p class="mt-8 text-red-500" role="alert"><%= @upload.failure_message %></p>
+  <p class="mt-4"><%= link_to "Upload another file", new_project_upload_path(@project), class: "underline hover:no-underline" %></p>
 <% else %>
-  <p class="mt-8" role="status">Converted.</p>
+  <%= render "uploads/review", project: @project, upload: @upload, split: @split %>
 <% end %>
