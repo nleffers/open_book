@@ -2,8 +2,9 @@ class RegistrationsController < ApplicationController
   allow_unauthenticated_access
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_registration_path, alert: "Try again later." }
 
+  # Coming from an invite, the address it was sent to is filled in.
   def new
-    @user = User.new
+    @user = User.new(email_address: Invitation.find_by_token_for(:acceptance, params[:invitation])&.email_address)
   end
 
   def create

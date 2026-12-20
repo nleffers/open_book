@@ -1,0 +1,5 @@
+<%= @inviter %> invited you to read <%= @project.title %> on Open Book.
+
+See the invite: <%= invitation_url(@invitation.generate_token_for(:acceptance)) %>
+
+The link works for <%= distance_of_time_in_words(0, Invitation::LIFETIME) %>. To accept, sign in or sign up as <%= @invitation.email_address %>.

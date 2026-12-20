@@ -12,9 +12,9 @@ Open Book is in early development.
 
 - **Working now:** signing up, signing in, and resetting a password by email. Writers can create
   projects, connect them as a series, and upload a Word or Scrivener manuscript that's split into chapters.
-  They choose who can read each project, and which chapters. Every merge deploys to staging, then to
+  They invite readers by email, and choose which chapters they can read. Every merge deploys to staging, then to
   production once it's approved.
-- **Not built yet:** inviting readers by email, and comments. The
+- **Not built yet:** comments. The
   [open issues](https://github.com/nleffers/open_book/issues) list what's planned.
 
 ## Built with
