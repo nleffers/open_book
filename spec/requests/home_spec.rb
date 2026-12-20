@@ -24,12 +24,13 @@ RSpec.describe "Pages that need sign-in", type: :request do
   it "lists the projects you write and the ones you can read" do
     sign_in_as users(:one)
     get root_path
-    expect(response.body).to include("The Lighthouse", "The Harbour", "Nobody has shared a project with you yet.")
+    expect(response.body).to include("The Lighthouse", "The Harbour", "The Salt Road", "Nobody has shared a project with you yet.")
 
     sign_in_as users(:two)
     get root_path
     expect(response.body).to include("The Lighthouse", "You haven&#39;t written any projects yet.")
     expect(response.body).not_to include("The Harbour")
+    expect(response.body).not_to include("The Salt Road")
   end
 
   it "doesn't list a project you've been removed from" do

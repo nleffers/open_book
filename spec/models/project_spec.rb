@@ -19,9 +19,22 @@ RSpec.describe Project, type: :model do
   end
 
   describe "in a series" do
-    it "needs a place that isn't taken" do
+    it "goes to the end when it joins" do
+      project = build_project(series: series(:saga))
+      project.save!
+      expect(project.series_position).to eq(3)
+    end
+
+    it "gets a new place when it moves to another series, and none when it leaves" do
+      other = Series.create!(writer: users(:one), title: "Other")
+      projects(:sequel).update!(series: other)
+      expect(projects(:sequel).series_position).to eq(1)
+      projects(:sequel).update!(series: nil)
+      expect(projects(:sequel).series_position).to be_nil
+    end
+
+    it "can't take a place that's taken" do
       expect(build_project(series: series(:saga), series_position: 3)).to be_valid
-      expect(build_project(series: series(:saga))).not_to be_valid
       expect(build_project(series: series(:saga), series_position: 1)).not_to be_valid
     end
 

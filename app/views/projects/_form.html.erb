@@ -1,0 +1,23 @@
+<%= render "shared/errors", record: project, action: "this project from being saved" %>
+
+<%= form_with model: project do |form| %>
+  <div class="my-5">
+    <%= form.label :title %>
+    <%= form.text_field :title, required: true, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :description, "Description (optional)" %>
+    <%= form.textarea :description, rows: 4, aria: { describedby: "description_hint" }, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+    <p id="description_hint" class="mt-1 text-sm text-gray-500">Your readers can see this.</p>
+  </div>
+
+  <% if (series = Current.user.series.order(:title)).any? %>
+    <div class="my-5">
+      <%= form.label :series_id, "Series (optional)" %>
+      <%= form.collection_select :series_id, series, :id, :title, { include_blank: "Not in a series" }, { class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" } %>
+    </div>
+  <% end %>
+
+  <%= form.submit "Save project", class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+<% end %>

@@ -1,0 +1,22 @@
+<% content_for :title, @series.title %>
+
+<h1 class="font-bold text-4xl"><%= @series.title %></h1>
+<p class="mt-4"><%= link_to "Rename series", edit_series_path(@series), class: "text-gray-700 underline hover:no-underline" %></p>
+
+<% books = @series.projects.to_a %>
+<% if books.any? %>
+  <ol class="mt-8">
+    <% books.each.with_index(1) do |book, number| %>
+      <li class="py-1 flex items-center gap-4">
+        <span><%= number %>. <%= link_to book.title, book, class: "underline hover:no-underline" %></span>
+        <% { "up" => book != books.first, "down" => book != books.last }.each do |direction, possible| %>
+          <% if possible %>
+            <%= button_to "Move #{direction}", move_series_path(@series), method: :patch, params: { project_id: book.id, direction: }, aria: { label: "Move #{book.title} #{direction}" }, class: "rounded-md px-3 py-1 bg-gray-100 hover:bg-gray-200 text-sm font-medium cursor-pointer" %>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+<% else %>
+  <p class="mt-8 text-gray-600">There are no books in this series yet. To add one, edit a project and choose this series.</p>
+<% end %>

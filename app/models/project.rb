@@ -9,11 +9,17 @@ class Project < ApplicationRecord
   # The projects this user wrote, and the ones they can read.
   scope :visible_to, ->(user) { where(writer: user).or(where(id: user.reading.select(:id))) }
 
+  before_validation :go_to_the_end_of_the_series, if: -> { series_id_changed? && !series_position_changed? }
+
   validates :title, presence: true
   validates :series_position, numericality: { only_integer: true, greater_than: 0 }, uniqueness: { scope: :series_id }, if: :series
   validate :series_has_the_same_writer, if: :series
 
   private
+    def go_to_the_end_of_the_series
+      self.series_position = series && series.projects.maximum(:series_position).to_i + 1
+    end
+
     def series_has_the_same_writer
       errors.add(:series, "must belong to the same writer") if series.writer != writer
     end
