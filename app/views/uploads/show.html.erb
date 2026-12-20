@@ -3,7 +3,25 @@
 <p><%= link_to @project.title, @project, class: "text-gray-700 underline hover:no-underline" %></p>
 <h1 class="font-bold text-4xl">Your upload</h1>
 
-<% if @upload.unfinished? %>
+<% if @upload.choosing? %>
+  <%= form_with model: [ @project, @upload ], class: "mt-8" do |form| %>
+    <fieldset>
+      <legend>This project has more than one folder of chapters. Tick the ones to import. Each becomes its own draft.</legend>
+      <ul class="mt-4">
+        <% @folders.each do |folder| %>
+          <li class="py-1 flex items-center gap-2">
+            <%= check_box_tag "upload[folder_ids][]", folder.id, false, id: "folder_#{folder.id}", class: "h-4 w-4" %>
+            <%= label_tag "folder_#{folder.id}", folder.title %>
+          </li>
+        <% end %>
+      </ul>
+    </fieldset>
+    <div class="mt-4 flex flex-wrap items-center gap-4">
+      <%= form.submit "Import the ticked folders", name: nil, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+      <%= form.submit "Make one draft from everything", name: "everything", class: "underline hover:no-underline cursor-pointer" %>
+    </div>
+  <% end %>
+<% elsif @upload.unfinished? %>
   <div class="mt-8" role="status" data-controller="refresh">
     <p><%= @upload.waiting? ? "Waiting to be converted…" : "Converting…" %></p>
     <p class="mt-2 text-gray-600">This page updates by itself.</p>

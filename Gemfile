@@ -25,6 +25,9 @@ gem "bcrypt", "~> 3.1.7"
 # Rejects passwords found in known data breaches, via the Pwned Passwords range API [https://github.com/philnash/pwned]
 gem "pwned", "~> 2.4"
 
+# Reads zipped Scrivener projects [https://github.com/rubyzip/rubyzip]
+gem "rubyzip", "~> 3.7", require: "zip"
+
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 

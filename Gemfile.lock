@@ -436,6 +436,7 @@ DEPENDENCIES
   rails (~> 8.1.4, >= 8.1.4.1)
   rspec-rails (~> 8.1)
   rubocop-rails-omakase
+  rubyzip (~> 3.7)
   selenium-webdriver
   solid_cable
   solid_cache

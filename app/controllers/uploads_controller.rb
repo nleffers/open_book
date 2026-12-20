@@ -1,6 +1,7 @@
 # Only the writer can upload to a project, and see what they've uploaded.
 class UploadsController < ApplicationController
   before_action :set_project
+  before_action :set_upload, only: %i[ show update ]
   before_action :wait_for_the_last_upload, only: %i[ new create ]
 
   def new
@@ -17,17 +18,35 @@ class UploadsController < ApplicationController
     end
   end
 
-  # Says how it's going, until the chapters are saved.
+  # Says how it's going, or asks which folders to import, until the chapters are saved.
   def show
-    @upload = @project.uploads.find(params[:id])
+    return @folders = @upload.folders if @upload.choosing?
     return unless @upload.converted?
 
-    redirect_to project_draft_path(@project, @project.drafts.last.number), notice: "Chapters saved. Readers can't see them until you tick them."
+    # A Scrivener project can become several drafts, so it goes to the list of them.
+    drafts = @upload.scrivener? ? @project : project_draft_path(@project, @project.drafts.last.number)
+    redirect_to drafts, notice: "Chapters saved. Readers can't see them until you tick them."
+  end
+
+  # The writer chose which folders to import.
+  def update
+    folder_ids = params.permit(upload: { folder_ids: [] }).dig(:upload, :folder_ids).to_a.compact_blank
+
+    if params[:everything] || folder_ids.any?
+      @upload.choose(params[:everything] ? [] : folder_ids)
+      redirect_to project_upload_path(@project, @upload)
+    else
+      redirect_to project_upload_path(@project, @upload), alert: "Tick at least one folder, or make one draft from everything."
+    end
   end
 
   private
     def set_project
       @project = Current.user.projects.find(params[:project_id])
+    end
+
+    def set_upload
+      @upload = @project.uploads.find(params[:id])
     end
 
     # A writer can only upload one file at a time.

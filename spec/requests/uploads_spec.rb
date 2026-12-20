@@ -28,7 +28,7 @@ RSpec.describe "Uploads", type: :request do
     it "says what's wrong with a file it can't take" do
       post project_uploads_path(novel), params: { upload: { file: uploaded("%PDF-1.7", "book.pdf") } }
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("must be Word (.docx)")
+      expect(response.body).to include("must be Word (.docx) or a zipped Scrivener project")
     end
 
     it "doesn't ask about drafts when there aren't any" do
@@ -94,6 +94,61 @@ RSpec.describe "Uploads", type: :request do
     expect(response).to redirect_to(project_draft_path(novel, 3))
     follow_redirect!
     expect(response.body).to include("Chapters saved.", "Draft 3")
+  end
+
+  describe "choosing what to import from a Scrivener project" do
+    let(:upload) do
+      create_scrivener_upload([ "First try", [ [ "Chapter A", [ [ "1", "Old." ] ] ] ] ], [ "Second try", [ [ "Chapter B", [ [ "2", "New." ] ] ] ] ])
+    end
+
+    before do
+      upload.convert("new")
+      sign_in_as users(:one)
+    end
+
+    it "lists the folders, then converts the ticked ones" do
+      get project_path(novel)
+      expect(response.body).to include("Choose what to import from your upload")
+      get project_upload_path(novel, upload)
+      expect(response.body).to include("First try", "Second try", "Make one draft from everything")
+
+      expect {
+        patch project_upload_path(novel, upload), params: { upload: { folder_ids: [ "ID-Second try" ] } }
+      }.to have_enqueued_job(ConvertUploadJob).with(upload, "new", [ "ID-Second try" ])
+      expect(response).to redirect_to(project_upload_path(novel, upload))
+    end
+
+    it "can make one draft from everything" do
+      expect {
+        patch project_upload_path(novel, upload), params: { everything: "Make one draft from everything" }
+      }.to have_enqueued_job(ConvertUploadJob).with(upload, "new", [])
+    end
+
+    it "needs a folder ticked otherwise" do
+      [ {}, { upload: "x" }, { upload: { folder_ids: [ "" ] } } ].each do |params|
+        expect { patch project_upload_path(novel, upload), params: }.not_to have_enqueued_job(ConvertUploadJob)
+      end
+      follow_redirect!
+      expect(response.body).to include("Tick at least one folder")
+      expect(upload.reload).to be_choosing
+    end
+
+    it "goes to the project once the drafts are saved" do
+      upload.convert("new", [ "ID-First try", "ID-Second try" ])
+      get project_upload_path(novel, upload)
+      expect(response).to redirect_to(project_path(novel))
+      follow_redirect!
+      expect(response.body).to include("Chapters saved.", "Draft 3", "Draft 4")
+    end
+
+    it "isn't possible for a reader or a stranger" do
+      [ users(:two), users(:four) ].each do |user|
+        sign_in_as user
+        patch project_upload_path(novel, upload), params: { everything: "1" }
+        expect(response).to have_http_status(:not_found)
+      end
+      expect(upload.reload).to be_choosing
+    end
   end
 
   it "says why it failed" do

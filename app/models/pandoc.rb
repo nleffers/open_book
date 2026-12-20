@@ -1,6 +1,6 @@
 require "open3"
 
-# Runs Pandoc, which converts Word files to HTML. Nothing is written to disk: the file goes
+# Runs Pandoc, which converts Word files and Scrivener's scenes to HTML. Nothing is written to disk: the file goes
 # in through a pipe, and the HTML comes out of one.
 module Pandoc
   class Error < StandardError

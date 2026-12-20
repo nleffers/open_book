@@ -3,8 +3,8 @@
 class ConvertUploadJob < ApplicationJob
   limits_concurrency to: 1, key: "pandoc", duration: 5.minutes
 
-  def perform(upload, destination)
-    upload.convert(destination) if upload.unfinished?
+  def perform(upload, destination, folder_ids = nil)
+    upload.convert(destination, folder_ids) if upload.unfinished?
   rescue
     # Tell the writer, and still let the job fail, so the error isn't hidden.
     upload.fail_with("unexpected") if upload.reload.unfinished?
