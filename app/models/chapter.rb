@@ -1,4 +1,5 @@
-# One chapter of a draft, as HTML. Position is its place in the draft, in the order it was uploaded.
+# One chapter of a draft, as HTML. Position is its place in the draft, in the order it was uploaded. The
+# prologue is chapter 0.
 class Chapter < ApplicationRecord
   belongs_to :draft
 
@@ -21,10 +22,14 @@ class Chapter < ApplicationRecord
   # chapter ("") is allowed, as a placeholder.
   attr_readonly :body_html
 
-  validates :position, numericality: { only_integer: true, greater_than: 0 }, uniqueness: { scope: :draft_id }
+  validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, uniqueness: { scope: :draft_id }
 
   # Chapters are only deleted along with their draft.
   before_destroy :refuse_to_be_deleted_alone, unless: :destroyed_by_association
+
+  def self.prologue?(title)
+    title.to_s.match?(ManuscriptSplitter::PROLOGUE)
+  end
 
   def display_title
     title.presence || "Chapter #{position}"

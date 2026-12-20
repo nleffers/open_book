@@ -3,14 +3,9 @@ require "rails_helper"
 RSpec.describe Upload do
   include ActiveJob::TestHelper
 
-  fixtures :users, :series, :projects
+  fixtures :users, :series, :projects, :drafts, :chapters
 
   let(:storage) { ActiveStorage::Blob.service }
-
-  # The HTML as it's stored, without decrypting it.
-  def stored_html(upload)
-    described_class.connection.select_value("SELECT html FROM uploads WHERE id = #{upload.id}")
-  end
 
   it "waits, with its conversion queued" do
     upload = nil
@@ -20,83 +15,86 @@ RSpec.describe Upload do
   end
 
   it "needs a file, and a type it can convert" do
-    upload = projects(:novel).uploads.new(file_type: "pdf")
+    upload = projects(:novel).uploads.new(file_type: "pdf", destination: "new")
     expect(upload).not_to be_valid
     expect(upload.errors.attribute_names).to contain_exactly(:file, :file_type)
   end
 
-  it "works out the type from the file's name" do
-    types = %w[ book.docx Book.DOCX book.md book.markdown book.txt book.pdf book ].map do |filename|
-      projects(:novel).uploads.new(file: { io: StringIO.new("x"), filename: }).tap(&:valid?).file_type
+  it "only takes Word files" do
+    types = %w[ book.docx Book.DOCX ].map { |filename| projects(:novel).uploads.new(destination: "new", file: { io: StringIO.new("x"), filename: }) }
+    expect(types).to all(be_valid)
+
+    %w[ book.txt book.md book.pdf book.doc book ].each do |filename|
+      upload = projects(:novel).uploads.new(destination: "new", file: { io: StringIO.new("x"), filename: })
+      expect(upload.tap(&:valid?).errors.full_messages).to eq([ "File type must be Word (.docx)" ]), filename
     end
-    expect(types).to eq([ "docx", "docx", "markdown", "markdown", "text", nil, nil ])
   end
 
-  it "limits the size, with more room for Word files" do
-    stub_const("#{described_class}::SIZE_LIMITS", { "docx" => 2.megabytes, "markdown" => 1.megabyte, "text" => 1.megabyte })
-    content = "x" * (1.megabyte + 1)
-    expect { create_upload(content, file_type: "docx") }.not_to raise_error
-    expect { create_upload(content) }.to raise_error(ActiveRecord::RecordInvalid, /File is too big. The limit for this type is 1 MB/)
-    expect { create_upload("x" * 1.megabyte) }.not_to raise_error
-  end
-
-  it "refuses a file with too many tags before reading its HTML" do
-    stub_const("#{described_class}::MOST_TAGS", 10)
-    upload = create_upload("x\n" * 10)
-    expect(ManuscriptHtml).not_to receive(:sanitize)
-    upload.convert
-    expect(upload.reload).to have_attributes(status: "failed", failure: "too_big")
-  end
-
-  it "refuses a file that isn't really text" do
-    %w[ text markdown ].each do |file_type|
-      upload = create_upload("PNG\0\x01\xFF".b, file_type:)
-      upload.convert
-      expect(upload.reload).to have_attributes(status: "failed", failure: "unreadable")
-    end
+  it "limits the size" do
+    stub_const("#{described_class}::SIZE_LIMIT", 1.megabyte)
+    expect { create_upload(file: "x" * (1.megabyte + 1)) }.to raise_error(ActiveRecord::RecordInvalid, /File is too big. The limit is 1 MB/)
+    expect { create_upload(file: "x" * 1.megabyte) }.not_to raise_error
   end
 
   it "doesn't keep the file's name" do
     expect(create_upload.reload.file.filename.to_s).to eq("manuscript")
   end
 
-  it "converts each type of file" do
-    word = create_upload(file_fixture("manuscript.docx").binread, file_type: "docx")
-    markdown = create_upload("She *never* climbed.", file_type: "markdown")
-    text = create_upload("She *never* climbed.", file_type: "text")
-    [ word, markdown, text ].each(&:convert)
+  describe "turning into chapters" do
+    let(:novel) { projects(:novel) }
+    let(:text) { "Prologue\n\nLong ago.\n\nChapter 1\n\nThe lamp went out.\n\nChapter 2\n\nShe climbed." }
 
-    expect([ word, markdown, text ]).to all(be_converted)
-    expect(word.reload.html).to include("<em>never</em>")
-    expect(markdown.reload.html).to eq("<p>She <em>never</em> climbed.</p>\n")
-    expect(text.reload.html).to eq("<p>She *never* climbed.</p>")
-  end
+    it "can start a new draft, hidden from readers" do
+      upload = create_upload(text)
+      expect { upload.convert("new") }.to change(novel.drafts, :count).by(1)
+      chapters = novel.drafts.reload.last.chapters
+      expect(chapters.map { |chapter| [ chapter.position, chapter.title, chapter.body_html ] }).to eq([
+        [ 0, "Prologue", "<p>Long ago.</p>" ], [ 1, "Chapter 1", "<p>The lamp went out.</p>" ], [ 2, "Chapter 2", "<p>She climbed.</p>" ]
+      ])
+      expect(chapters.map(&:viewable)).to all(be(false))
+      expect(upload.reload).to be_converted
+    end
 
-  it "cleans the HTML, keeping links within the document" do
-    upload = create_upload("[One](#one) [evil](javascript:alert(1))<script>alert(1)</script>", file_type: "markdown")
-    upload.convert
-    expect(upload.reload.html).to eq("<p><a href=\"#one\">One</a> evil</p>\n")
-  end
+    it "can add to the end of the current one" do
+      draft = novel.drafts.last
+      draft.chapters.create!(position: 7, title: "Before", body_html: "")
+      upload = create_upload("Chapter 8\n\nText.", destination: "current")
+      expect { upload.convert("current") }.not_to change(Draft, :count)
+      expect(draft.chapters.reload.map { |chapter| [ chapter.position, chapter.title ] }).to eq([ [ 7, "Before" ], [ 8, "Chapter 8" ] ])
+    end
 
-  it "encrypts the HTML" do
-    upload = create_upload("The lamp went out.")
-    upload.convert
-    expect(stored_html(upload)).to be_present
-    expect(stored_html(upload)).not_to include("lamp")
+    it "needs to know which, unless there's no draft yet" do
+      expect { create_upload(destination: nil) }.to raise_error(ActiveRecord::RecordInvalid, /Destination must be a new draft or the current one/)
+      expect(create_upload(destination: nil, project: Project.create!(writer: users(:one), title: "The Crossing")).destination).to eq("new")
+    end
+
+    it "saves nothing if any chapter fails" do
+      upload = create_upload(text)
+      allow_any_instance_of(Draft).to receive(:add_chapters).and_wrap_original { |add, chapters| add.call(chapters) and raise("a bug") }
+      expect {
+        expect { ConvertUploadJob.perform_now(upload, "new") }.to raise_error("a bug")
+      }.to change(Draft, :count).by(0).and change(Chapter, :count).by(0)
+      expect(upload.reload).to have_attributes(status: "failed", failure: "unexpected")
+    end
+
+    it "keeps a Word file's formatting" do
+      create_upload(file: file_fixture("manuscript.docx").binread).convert("new")
+      expect(novel.drafts.last.chapters.first.body_html).to include("<em>never</em>")
+    end
   end
 
   it "deletes the file once it's converted" do
     upload = create_upload
     key = upload.file.key
-    upload.convert
+    upload.convert("new")
     expect(storage.exist?(key)).to be(false)
     expect(ActiveStorage::Blob.where(key:)).to be_empty
   end
 
   it "deletes the file when it can't be converted, and says why" do
-    upload = create_upload("not a Word file", file_type: "docx")
+    upload = create_upload(file: "not a Word file")
     key = upload.file.key
-    upload.convert
+    upload.convert("new")
     expect(upload.reload).to be_failed
     expect(upload.failure_message).to start_with("We couldn't read that file.")
     expect(storage.exist?(key)).to be(false)
@@ -110,19 +108,6 @@ RSpec.describe Upload do
     expect(storage.exist?(key)).to be(false)
   end
 
-  describe ".clear_abandoned" do
-    it "deletes uploads nobody reviewed, and failed ones, after a week" do
-      unreviewed, failed = create_upload, create_upload
-      unreviewed.convert
-      failed.fail_with("unreadable")
-
-      travel(6.days) { described_class.clear_abandoned }
-      expect(described_class.count).to eq(2)
-      travel(8.days) { described_class.clear_abandoned }
-      expect(described_class.count).to eq(0)
-    end
-  end
-
   describe ".clear_left_behind" do
     it "fails an upload that was cut off, and deletes its file" do
       upload = create_upload
@@ -133,11 +118,11 @@ RSpec.describe Upload do
       expect(storage.exist?(key)).to be(false)
     end
 
-    it "deletes a file left by a conversion that worked, and keeps its HTML" do
+    it "deletes a file left by a conversion that worked" do
       upload = create_upload
-      upload.update!(status: :converted, html: "<p>Done</p>")
+      upload.converted!
       travel(31.minutes) { described_class.clear_left_behind }
-      expect(upload.reload).to have_attributes(status: "converted", html: "<p>Done</p>")
+      expect(upload.reload).to be_converted
       expect(upload.file).not_to be_attached
     end
 

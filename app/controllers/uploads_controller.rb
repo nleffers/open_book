@@ -1,15 +1,14 @@
 # Only the writer can upload to a project, and see what they've uploaded.
 class UploadsController < ApplicationController
-  rate_limit to: 10, within: 10.minutes, only: :create, by: -> { Current.user.id }, with: -> { redirect_to new_project_upload_path(params[:project_id]), alert: "That's a lot of uploads. Try again in a few minutes." }
-
   before_action :set_project
+  before_action :wait_for_the_last_upload, only: %i[ new create ]
 
   def new
     @upload = @project.uploads.new
   end
 
   def create
-    @upload = @project.uploads.new(file: uploaded_file)
+    @upload = @project.uploads.new(file: uploaded_file, destination: params.dig(:upload, :destination))
 
     if @upload.save
       redirect_to project_upload_path(@project, @upload)
@@ -18,20 +17,23 @@ class UploadsController < ApplicationController
     end
   end
 
-  # While it's converting, says so. After that, the writer reviews how it splits into chapters.
+  # Says how it's going, until the chapters are saved.
   def show
     @upload = @project.uploads.find(params[:id])
-    @split = Split.new(upload: @upload, way: params[:way]) if @upload.converted?
-  end
+    return unless @upload.converted?
 
-  def destroy
-    @project.uploads.converted.find(params[:id]).destroy!
-    redirect_to @project, notice: "Upload deleted. Nothing was added."
+    redirect_to project_draft_path(@project, @project.drafts.last.number), notice: "Chapters saved. Readers can't see them until you tick them."
   end
 
   private
     def set_project
       @project = Current.user.projects.find(params[:project_id])
+    end
+
+    # A writer can only upload one file at a time.
+    def wait_for_the_last_upload
+      upload = Upload.unfinished.find_by(project: Current.user.projects)
+      redirect_to project_upload_path(upload.project, upload), alert: "Wait for this upload to finish before starting another." if upload
     end
 
     # Active Storage would also accept the ID of a file that's already stored, so this only takes a new one.

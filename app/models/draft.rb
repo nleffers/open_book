@@ -18,6 +18,17 @@ class Draft < ApplicationRecord
     end
   end
 
+  # Adds chapters after the ones it has, except a prologue, which is chapter 0. Takes a list of titles and text.
+  def add_chapters(list)
+    list = list.dup
+
+    with_lock do
+      chapters.create!(position: 0, **list.shift) if Chapter.prologue?(list.first[:title]) && !chapters.exists?(position: 0)
+      position = chapters.maximum(:position).to_i
+      list.each { |attributes| chapters.create!(position: position += 1, **attributes) }
+    end
+  end
+
   private
     # Locks the project's row, so two uploads at once can't get the same number.
     def take_the_next_number
