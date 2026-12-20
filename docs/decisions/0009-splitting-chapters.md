@@ -27,6 +27,11 @@ chapters start hidden from readers.
 **A prologue is chapter 0,** if it's marked as one, with a heading or a typed line. Any other text before
 chapter 1 is part of chapter 1.
 
+**A chapter keeps the number its writer gave it** (added in #20). "Chapter 17: The Storm" or "17. The Storm" is
+number 17, titled "The Storm", even if some numbers before it are missing. If the numbers can't all be used, because
+a chapter has none or two have the same one, they're numbered in the order they're saved. A prologue at the start and
+an epilogue at the end don't need a number.
+
 **Only the contents page and blank headings are left out.** A heading with no text under it still becomes a
 chapter, because a writer may be holding its place. Footnotes go into the chapter they belong to, and keep
 their numbers.

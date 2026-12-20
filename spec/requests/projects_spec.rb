@@ -28,6 +28,30 @@ RSpec.describe "Projects", type: :request do
     expect(response.body).not_to include("The Harbour")
   end
 
+  it "shows a reader the pen name, if there is one" do
+    sign_in_as users(:two)
+    get project_path(novel)
+    expect(response.body).not_to include(">by ")
+    novel.update!(pen_name: "A. Keeper")
+    get project_path(novel)
+    expect(response.body).to include("by A. Keeper")
+  end
+
+  it "shows a reader the books in the series they can open, in order, without a hint of any others" do
+    create = ->(title, position) { Project.create!(writer: users(:one), title:, series: series(:saga), series_position: position) }
+    create.("The Secret Book", 3)
+    prequel = create.("The Keeper", 4)
+    sign_in_as users(:two)
+    get project_path(novel)
+    expect(response.body).not_to include("In this series")
+
+    [ projects(:sequel), prequel ].each { |book| book.readerships.create!(user: users(:two)) }
+    get project_path(prequel)
+    books = Nokogiri::HTML5(response.body).xpath("//section[h2='In this series']//li").map { |item| item.text.strip }
+    expect(books).to eq([ "The Lighthouse", "The Harbour", "The Keeper" ])
+    expect(response.body).not_to include("The Secret Book")
+  end
+
   it "isn't found by a removed reader or a stranger, like a project that doesn't exist" do
     [ users(:three), users(:four) ].each do |user|
       sign_in_as user
@@ -68,6 +92,12 @@ RSpec.describe "Projects", type: :request do
   end
 
   describe "editing one" do
+    it "lets the writer set a pen name" do
+      sign_in_as users(:one)
+      patch project_path(novel), params: { project: { pen_name: "A. Keeper" } }
+      expect(novel.reload.pen_name).to eq("A. Keeper")
+    end
+
     it "lets the writer change its title, description and series" do
       sign_in_as users(:one)
       get edit_project_path(novel)

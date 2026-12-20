@@ -59,6 +59,11 @@ RSpec.describe Chapter, type: :model do
     expect(create_chapter).to have_attributes(title: nil, viewable: false)
   end
 
+  it "is shown with its number, unless that's all its title is" do
+    titles = [ "The Storm", "Chapter 7", "7", "Chapter 9", nil, "" ].map { |title| Chapter.new(position: 7, title:).display_title }
+    expect(titles).to eq([ "7. The Storm", "Chapter 7", "7", "7. Chapter 9", "Chapter 7", "Chapter 7" ])
+  end
+
   it "has a position no other chapter in its draft has" do
     expect(drafts(:first).chapters.build(position: 1, body_html: "")).not_to be_valid
     expect(drafts(:second).chapters.build(position: 1, body_html: "")).to be_valid

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_224555) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_185256) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,6 +42,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_224555) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "chapter_reads", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "chapter_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chapter_id"], name: "index_chapter_reads_on_chapter_id"
+    t.index ["user_id", "chapter_id"], name: "index_chapter_reads_on_user_id_and_chapter_id", unique: true
+  end
+
   create_table "chapters", force: :cascade do |t|
     t.bigint "draft_id", null: false
     t.integer "position", null: false
@@ -70,6 +79,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_224555) do
     t.integer "last_draft_number", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "pen_name"
     t.index ["series_id", "series_position"], name: "index_projects_on_series_id_and_series_position", unique: true
     t.index ["writer_id"], name: "index_projects_on_writer_id"
   end
@@ -125,6 +135,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_224555) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "chapter_reads", "chapters"
+  add_foreign_key "chapter_reads", "users"
   add_foreign_key "chapters", "drafts"
   add_foreign_key "drafts", "projects"
   add_foreign_key "projects", "series"

@@ -16,7 +16,6 @@
       <% @chapters.each do |chapter| %>
         <li class="py-1 flex items-center gap-2">
           <%= check_box_tag "draft[viewable_chapter_ids][]", chapter.id, chapter.viewable, id: "viewable_#{chapter.id}", aria: { label: "Readers can see #{chapter.display_title}" }, class: "h-4 w-4", data: { select_all_target: "checkbox", action: "select-all#update" } %>
-          <%= chapter.position %>.
           <%= link_to chapter.display_title, project_draft_chapter_path(@project, @draft.number, chapter.position), class: "underline hover:no-underline" %>
         </li>
       <% end %>
@@ -24,11 +23,14 @@
     <%= form.submit "Save", class: "mt-4 rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
   <% end %>
 <% elsif @chapters.any? %>
-  <ul class="mt-8">
+  <%# Opening a chapter marks it as read, and Turbo would open it as soon as the pointer is over its link. %>
+  <ul class="mt-8" data-turbo-prefetch="false">
     <% @chapters.each do |chapter| %>
       <li class="py-1">
-        <%= chapter.position %>.
         <%= link_to chapter.display_title, project_draft_chapter_path(@project, @draft.number, chapter.position), class: "underline hover:no-underline" %>
+        <% if chapter.id.in?(@read_chapter_ids) %>
+          <span class="ml-2 text-sm text-gray-500">Read</span>
+        <% end %>
       </li>
     <% end %>
   </ul>

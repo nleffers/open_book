@@ -9,6 +9,7 @@ class User < ApplicationRecord
   has_many :current_readerships, -> { current }, class_name: "Readership"
   # Other writers' projects that this user can read now.
   has_many :reading, through: :current_readerships, source: :project
+  has_many :chapter_reads, dependent: :delete_all
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 

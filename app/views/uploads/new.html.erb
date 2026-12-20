@@ -19,7 +19,7 @@
         <legend>Where the chapters go</legend>
         <p class="mt-2 text-sm text-gray-500">A Scrivener project always starts a new draft.</p>
         <p class="mt-2"><%= form.radio_button :destination, "new", required: true %> <%= form.label :destination_new, "Start a new draft" %></p>
-        <p class="mt-1"><%= form.radio_button :destination, "current", required: true %> <%= form.label :destination_current, "Add to the end of draft #{draft.number}" %></p>
+        <p class="mt-1"><%= form.radio_button :destination, "current", required: true %> <%= form.label :destination_current, "Add to draft #{draft.number}" %></p>
       </fieldset>
     <% end %>
 

@@ -1,6 +1,9 @@
 <% content_for :title, @project.title %>
 
 <h1 class="font-bold text-4xl"><%= @project.title %></h1>
+<% if @project.pen_name.present? %>
+  <p class="mt-1 text-gray-600">by <%= @project.pen_name %></p>
+<% end %>
 
 <% if @project.description.present? %>
   <p class="mt-4 text-gray-700"><%= @project.description %></p>
@@ -36,5 +39,16 @@
     <p class="mt-4"><%= link_to "Upload a manuscript", new_project_upload_path(@project), class: "inline-block rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium" %></p>
   <% end %>
 </section>
+
+<% if @series_books&.many? %>
+  <section class="mt-8">
+    <h2 class="font-bold text-2xl">In this series</h2>
+    <ul class="mt-2">
+      <% @series_books.each do |book| %>
+        <li class="py-1"><%= link_to_unless book == @project, book.title, book, class: "underline hover:no-underline" %></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
 
 <%= render "readers", project: @project, readerships: @readerships if @readerships %>

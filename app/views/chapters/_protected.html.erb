@@ -1,0 +1,11 @@
+<%# Puts a reader off copying what's inside, and marks the page as theirs. It can't stop someone who's determined to. %>
+<div class="print:hidden" data-controller="no-copy" data-action="copy@document->no-copy#cancel contextmenu->no-copy#cancel">
+  <%= yield %>
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
+    <div class="absolute -inset-1/4 -rotate-30 flex flex-wrap content-around justify-around gap-x-24 gap-y-20 font-sans text-xl text-gray-500/15">
+      <% 120.times do %><span class="whitespace-nowrap"><%= pseudonym %></span><% end %>
+    </div>
+  </div>
+</div>
+<p class="mt-8 hidden print:block">This chapter can't be printed.</p>

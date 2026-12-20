@@ -14,6 +14,7 @@ class ManuscriptSplitter
   # "Chapter 1", "CHAPTER IV. The Storm" or "Epilogue", but not "Chapter one was the hardest to write."
   CHAPTER_LINE = /\A(?:(?i:chapter)\s(?:#{NUMBER})\b(?:\s?[.:—–\-\]].*|\s[“"‘A-Z0-9].*)?|#{NAMED}\.?(?:\s?[:—–-].*)?)\z/
   PROLOGUE = /\A(?:prologue|chapter 0)\.?(?:\s?[:—–-].*)?\z/i
+  EPILOGUE = /\Aepilogue\.?(?:\s?[:—–-].*)?\z/i
   CONTENTS = /\A(?:table of )?contents\.?\z/i
 
   def initialize(html)

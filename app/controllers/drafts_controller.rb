@@ -3,6 +3,7 @@ class DraftsController < ApplicationController
     @project = Project.visible_to(Current.user).find(params[:project_id])
     @draft = @project.drafts.visible_to(Current.user).find_by!(number: params[:number])
     @chapters = @draft.chapters.visible_to(Current.user).without_text
+    @read_chapter_ids = Current.user.chapter_reads.where(chapter: @draft.chapters).pluck(:chapter_id)
   end
 
   # The writer chooses which chapters readers can see.

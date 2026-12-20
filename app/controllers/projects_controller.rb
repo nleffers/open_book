@@ -10,6 +10,8 @@ class ProjectsController < ApplicationController
       @readerships = @project.readerships.current.includes(:user).order(:created_at)
     else
       @readership = Current.user.current_readerships.find_by!(project: @project)
+      # Only the books this reader can open, so the list never hints that there are others.
+      @series_books = Project.visible_to(Current.user).where(series: @project.series).order(:series_position) if @project.series
     end
   end
 
@@ -45,6 +47,6 @@ class ProjectsController < ApplicationController
     end
 
     def project_params
-      params.expect(project: [ :title, :description, :series_id ])
+      params.expect(project: [ :title, :pen_name, :description, :series_id ])
     end
 end

@@ -1,7 +1,14 @@
-# One chapter of a draft, as HTML. Position is its place in the draft, in the order it was uploaded. The
-# prologue is chapter 0.
+# One chapter of a draft, as HTML. Position is its number: the one its writer gave it, or else its place in the
+# order it was uploaded. The prologue is chapter 0.
 class Chapter < ApplicationRecord
+  # "Chapter 17: The Storm", "17. The Storm", "Chapter 17" or "17", but not "12 Angry Men".
+  NUMBERED = /\A(?:
+    chapter\s+(?<number>\d{1,3}) (?:(?:\s*[:—–]\s*|\s*[.-]\s+|\s+)(?<name>\S.*))? |
+    (?<number>\d{1,3}) (?:(?:\s*[:—–]\s*|\s*[.-]\s+)(?<name>\S.*))?
+  )\z/ix
+
   belongs_to :draft
+  has_many :reads, class_name: "ChapterRead", dependent: :delete_all
 
   scope :viewable, -> { where(viewable: true) }
   # The writer sees every chapter. A reader only sees the viewable ones.
@@ -31,8 +38,15 @@ class Chapter < ApplicationRecord
     title.to_s.match?(ManuscriptSplitter::PROLOGUE)
   end
 
+  def self.epilogue?(title)
+    title.to_s.match?(ManuscriptSplitter::EPILOGUE)
+  end
+
+  # With its number, such as "17. The Storm", unless that's all the title is.
   def display_title
-    title.presence || "Chapter #{position}"
+    return "Chapter #{position}" if title.blank?
+
+    title.match?(/\A(chapter\s+)?#{position}\z/i) ? title : "#{position}. #{title}"
   end
 
   private
