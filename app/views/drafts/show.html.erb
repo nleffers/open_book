@@ -4,14 +4,18 @@
 <h1 class="font-bold text-4xl">Draft <%= @draft.number %></h1>
 
 <% if @project.writer == Current.user && @chapters.any? %>
-  <%= form_with scope: :draft, url: project_draft_path(@project, @draft.number), method: :patch, class: "mt-8" do |form| %>
+  <%= form_with scope: :draft, url: project_draft_path(@project, @draft.number), method: :patch, class: "mt-8", data: { controller: "select-all" } do |form| %>
     <p class="text-gray-600">Readers can see the chapters you tick.</p>
     <%# Sent even when nothing is ticked, so every chapter can be hidden. %>
     <%= hidden_field_tag "draft[viewable_chapter_ids][]", "", id: nil %>
+    <p class="mt-4 flex items-center gap-2">
+      <%= check_box_tag "select_all", nil, false, name: nil, class: "h-4 w-4", data: { select_all_target: "all", action: "select-all#toggle" } %>
+      <%= label_tag "select_all", "Select all", class: "font-medium" %>
+    </p>
     <ul class="mt-2">
       <% @chapters.each do |chapter| %>
         <li class="py-1 flex items-center gap-2">
-          <%= check_box_tag "draft[viewable_chapter_ids][]", chapter.id, chapter.viewable, id: "viewable_#{chapter.id}", aria: { label: "Readers can see #{chapter.display_title}" }, class: "h-4 w-4" %>
+          <%= check_box_tag "draft[viewable_chapter_ids][]", chapter.id, chapter.viewable, id: "viewable_#{chapter.id}", aria: { label: "Readers can see #{chapter.display_title}" }, class: "h-4 w-4", data: { select_all_target: "checkbox", action: "select-all#update" } %>
           <%= chapter.position %>.
           <%= link_to chapter.display_title, project_draft_chapter_path(@project, @draft.number, chapter.position), class: "underline hover:no-underline" %>
         </li>
