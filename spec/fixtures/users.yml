@@ -1,7 +1,8 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-# Fixtures skip validations, so this short password is fine here; it's what sign_in_as uses.
+# Every test user has this password; it's what sign_in_as uses. It isn't on breach lists, because Chrome warns about
+# ones that are, and the warning takes the keyboard from browser specs.
 
-<% password_digest = BCrypt::Password.create("password", cost: BCrypt::Engine::MIN_COST) %>
+<% password_digest = BCrypt::Password.create("plum-harbour-kettle-8317", cost: BCrypt::Engine::MIN_COST) %>
 
 one:
   email_address: one@example.com

@@ -1,0 +1,14 @@
+<div id="comment_form">
+	<%= form_with(model: comment, url: project_draft_chapter_comments_path(@project, @draft.number, @chapter.position),
+class: "p-3", data: { passage_target: "form" }) do |form| %>
+		<% if comment.errors.any? %>
+			<p class="mb-2 text-red-600"><%= comment.errors.full_messages.to_sentence %></p>
+		<% end %>
+    <%= form.hidden_field :start_offset, data: { passage_target: "startOffset" } %>
+    <%= form.hidden_field :end_offset, data: { passage_target: "endOffset" } %>
+    <%= form.label :body, "Add a comment", class: "sr-only" %>
+    <%= form.textarea :body, rows: 2, required: true, placeholder: "Add a comment", data: { passage_target: "body" },
+        class: "block w-full rounded-md border border-gray-400 focus:outline-blue-600 px-2 py-1.5" %>
+    <%= form.submit "Comment", class: "mt-2 rounded-md px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+	<% end %>
+</div>

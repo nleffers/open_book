@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_215218) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_234715) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -60,6 +60,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_215218) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["draft_id", "position"], name: "index_chapters_on_draft_id_and_position", unique: true
+  end
+
+  create_table "comments", force: :cascade do |t|
+    t.bigint "chapter_id", null: false
+    t.bigint "readership_id"
+    t.text "body", null: false
+    t.integer "start_offset", null: false
+    t.integer "end_offset", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chapter_id"], name: "index_comments_on_chapter_id"
+    t.index ["readership_id"], name: "index_comments_on_readership_id"
   end
 
   create_table "drafts", force: :cascade do |t|
@@ -146,6 +158,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_215218) do
   add_foreign_key "chapter_reads", "chapters"
   add_foreign_key "chapter_reads", "users"
   add_foreign_key "chapters", "drafts"
+  add_foreign_key "comments", "chapters"
+  add_foreign_key "comments", "readerships"
   add_foreign_key "drafts", "projects"
   add_foreign_key "invitations", "projects"
   add_foreign_key "projects", "series"

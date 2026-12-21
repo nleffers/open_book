@@ -5,3 +5,16 @@
 @utility smallcaps {
   font-variant-caps: small-caps;
 }
+
+/* Passages with comments, coloured by passage_controller.js without changing the page's HTML. Each layer is
+   see-through, so where passages overlap (at most Comment::MAX_OVERLAPPING_PASSAGES), the colour is darker. */
+::highlight(comment-1),
+::highlight(comment-2),
+::highlight(comment-3) {
+  background-color: rgb(250 204 21 / 0.22);
+}
+
+/* The passage whose box is open: clearly darker than three overlapping. */
+::highlight(comment-active) {
+  background-color: rgb(217 119 6 / 0.45);
+}
