@@ -1,0 +1,49 @@
+require "rails_helper"
+
+RSpec.describe "Notifying readers", type: :system do
+  include ActiveJob::TestHelper
+
+  fixtures :users, :series, :projects, :drafts, :chapters, :readerships
+
+  # The bell's count arrives through a broadcast job, so jobs run as soon as they're queued.
+  around { |example| perform_enqueued_jobs { example.run } }
+
+  let(:novel) { projects(:novel) }
+
+  def sign_in_as(user)
+    visit new_session_path
+    fill_in "email_address", with: user.email_address
+    fill_in "password", with: "plum-harbour-kettle-8317"
+    click_button "Sign in"
+    expect(page).to have_button("Sign out")
+  end
+
+  # The bell is an icon, so it's found by its label.
+  def have_bell(label) = have_css("#notification_bell[aria-label='#{label}']")
+
+  it "offers the writer to tell readers about new chapters, and the reader's bell shows it live" do
+    sign_in_as users(:two)
+    visit project_path(novel)
+    expect(page).to have_bell("Notifications")
+
+    Capybara.using_session(:writer) do
+      sign_in_as users(:one)
+      visit project_draft_path(novel, 1)
+      check "viewable_#{chapters(:storm).id}"
+      click_on "Save"
+      expect(page).to have_text("Readers can see more of this draft now.")
+      click_on "Notify readers"
+      expect(page).to have_text("Notified 1 reader.")
+    end
+
+    expect(page).to have_bell("Notifications, 1 unread")
+    find("#notification_bell").click
+    expect(page).to have_text("New chapters in The Lighthouse, draft 1")
+    click_on "New chapters in The Lighthouse, draft 1"
+
+    expect(page).to have_current_path(project_draft_path(novel, 1))
+    expect(page).to have_link("The Storm")
+    expect(page).to have_bell("Notifications")
+    expect(ActionMailer::Base.deliveries.map(&:subject)).to eq([ "New chapters in The Lighthouse, draft 1" ])
+  end
+end

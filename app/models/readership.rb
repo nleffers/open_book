@@ -6,6 +6,10 @@ class Readership < ApplicationRecord
   belongs_to :user, optional: true
   has_many :comments, dependent: :destroy
   has_many :votes, dependent: :delete_all
+  has_many :notifications, dependent: :delete_all
+
+  # For the link in notification emails that turns them off. It never expires, so old emails keep working.
+  generates_token_for :unsubscribe
 
   scope :current, -> { where(removed_at: nil) }
 

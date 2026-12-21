@@ -24,12 +24,15 @@
   </head>
 
   <body>
+    <%# Keeps the bell's count up to date. %>
+    <%= turbo_stream_from Current.user, :notifications if authenticated? %>
     <header class="border-b border-gray-200">
       <nav class="container mx-auto px-5 py-4 flex items-center justify-between">
         <%= link_to "Open Book", root_path, class: "font-bold text-xl" %>
 
         <div class="flex items-center gap-4 text-sm">
           <% if authenticated? %>
+            <%= render "notifications/bell", user: Current.user %>
             <span class="text-gray-600"><%= Current.user.email_address %></span>
             <%= button_to "Sign out", session_path, method: :delete, class: "rounded-md px-3 py-2 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
           <% else %>

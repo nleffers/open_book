@@ -1,0 +1,22 @@
+<% content_for :title, "Notifications" %>
+
+<div class="mx-auto md:w-2/3 w-full">
+  <h1 class="font-bold text-4xl">Notifications</h1>
+
+  <% if @notifications.any? %>
+    <%# Opening one marks it read, and Turbo would open it as soon as the pointer is over its link. %>
+    <ul class="mt-8" data-turbo-prefetch="false">
+      <% @notifications.each do |notification| %>
+        <li class="py-3 border-b border-gray-100">
+          <%= link_to notification.message, notification_path(notification), class: class_names("underline hover:no-underline", "font-semibold" => notification.read_at.nil?) %>
+          <% if notification.read_at.nil? %>
+            <span class="ml-2 text-sm text-blue-600">New</span>
+          <% end %>
+          <span class="ml-2 text-sm text-gray-500"><%= time_ago_in_words(notification.created_at) %> ago</span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-8 text-gray-600">No notifications yet.</p>
+  <% end %>
+</div>

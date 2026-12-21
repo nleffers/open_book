@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_072230) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_193736) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -91,6 +91,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_072230) do
     t.index ["project_id", "email_address"], name: "index_invitations_on_project_id_and_email_address", unique: true
   end
 
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "readership_id", null: false
+    t.bigint "draft_id", null: false
+    t.boolean "new_draft", default: false, null: false
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["draft_id"], name: "index_notifications_on_draft_id"
+    t.index ["readership_id"], name: "index_notifications_on_readership_id"
+  end
+
   create_table "projects", force: :cascade do |t|
     t.bigint "writer_id", null: false
     t.string "title", null: false
@@ -112,6 +123,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_072230) do
     t.datetime "removed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "emails", default: true, null: false
     t.index ["project_id", "pseudonym"], name: "index_readerships_on_project_id_and_pseudonym", unique: true
     t.index ["project_id", "user_id"], name: "index_current_readerships_on_project_id_and_user_id", unique: true, where: "(removed_at IS NULL)"
     t.index ["user_id"], name: "index_readerships_on_user_id"
@@ -173,6 +185,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_072230) do
   add_foreign_key "comments", "readerships"
   add_foreign_key "drafts", "projects"
   add_foreign_key "invitations", "projects"
+  add_foreign_key "notifications", "drafts"
+  add_foreign_key "notifications", "readerships"
   add_foreign_key "projects", "series"
   add_foreign_key "projects", "users", column: "writer_id"
   add_foreign_key "readerships", "projects"

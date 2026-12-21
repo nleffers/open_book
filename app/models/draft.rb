@@ -3,6 +3,7 @@
 class Draft < ApplicationRecord
   belongs_to :project
   has_many :chapters, -> { order(:position) }, dependent: :destroy
+  has_many :notifications, dependent: :delete_all
 
   # The writer sees every draft. A reader only sees the ones with something viewable in them.
   scope :visible_to, ->(user) {
@@ -11,11 +12,25 @@ class Draft < ApplicationRecord
 
   before_create :take_the_next_number
 
-  # Makes these chapters viewable, and hides the draft's others.
+  # Makes these chapters viewable, and hides the draft's others. Returns the ones readers couldn't see before.
   def make_viewable_only(chapter_ids)
     transaction do
-      chapters.without_text.each { |chapter| chapter.update!(viewable: chapter.id.in?(chapter_ids)) }
+      chapters.without_text.select do |chapter|
+        newly_viewable = !chapter.viewable && chapter.id.in?(chapter_ids)
+        chapter.update!(viewable: chapter.id.in?(chapter_ids))
+        newly_viewable
+      end
     end
+  end
+
+  # Tells every current reader, in the app and by email. Readers can only see a draft with a viewable chapter.
+  # Returns how many were told.
+  def notify_readers(new_draft:)
+    return 0 unless chapters.viewable.exists?
+
+    readerships = project.readerships.current.to_a
+    readerships.each { |readership| notifications.create!(readership:, new_draft:) }
+    readerships.size
   end
 
   # Takes a list of titles and text. If the writer numbered the chapters, those are their positions, and the number

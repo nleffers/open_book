@@ -8,10 +8,14 @@ Rails.application.routes.draw do
   # Such as /projects/1/drafts/2/chapters/3: a draft goes by its number, and a chapter by its position.
   resources :projects, only: %i[ new create show edit update ] do
     resources :readerships, only: :destroy
+    # A reader turning notification emails for this project on or off.
+    resource :emails, only: :update, controller: "reader_emails"
     resources :invitations, only: %i[ create destroy ]
     resources :uploads, only: %i[ new create show update ]
     resources :drafts, only: %i[ show update ], param: :number do
       resource :notes, only: %i[ edit update ]
+      # The writer telling readers about chapters they can now see.
+      resources :notifications, only: :create, controller: "draft_notifications"
       resources :chapters, only: :show, param: :position do
         resources :comments, only: :create do
           resource :vote, only: %i[ update destroy ]
@@ -24,6 +28,11 @@ Rails.application.routes.draw do
   resources :invitations, only: :show, param: :token do
     post :accept, on: :member
   end
+
+  # A reader's notifications, from the bell in the header.
+  resources :notifications, only: %i[ index show ]
+  # The link in a notification email that turns them off, such as /unsubscribes/abc123.
+  resources :unsubscribes, only: %i[ show update ], param: :token
 
   resources :series, only: %i[ new create show edit update ] do
     patch :move, on: :member
