@@ -7,7 +7,8 @@ import { Controller } from "@hotwired/stimulus"
 // words share a passage, and so a box.
 export default class extends Controller {
   static targets = [ "text", "comment", "box", "list", "full", "form", "startOffset", "endOffset", "body" ]
-  static values = { maxOverlapping: Number }
+  // viewer is the reader's readership id, and empty for the writer.
+  static values = { maxOverlapping: Number, viewer: String }
 
   // How long the box waits after the pointer leaves, so crossing a gap on the way to it doesn't close it.
   static CLOSE_DELAY = 300
@@ -211,6 +212,9 @@ export default class extends Controller {
     const copy = comment.cloneNode(true)
     copy.removeAttribute("id")
     copy.removeAttribute("data-passage-target")
+    // Readers can't vote on their own comments. A new comment comes in the same broadcast for every reader, so its
+    // buttons are taken off here, for the reader who wrote it.
+    if (this.viewerValue && copy.dataset.readershipId === this.viewerValue) copy.querySelector("[data-vote-buttons]")?.remove()
     this.listTarget.append(copy)
     if (scroll) this.listTarget.scrollTop = this.listTarget.scrollHeight
   }

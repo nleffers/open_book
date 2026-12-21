@@ -47,6 +47,13 @@ RSpec.describe "Votes", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 
+  it "doesn't let a reader vote on their own comment" do
+    own = chapters(:opening).comments.create!(readership: readerships(:reader), body: "Why twice?", start_offset: 4, end_offset: 8)
+    sign_in_as users(:two)
+    expect { vote_on own, true }.not_to change(Vote, :count)
+    expect(response).to have_http_status(:unprocessable_content)
+  end
+
   it "turns away a vote that isn't a set of fields" do
     sign_in_as users(:two)
     expect { patch vote_path_for(comment), params: { vote: "agree" } }.not_to change(Vote, :count)
