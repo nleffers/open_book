@@ -3,6 +3,17 @@
 <p><%= link_to @project.title, @project, class: "text-gray-700 underline hover:no-underline" %></p>
 <h1 class="font-bold text-4xl">Draft <%= @draft.number %></h1>
 
+<%# The writer's notes, for readers. In v1 they stand in for showing what changed between drafts. %>
+<% if @draft.notes.present? %>
+  <section class="mt-6">
+    <h2 class="font-bold text-xl">Notes</h2>
+    <p class="mt-2 text-gray-700 whitespace-pre-line"><%= @draft.notes %></p>
+  </section>
+<% end %>
+<% if @project.writer == Current.user %>
+  <p class="mt-4"><%= link_to "Edit notes", edit_project_draft_notes_path(@project, @draft.number), class: "text-gray-700 underline hover:no-underline" %></p>
+<% end %>
+
 <% if @project.writer == Current.user && @chapters.any? %>
   <%= form_with scope: :draft, url: project_draft_path(@project, @draft.number), method: :patch, class: "mt-8", data: { controller: "select-all" } do |form| %>
     <p class="text-gray-600">Readers can see the chapters you tick.</p>
