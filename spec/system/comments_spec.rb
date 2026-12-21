@@ -153,6 +153,35 @@ RSpec.describe "Commenting on a passage", type: :system do
     end
   end
 
+  it "adds a reply to a passage's box while someone else has it open, as Author or under the reader's pseudonym" do
+    comment_on 4, 8, "Why twice?"
+
+    sign_in_as users(:two)
+    open opening
+    select_text "lamp"
+    expect(box).to have_css("li", count: 1)
+
+    Capybara.using_session(:writer) do
+      sign_in_as users(:one)
+      open opening
+      select_text "lamp"
+      fill_in "comment[body]", with: "Wait and see"
+      click_on "Comment"
+      expect(box).to have_css("li", count: 2)
+    end
+
+    expect(box).to have_css("li", count: 2)
+    fill_in "comment[body]", with: "Fair enough"
+    click_on "Comment"
+    expect(box).to have_css("li", count: 3)
+    expect(box.all("li").map(&:text)).to match([ /Quiet Heron\s+Why twice\?/, /Author\s+Wait and see/, /Quiet Heron\s+Fair enough/ ])
+
+    Capybara.using_session(:writer) do
+      expect(box).to have_css("li", count: 3)
+      expect(box.all("li").last.text).to match(/Quiet Heron\s+\(two@example\.com\)\s+Fair enough/)
+    end
+  end
+
   describe "hovering" do
     before do
       comment_on 4, 8, "Why twice?"
