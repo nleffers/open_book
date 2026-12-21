@@ -7,6 +7,8 @@ class User < ApplicationRecord
   before_destroy { readerships.current.each(&:remove!) }
   has_many :readerships, dependent: :nullify
   has_many :current_readerships, -> { current }, class_name: "Readership"
+  # Only from projects they still read.
+  has_many :notifications, through: :current_readerships
   # Other writers' projects that this user can read now.
   has_many :reading, through: :current_readerships, source: :project
   has_many :chapter_reads, dependent: :delete_all

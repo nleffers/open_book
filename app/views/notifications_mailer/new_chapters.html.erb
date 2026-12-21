@@ -1,0 +1,3 @@
+<p><%= @notification.message %> on Open Book.</p>
+<p><%= link_to "Read it", project_draft_url(@project, @draft.number) %></p>
+<p>To stop emails like this about <%= @project.title %>, <%= link_to "turn them off", @unsubscribe_url %>, or untick them on the project's page.</p>
