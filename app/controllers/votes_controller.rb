@@ -1,6 +1,7 @@
-# A reader agreeing or disagreeing with a comment. The writer has no readership, so can't.
+# A reader agreeing or disagreeing with a comment, in a private chapter or on Open Mic (posting_id). The writer has no
+# readership, so can't.
 class VotesController < ApplicationController
-  before_action :set_comment_and_readership
+  before_action :set_comment
 
   def update
     vote = @comment.votes.find_or_initialize_by(readership: @readership)
@@ -18,16 +19,22 @@ class VotesController < ApplicationController
   end
 
   private
-    def set_comment_and_readership
-      @project = Project.visible_to(Current.user).find(params[:project_id])
-      @draft = @project.drafts.visible_to(Current.user).find_by!(number: params[:draft_number])
-      @chapter = @draft.chapters.visible_to(Current.user).find_by!(position: params[:chapter_position])
+    def set_comment
+      if params[:posting_id]
+        @posting = Posting.find(params[:posting_id])
+        @chapter = @posting.chapter
+        @readership = @posting.readership_for(Current.user) or raise ActiveRecord::RecordNotFound
+      else
+        @project = Project.visible_to(Current.user).find(params[:project_id])
+        @draft = @project.drafts.visible_to(Current.user).find_by!(number: params[:draft_number])
+        @chapter = @draft.chapters.visible_to(Current.user).find_by!(position: params[:chapter_position])
+        @readership = Current.user.invited_readerships.find_by!(project: @project)
+      end
       @comment = @chapter.comments.find(params[:comment_id])
-      @readership = Current.user.current_readerships.find_by!(project: @project)
     end
 
     # Only to the reader who pressed it. Every copy of the comment on their page has the class, so the open box updates too.
     def render_buttons(vote)
-      render turbo_stream: turbo_stream.update_all(".#{helpers.dom_id(@comment, :vote)}", partial: "comments/vote", locals: { comment: @comment, vote: vote })
+      render turbo_stream: turbo_stream.update_all(".#{helpers.dom_id(@comment, :vote)}", partial: "comments/vote", locals: { comment: @comment, vote: vote, posting: @posting })
     end
 end

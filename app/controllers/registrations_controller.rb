@@ -20,6 +20,6 @@ class RegistrationsController < ApplicationController
 
   private
     def registration_params
-      params.expect(user: [ :email_address, :password, :password_confirmation, :adult_confirmation ])
+      params.expect(user: [ :name, :pen_name, :email_address, :password, :password_confirmation, :adult_confirmation ])
     end
 end

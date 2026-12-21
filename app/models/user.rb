@@ -6,16 +6,19 @@ class User < ApplicationRecord
   # When an account is deleted, its readerships stay without it, so the reader's comments can too.
   before_destroy { readerships.current.each(&:remove!) }
   has_many :readerships, dependent: :nullify
-  has_many :current_readerships, -> { current }, class_name: "Readership"
+  # Readers by invite. A reader who only came from Open Mic can't open the project.
+  has_many :invited_readerships, -> { invited }, class_name: "Readership"
   # Only from projects they still read.
-  has_many :notifications, through: :current_readerships
+  has_many :notifications, through: :invited_readerships
   # Other writers' projects that this user can read now.
-  has_many :reading, through: :current_readerships, source: :project
+  has_many :reading, through: :invited_readerships, source: :project
   has_many :chapter_reads, dependent: :delete_all
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
+  normalizes :name, :pen_name, with: ->(value) { value.strip.presence }
 
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :name, presence: true
 
   # Passwords follow NIST SP 800-63B-4 for passwords used on their own: at least 15 characters, no
   # rules about character types, and none found in known breaches. The breach check asks Pwned
@@ -26,6 +29,11 @@ class User < ApplicationRecord
   validates :password, length: { minimum: 15 }, allow_nil: true
   validates :password, allow_nil: true,
     not_pwned: { on_error: :valid, message: "has appeared in a known data breach, so choose a different one" }
+
+  # What their projects and postings show. Without a pen name, their name is their pen name.
+  def pen_name_or_name
+    pen_name || name
+  end
 
   # Open Book is for adults only. Signing up requires ticking "I'm 18 or older", and the time it
   # was ticked is kept. Without the tick no time is set, so even a save that skips validations is

@@ -28,11 +28,11 @@ RSpec.describe "Projects", type: :request do
     expect(response.body).not_to include("The Harbour")
   end
 
-  it "shows a reader the pen name, if there is one" do
+  it "shows a reader the writer's pen name, or their name without one" do
     sign_in_as users(:two)
     get project_path(novel)
-    expect(response.body).not_to include(">by ")
-    novel.update!(pen_name: "A. Keeper")
+    expect(response.body).to include("by Ada One")
+    users(:one).update!(pen_name: "A. Keeper")
     get project_path(novel)
     expect(response.body).to include("by A. Keeper")
   end
@@ -92,10 +92,10 @@ RSpec.describe "Projects", type: :request do
   end
 
   describe "editing one" do
-    it "lets the writer set a pen name" do
+    it "has no pen name of its own" do
       sign_in_as users(:one)
-      patch project_path(novel), params: { project: { pen_name: "A. Keeper" } }
-      expect(novel.reload.pen_name).to eq("A. Keeper")
+      get edit_project_path(novel)
+      expect(response.body).not_to include("Pen name")
     end
 
     it "lets the writer change its title, description and series" do

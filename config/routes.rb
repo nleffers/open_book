@@ -20,6 +20,8 @@ Rails.application.routes.draw do
         resources :comments, only: :create do
           resource :vote, only: %i[ update destroy ]
         end
+        # The writer putting this chapter on Open Mic, or taking it off.
+        resource :posting, only: %i[ new create edit update destroy ]
       end
     end
   end
@@ -27,6 +29,13 @@ Rails.application.routes.draw do
   # The link in an invite's email, such as /invitations/abc123.
   resources :invitations, only: :show, param: :token do
     post :accept, on: :member
+  end
+
+  # Open Mic: chapters shared with everyone signed in, such as /open_mic/1, and comments and votes on them.
+  resources :postings, path: "open_mic", only: %i[ index show ] do
+    resources :comments, only: :create do
+      resource :vote, only: %i[ update destroy ]
+    end
   end
 
   # A reader's notifications, from the bell in the header.

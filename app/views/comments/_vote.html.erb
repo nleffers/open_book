@@ -1,5 +1,6 @@
 <%# A reader's Agree and Disagree buttons. The one they chose is pressed, and pressing it again takes it back. %>
-<% url = project_draft_chapter_comment_vote_path(comment.chapter.draft.project, comment.chapter.draft.number, comment.chapter.position, comment) %>
+<% posting = local_assigns[:posting] %>
+<% url = posting ? posting_comment_vote_path(posting, comment) : project_draft_chapter_comment_vote_path(comment.chapter.draft.project, comment.chapter.draft.number, comment.chapter.position, comment) %>
 <div class="mt-1 flex gap-2">
   <% { true => "Agree", false => "Disagree" }.each do |agree, label| %>
     <% chosen = vote&.agree == agree %>

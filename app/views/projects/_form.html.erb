@@ -7,12 +7,6 @@
   </div>
 
   <div class="my-5">
-    <%= form.label :pen_name, "Pen name (optional)" %>
-    <%= form.text_field :pen_name, autocomplete: "off", aria: { describedby: "pen_name_hint" }, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
-    <p id="pen_name_hint" class="mt-1 text-sm text-gray-500">The name your readers see. They never see your email address.</p>
-  </div>
-
-  <div class="my-5">
     <%= form.label :description, "Description (optional)" %>
     <%= form.textarea :description, rows: 4, aria: { describedby: "description_hint" }, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
     <p id="description_hint" class="mt-1 text-sm text-gray-500">Your readers can see this.</p>

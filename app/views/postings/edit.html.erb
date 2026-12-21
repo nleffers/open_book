@@ -1,0 +1,13 @@
+<% content_for :title, "#{@chapter.display_title} on Open Mic" %>
+
+<div class="mx-auto md:w-2/3 w-full">
+  <p><%= link_to "#{@project.title}, draft #{@draft.number}", project_draft_path(@project, @draft.number), class: "text-gray-700 underline hover:no-underline" %></p>
+  <h1 class="font-bold text-4xl"><%= @chapter.display_title %> on Open Mic</h1>
+  <p class="mt-2"><%= link_to "See it on Open Mic", posting_path(@posting), class: "text-gray-700 underline hover:no-underline" %></p>
+
+  <%= render "form", posting: @posting %>
+
+  <%# Its comments stay, and only the readers it's shared with can see it again. %>
+  <%= button_to "Remove from Open Mic", project_draft_chapter_posting_path(@project, @draft.number, @chapter.position), method: :delete,
+        class: "mt-8 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
+</div>

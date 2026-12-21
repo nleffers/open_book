@@ -23,12 +23,12 @@ class Draft < ApplicationRecord
     end
   end
 
-  # Tells every current reader, in the app and by email. Readers can only see a draft with a viewable chapter.
+  # Tells every current invited reader, in the app and by email. Readers can only see a draft with a viewable chapter.
   # Returns how many were told.
   def notify_readers(new_draft:)
     return 0 unless chapters.viewable.exists?
 
-    readerships = project.readerships.current.to_a
+    readerships = project.readerships.invited.to_a
     readerships.each { |readership| notifications.create!(readership:, new_draft:) }
     readerships.size
   end

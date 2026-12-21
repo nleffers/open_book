@@ -3,7 +3,7 @@ class ReadershipsController < ApplicationController
   before_action :set_project
 
   def destroy
-    readership = @project.readerships.current.find(params[:id])
+    readership = @project.readerships.invited.find(params[:id])
     readership.remove!
     redirect_to @project, notice: "Removed #{readership.user.email_address}.", status: :see_other
   end

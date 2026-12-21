@@ -9,11 +9,11 @@ RSpec.describe InvitationsMailer, type: :mailer do
   it "goes to the address invited, from Open Book, naming the project" do
     expect(mail.to).to eq([ "four@example.com" ])
     expect(mail.from).to eq([ "no-reply@open-book-mail.nleffers.dev" ])
-    expect(mail.subject).to eq("A writer invited you to read The Lighthouse")
+    expect(mail.subject).to eq("Ada One invited you to read The Lighthouse")
   end
 
-  it "uses the pen name, and never the writer's email address" do
-    projects(:novel).update!(pen_name: "A. Keeper")
+  it "uses the writer's pen name, and never their email address" do
+    users(:one).update!(pen_name: "A. Keeper")
     expect(mail.subject).to eq("A. Keeper invited you to read The Lighthouse")
     expect(mail.body.encoded).not_to include("one@example.com")
   end

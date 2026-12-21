@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Sign-up", type: :request do
   let(:params) do
-    { user: { email_address: "reader@example.com", password: "correct horse battery staple",
+    { user: { name: "Ada Reader", pen_name: "A. Reader", email_address: "reader@example.com", password: "correct horse battery staple",
               password_confirmation: "correct horse battery staple", adult_confirmation: "1" } }
   end
 
@@ -17,6 +17,7 @@ RSpec.describe "Sign-up", type: :request do
 
     user = User.find_by!(email_address: "reader@example.com")
     expect(user.adult_confirmed_at).to be_present
+    expect([ user.name, user.pen_name ]).to eq([ "Ada Reader", "A. Reader" ])
     expect(response).to redirect_to(root_path)
 
     follow_redirect!
@@ -28,6 +29,12 @@ RSpec.describe "Sign-up", type: :request do
     get root_path(from: "invite")
     post registration_path, params: params
     expect(response).to redirect_to(root_url(from: "invite"))
+  end
+
+  it "refuses without a name" do
+    params[:user][:name] = ""
+    expect { post registration_path, params: params }.not_to change(User, :count)
+    expect(response).to have_http_status(:unprocessable_content)
   end
 
   it "refuses without the 18+ confirmation" do

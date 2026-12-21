@@ -36,6 +36,21 @@ RSpec.describe CommentsChannel, type: :channel do
     end
   end
 
+  it "lets anyone follow the Open Mic stream of a chapter while it's on Open Mic, and only then" do
+    subscribe_to chapters(:storm), :open_mic, as: :four
+    expect(subscription).to be_rejected
+
+    Posting.create!(chapter: chapters(:storm))
+    subscribe_to chapters(:storm), :open_mic, as: :four
+    expect(subscription).to be_confirmed
+  end
+
+  it "keeps an Open Mic reader off the readers' stream" do
+    Posting.create!(chapter: chapters(:opening)).readership_for(users(:four))
+    subscribe_to chapters(:opening), :readers, as: :four
+    expect(subscription).to be_rejected
+  end
+
   it "turns away a stream name that wasn't signed by the app, or isn't a chapter's" do
     stub_connection current_user: users(:two)
     subscribe signed_stream_name: "made-up"

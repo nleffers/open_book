@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_193736) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_222760) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -102,6 +102,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_193736) do
     t.index ["readership_id"], name: "index_notifications_on_readership_id"
   end
 
+  create_table "postings", force: :cascade do |t|
+    t.bigint "chapter_id", null: false
+    t.string "title"
+    t.boolean "show_pen_name", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chapter_id"], name: "index_postings_on_chapter_id", unique: true
+    t.index ["created_at"], name: "index_postings_on_created_at"
+  end
+
   create_table "projects", force: :cascade do |t|
     t.bigint "writer_id", null: false
     t.string "title", null: false
@@ -111,7 +121,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_193736) do
     t.integer "last_draft_number", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "pen_name"
     t.index ["series_id", "series_position"], name: "index_projects_on_series_id_and_series_position", unique: true
     t.index ["writer_id"], name: "index_projects_on_writer_id"
   end
@@ -124,6 +133,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_193736) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "emails", default: true, null: false
+    t.boolean "open_mic", default: false, null: false
     t.index ["project_id", "pseudonym"], name: "index_readerships_on_project_id_and_pseudonym", unique: true
     t.index ["project_id", "user_id"], name: "index_current_readerships_on_project_id_and_user_id", unique: true, where: "(removed_at IS NULL)"
     t.index ["user_id"], name: "index_readerships_on_user_id"
@@ -163,6 +173,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_193736) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "adult_confirmed_at", null: false
+    t.string "name", null: false
+    t.string "pen_name"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
@@ -187,6 +199,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_193736) do
   add_foreign_key "invitations", "projects"
   add_foreign_key "notifications", "drafts"
   add_foreign_key "notifications", "readerships"
+  add_foreign_key "postings", "chapters"
   add_foreign_key "projects", "series"
   add_foreign_key "projects", "users", column: "writer_id"
   add_foreign_key "readerships", "projects"

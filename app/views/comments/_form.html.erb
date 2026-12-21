@@ -1,5 +1,5 @@
 <div id="comment_form">
-	<%= form_with(model: comment, url: project_draft_chapter_comments_path(@project, @draft.number, @chapter.position),
+	<%= form_with(model: comment, url: url,
 class: "p-3", data: { passage_target: "form" }) do |form| %>
 		<% if comment.errors.any? %>
 			<p class="mb-2 text-red-600"><%= comment.errors.full_messages.to_sentence %></p>

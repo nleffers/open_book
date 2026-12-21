@@ -1,10 +1,10 @@
-<%# The writer's view of a comment's votes: how many each way, and who. Nothing while there are none. %>
+<%# The writer's view of a comment's votes: how many each way, and who. Nothing while there are none. A reader from Open Mic is only their pseudonym. %>
 <% agreed, disagreed = comment.votes.sort_by(&:created_at).partition(&:agree) %>
 <% { "agree" => agreed, "disagree" => disagreed }.each do |label, votes| %>
   <% if votes.any? %>
     <p class="mt-1 text-xs text-gray-600">
       <strong><%= votes.size %> <%= label %>:</strong>
-      <%= votes.map { |vote| [ vote.readership.pseudonym, ("(#{vote.readership.user.email_address})" if vote.readership.user) ].compact.join(" ") }.join(", ") %>
+      <%= votes.map { |vote| [ vote.readership.pseudonym, ("(#{vote.readership.user.email_address})" if vote.readership.user && !vote.readership.open_mic) ].compact.join(" ") }.join(", ") %>
     </p>
   <% end %>
 <% end %>

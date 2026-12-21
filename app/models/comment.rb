@@ -14,6 +14,7 @@ class Comment < ApplicationRecord
   after_create_commit do
     broadcast_append_later_to chapter, :writer, target: "comments", locals: { for_writer: true }
     broadcast_append_later_to chapter, :readers, target: "comments", locals: { for_writer: false }
+    broadcast_append_later_to chapter, :open_mic, target: "comments", locals: { for_writer: false, posting: chapter.posting } if chapter.posting
   end
 
   # Sends the writer's page the comment's new votes. Every copy of the comment on the page has the class, so the open box
