@@ -281,6 +281,22 @@ RSpec.describe "Commenting on a passage", type: :system do
     end
   end
 
+  it "doesn't offer a reader Agree or Disagree on their own comments, when the page opens or when one arrives live" do
+    comment_on 4, 8, "Why twice?"
+    comment_on 4, 8, "Wait and see", readership: nil
+    sign_in_as users(:two)
+    open opening
+    select_text "lamp"
+    expect(box).to have_css("li", count: 2)
+    expect(box.find("li", text: "Why twice?")).to have_no_button("Agree")
+    expect(box.find("li", text: "Wait and see")).to have_button("Agree")
+
+    fill_in "comment[body]", with: "And why that week?"
+    click_on "Comment"
+    expect(box).to have_css("li", count: 3)
+    expect(box.find("li", text: "And why that week?")).to have_no_button("Agree")
+  end
+
   describe "overlapping passages" do
     before do
       comment_on 0, 30, "Whole sentence"

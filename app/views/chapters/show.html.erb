@@ -21,7 +21,7 @@
   <h1 class="mt-8 font-bold text-4xl"><%= @chapter.display_title %></h1>
 
   <%# Comments stay hidden until someone hovers over (or taps) a highlighted passage, or selects some text. %>
-  <div class="relative" data-controller="passage" data-passage-max-overlapping-value="<%= Comment::MAX_OVERLAPPING_PASSAGES %>"
+  <div class="relative" data-controller="passage" data-passage-max-overlapping-value="<%= Comment::MAX_OVERLAPPING_PASSAGES %>" data-passage-viewer-value="<%= @readership&.id %>"
     data-action="selectionchange@document->passage#select keydown.esc@document->passage#close mousedown@document->passage#closeIfOutside">
     <%# It's cleaned when it's saved too. Doing it again here means this page is safe by itself. %>
     <% text = tag.article(

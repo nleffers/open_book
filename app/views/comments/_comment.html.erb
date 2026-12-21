@@ -1,5 +1,5 @@
 <%# Also rendered for live updates, where nobody is signed in, so who's looking comes in as for_writer, and the page passes the reader as viewer. %>
-<li id="<%= dom_id(comment) %>" class="py-2 border-t border-gray-100 first:border-t-0" data-passage-target="comment" data-start-offset="<%= comment.start_offset %>" data-end-offset="<%= comment.end_offset %>">
+<li id="<%= dom_id(comment) %>" class="py-2 border-t border-gray-100 first:border-t-0" data-passage-target="comment" data-start-offset="<%= comment.start_offset %>" data-end-offset="<%= comment.end_offset %>" data-readership-id="<%= comment.readership_id %>">
   <p class="text-gray-600">
     <% if comment.readership %>
       <strong><%= comment.readership.pseudonym %></strong>
@@ -16,6 +16,6 @@
     <div class="<%= dom_id(comment, :votes) %>"><%= render "comments/votes", comment: comment %></div>
   <% else %>
     <% viewer = local_assigns[:viewer] %>
-    <div class="<%= dom_id(comment, :vote) %>"><%= render "comments/vote", comment: comment, vote: viewer && comment.votes.find { |vote| vote.readership_id == viewer.id } %></div>
+    <div class="<%= dom_id(comment, :vote) %>" data-vote-buttons><%= render "comments/vote", comment: comment, vote: viewer && comment.votes.find { |vote| vote.readership_id == viewer.id } %></div>
   <% end %>
 </li>

@@ -5,6 +5,12 @@ class Vote < ApplicationRecord
   belongs_to :readership
 
   validates :agree, inclusion: { in: [ true, false ] }
+  validate :not_on_own_comment
 
   after_commit { comment.broadcast_votes }
+
+  private
+    def not_on_own_comment
+      errors.add(:base, "You can't vote on your own comment") if comment && readership_id == comment.readership_id
+    end
 end

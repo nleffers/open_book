@@ -18,6 +18,11 @@ RSpec.describe Vote, type: :model do
     expect(vote(nil)).not_to be_valid
   end
 
+  it "can't be on the reader's own comment" do
+    own = chapter.comments.create!(readership: readerships(:reader), body: "Why twice?", start_offset: 4, end_offset: 8)
+    expect(own.votes.build(readership: readerships(:reader), agree: true)).not_to be_valid
+  end
+
   it "is one per reader for each comment" do
     vote(true).save!
     expect { vote(false).save! }.to raise_error(ActiveRecord::RecordNotUnique)
