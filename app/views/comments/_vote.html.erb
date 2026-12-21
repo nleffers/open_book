@@ -1,0 +1,9 @@
+<%# A reader's Agree and Disagree buttons. The one they chose is pressed, and pressing it again takes it back. %>
+<% url = project_draft_chapter_comment_vote_path(comment.chapter.draft.project, comment.chapter.draft.number, comment.chapter.position, comment) %>
+<div class="mt-1 flex gap-2">
+  <% { true => "Agree", false => "Disagree" }.each do |agree, label| %>
+    <% chosen = vote&.agree == agree %>
+    <%= button_to label, url, method: (chosen ? :delete : :patch), params: (chosen ? {} : { vote: { agree: agree } }), aria: { pressed: chosen },
+          class: "rounded-md border border-gray-300 px-2 py-0.5 text-xs cursor-pointer aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white" %>
+  <% end %>
+</div>

@@ -240,6 +240,47 @@ RSpec.describe "Commenting on a passage", type: :system do
     end
   end
 
+  describe "agreeing and disagreeing" do
+    before { comment_on 4, 8, "Wait and see", readership: nil }
+
+    def pressed = box.all("button[aria-pressed=true]").map(&:text)
+
+    it "lets a reader agree, change their mind and take it back, and the writer's open box shows it live" do
+      Capybara.using_session(:writer) do
+        sign_in_as users(:one)
+        open opening
+        select_text "lamp"
+        expect(box).to have_text("Wait and see")
+        expect(box).to have_no_button("Agree")
+      end
+
+      sign_in_as users(:two)
+      open opening
+      select_text "lamp"
+      box.click_on "Agree"
+      expect(box).to have_css("button[aria-pressed=true]", text: "Agree")
+      expect(page).to have_box_open
+      Capybara.using_session(:writer) { expect(box).to have_text(/1 agree:\s+Quiet Heron \(two@example\.com\)/) }
+
+      box.click_on "Disagree"
+      expect(box).to have_css("button[aria-pressed=true]", text: "Disagree")
+      expect(pressed).to eq([ "Disagree" ])
+      Capybara.using_session(:writer) do
+        expect(box).to have_text(/1 disagree:\s+Quiet Heron/)
+        expect(box).to have_no_text("1 agree")
+      end
+      expect(page.html).not_to include("1 disagree")
+
+      open opening
+      select_text "lamp"
+      expect(box).to have_css("button[aria-pressed=true]", text: "Disagree")
+
+      box.click_on "Disagree"
+      expect(box).to have_no_css("button[aria-pressed=true]")
+      Capybara.using_session(:writer) { expect(box).to have_no_text("disagree") }
+    end
+  end
+
   describe "overlapping passages" do
     before do
       comment_on 0, 30, "Whole sentence"

@@ -12,7 +12,9 @@ Rails.application.routes.draw do
     resources :uploads, only: %i[ new create show update ]
     resources :drafts, only: %i[ show update ], param: :number do
       resources :chapters, only: :show, param: :position do
-        resources :comments, only: :create
+        resources :comments, only: :create do
+          resource :vote, only: %i[ update destroy ]
+        end
       end
     end
   end
