@@ -11,7 +11,11 @@
       <%= form.label :file, "Your file" %>
       <%= form.file_field :file, required: true, accept: ".docx,.scriv,.zip", aria: { describedby: "file_hint" }, class: "block mt-2 w-full file:mr-4 file:rounded-md file:border-0 file:px-3 file:py-2 file:bg-gray-100 file:font-medium" %>
       <p id="file_hint" class="mt-2 text-sm text-gray-500">Word (.docx) or a Scrivener 3 project (.scriv), up to 10 MB. We delete the file once it's converted.</p>
-      <p class="mt-2 text-sm text-gray-500">If you can't choose your Scrivener project, zip it first. On a Mac, right-click it in Finder and choose Compress.</p>
+      <p class="mt-2 text-sm text-gray-500">A Scrivener project has to be zipped first on Windows, and in Firefox on a Mac. Chrome on a Mac zips it for you.</p>
+      <ul class="mt-1 ml-5 list-disc text-sm text-gray-500">
+        <li>On Windows, right-click the .scriv folder in File Explorer and choose "Send to", then "Compressed (zipped) folder". In Windows 11, "Send to" is under "Show more options". Then choose the .zip here.</li>
+        <li>In Firefox on a Mac, right-click the .scriv in Finder and choose "Compress". Then choose the .zip here.</li>
+      </ul>
     </div>
 
     <% if (draft = @project.drafts.last) %>
