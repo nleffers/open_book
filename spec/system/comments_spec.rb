@@ -1,0 +1,239 @@
+require "rails_helper"
+
+RSpec.describe "Commenting on a passage", type: :system do
+  include ActiveJob::TestHelper
+
+  fixtures :users, :series, :projects, :drafts, :chapters, :readerships
+
+  # New comments reach the page through a broadcast job, so jobs run as soon as they're queued.
+  around { |example| perform_enqueued_jobs { example.run } }
+
+  let(:novel) { projects(:novel) }
+  # The opening chapter's text is "The lamp had gone out twice that week."
+  let(:opening) { chapters(:opening) }
+
+  def sign_in_as(user)
+    visit new_session_path
+    fill_in "email_address", with: user.email_address
+    fill_in "password", with: "plum-harbour-kettle-8317"
+    click_button "Sign in"
+    expect(page).to have_button("Sign out")
+  end
+
+  def open(chapter)
+    visit project_draft_chapter_path(novel, chapter.draft.number, chapter.position)
+  end
+
+  def comment_on(from, to, body, readership: readerships(:reader))
+    opening.comments.create!(readership:, body:, start_offset: from, end_offset: to)
+  end
+
+  # Finds some text in the chapter, as a range. Shared by the helpers below.
+  FIND_TEXT = <<~JS.freeze
+    const findText = (from, to) => {
+      const walker = document.createTreeWalker(document.querySelector("article"), NodeFilter.SHOW_TEXT)
+      let start, end
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!start && node.data.includes(from)) start = [ node, node.data.indexOf(from) ]
+        if (start && node.data.includes(to)) end = [ node, node.data.indexOf(to) + to.length ]
+      }
+      const range = document.createRange()
+      range.setStart(...start)
+      range.setEnd(...end)
+      return range
+    }
+  JS
+
+  # Selects from the start of one piece of text to the end of another, the way dragging would. Returns the words selected.
+  def select_text(from, to = from)
+    page.evaluate_script(<<~JS, from, to)
+      ((from, to) => {
+        #{FIND_TEXT}
+        const range = findText(from, to)
+        getSelection().removeAllRanges()
+        getSelection().addRange(range)
+        return range.toString()
+      })(arguments[0], arguments[1])
+    JS
+  end
+
+  # Moves the pointer over the middle of some text. Selenium's own hover isn't reliable in headless Chrome.
+  def hover_over(text)
+    page.execute_script(<<~JS, text)
+      ((text) => {
+        #{FIND_TEXT}
+        const rect = findText(text, text).getClientRects()[0]
+        const at = { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2, bubbles: true }
+        document.querySelector("article").dispatchEvent(new MouseEvent("mousemove", at))
+      })(arguments[0])
+    JS
+  end
+
+  # Moves the pointer onto the chapter, but off every passage.
+  def move_off_passages
+    page.execute_script(<<~JS)
+      const article = document.querySelector("article").getBoundingClientRect()
+      document.querySelector("article").dispatchEvent(new MouseEvent("mousemove", { clientX: article.right - 1, clientY: article.bottom - 1, bubbles: true }))
+    JS
+  end
+
+  def box = find("[role=dialog]", visible: :all)
+
+  # These wait, because the box opens just after a selection stops and closes just after the pointer leaves.
+  def have_box_open = have_css("[role=dialog]")
+  def have_box_closed = have_no_css("[role=dialog]")
+
+  # The words in each highlight layer, and in the open passage's.
+  def highlights
+    page.evaluate_script(<<~JS)
+      Object.fromEntries([ "comment-1", "comment-2", "comment-3", "comment-active" ]
+        .map((name) => [ name, Array.from(CSS.highlights.get(name) || [], (range) => range.toString()) ]))
+    JS
+  end
+
+  it "opens an empty box with just the comment field for new text, and saves where the passage is" do
+    sign_in_as users(:two)
+    open opening
+    expect(page).to have_box_closed
+
+    select_text "lamp"
+    expect(page).to have_box_open
+    expect(box).to have_field("comment[body]")
+    expect(box).to have_no_css("li")
+    expect(box).to have_no_text("Too many")
+    expect(page).to have_field("comment[start_offset]", type: :hidden, with: "4")
+    expect(page).to have_field("comment[end_offset]", type: :hidden, with: "8")
+    expect(highlights["comment-active"]).to eq([ "lamp" ])
+
+    fill_in "comment[body]", with: "Why twice?"
+    click_on "Comment"
+    expect(box).to have_css("li", text: "Why twice?")
+    expect(box).to have_field("comment[body]", with: "")
+    expect(Comment.last).to have_attributes(start_offset: 4, end_offset: 8, readership: readerships(:reader))
+    expect(highlights["comment-1"]).to eq([ "lamp" ])
+
+    fill_in "comment[body]", with: "And why that week?"
+    click_on "Comment"
+    expect(box).to have_css("li", count: 2)
+    expect(Comment.last).to have_attributes(start_offset: 4, end_offset: 8, body: "And why that week?")
+  end
+
+  it "finds the same words again across paragraphs and formatting" do
+    chapter = drafts(:first).chapters.create!(position: 3, viewable: true, title: "Third",
+      body_html: "<p>The <em>keeper</em> climbed.</p>\n<p>At the top, <strong>the light</strong> was out.</p>")
+    sign_in_as users(:two)
+    open chapter
+    selected = select_text("keeper", "light")
+    expect(selected).to start_with("keeper").and end_with("the light")
+
+    fill_in "comment[body]", with: "Long climb"
+    click_on "Comment"
+    expect(box).to have_css("li", text: "Long climb")
+    expect(highlights["comment-1"]).to eq([ selected ])
+  end
+
+  it "shows a new comment to everyone on the chapter without reloading, with the right name for each" do
+    Capybara.using_session(:writer) do
+      sign_in_as users(:one)
+      open opening
+    end
+
+    sign_in_as users(:two)
+    open opening
+    select_text "lamp"
+    fill_in "comment[body]", with: "Why twice?"
+    click_on "Comment"
+    expect(box).to have_css("li", text: "Why twice?")
+
+    Capybara.using_session(:writer) do
+      expect(page).to have_css("#comments li", visible: :all, text: /Quiet Heron\s+\(two@example\.com\)\s+Why twice\?/)
+      expect(highlights["comment-1"]).to eq([ "lamp" ])
+      hover_over "lamp"
+      expect(box).to have_text("Why twice?")
+    end
+  end
+
+  describe "hovering" do
+    before do
+      comment_on 4, 8, "Why twice?"
+      comment_on 4, 8, "Wait and see", readership: nil
+    end
+
+    it "keeps comments hidden until then, and shows a passage's comments oldest first, with the field at the bottom" do
+      sign_in_as users(:two)
+      open opening
+      expect(page).to have_no_text("Why twice?")
+
+      hover_over "lamp"
+      expect(page).to have_box_open
+      expect(box.all("li").map(&:text)).to match([ /Quiet Heron\s+Why twice\?/, /Author\s+Wait and see/ ])
+      expect(box).to have_no_text("two@example.com")
+      expect(box).to have_field("comment[body]")
+      expect(highlights["comment-active"]).to eq([ "lamp" ])
+    end
+
+    it "shows the writer who wrote each comment" do
+      sign_in_as users(:one)
+      open opening
+      hover_over "lamp"
+      expect(box).to have_text(/Quiet Heron\s+\(two@example\.com\)/)
+    end
+
+    it "doesn't close the box straight away when the pointer leaves, so it can get to the box" do
+      sign_in_as users(:two)
+      open opening
+      hover_over "lamp"
+      move_off_passages
+      page.execute_script(%(document.querySelector("[role=dialog]").dispatchEvent(new MouseEvent("mouseenter"))))
+      sleep 0.5
+      expect(box).to be_visible
+
+      page.execute_script(%(document.querySelector("[role=dialog]").dispatchEvent(new MouseEvent("mouseleave"))))
+      expect(page).to have_box_closed
+      expect(highlights["comment-active"]).to be_empty
+    end
+
+    it "closes with Escape" do
+      sign_in_as users(:two)
+      open opening
+      hover_over "lamp"
+      expect(page).to have_box_open
+      find("body").send_keys(:escape)
+      expect(page).to have_box_closed
+    end
+
+    it "opens the same box when the same words are selected again" do
+      sign_in_as users(:two)
+      open opening
+      select_text "lamp"
+      expect(box).to have_css("li", count: 2)
+      expect(box).to have_field("comment[body]")
+    end
+  end
+
+  describe "overlapping passages" do
+    before do
+      comment_on 0, 30, "Whole sentence"
+      comment_on 4, 20, "Middle"
+      comment_on 9, 15, "Inner"
+    end
+
+    it "puts each in its own layer, so the overlap is darker, and hovering opens the smallest" do
+      sign_in_as users(:two)
+      open opening
+      expect(highlights.values_at("comment-1", "comment-2", "comment-3")).to eq([ [ "The lamp had gone out twice th" ], [ "lamp had gone ou" ], [ "had go" ] ])
+
+      hover_over "had"
+      expect(box).to have_text("Inner")
+      expect(box).to have_no_text("Middle")
+    end
+
+    it "explains, instead of offering the field, when a selection would make it too many" do
+      sign_in_as users(:two)
+      open opening
+      select_text "ad g"
+      expect(box).to have_text("Too many comments overlap here")
+      expect(box).to have_no_field("comment[body]")
+    end
+  end
+end

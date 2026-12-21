@@ -69,7 +69,9 @@ end
 
 group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
-  gem "capybara"
+  # From GitHub until a release has teamcapybara/capybara#2868: resetting Chrome 158+ fails in 3.40.0. Go back to the
+  # released gem once one has it.
+  gem "capybara", github: "teamcapybara/capybara", ref: "2171fc39b83c8711bd7d9db84785e729f4c5f466"
   gem "selenium-webdriver"
 
   # Stops specs from making real HTTP requests, and stubs the ones they expect [https://github.com/bblimke/webmock]

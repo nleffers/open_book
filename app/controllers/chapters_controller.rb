@@ -12,5 +12,7 @@ class ChaptersController < ApplicationController
     # The writer has no readership, so their own visits aren't recorded.
     @readership = Current.user.current_readerships.find_by(project: @project)
     Current.user.chapter_reads.find_or_create_by!(chapter: @chapter) if @readership
+
+    @comments = @chapter.comments.includes(readership: :user).order(:created_at)
   end
 end

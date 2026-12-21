@@ -1,0 +1,278 @@
+import { Controller } from "@hotwired/stimulus"
+
+// Highlights the passages that have comments, and shows a passage's comments in a box when someone hovers over it
+// (or taps it on a phone), or selects some text to comment on.
+//
+// A passage is a start and end position, counted in characters of the chapter's text. Comments on exactly the same
+// words share a passage, and so a box.
+export default class extends Controller {
+  static targets = [ "text", "comment", "box", "list", "full", "form", "startOffset", "endOffset", "body" ]
+  static values = { maxOverlapping: Number }
+
+  // How long the box waits after the pointer leaves, so crossing a gap on the way to it doesn't close it.
+  static CLOSE_DELAY = 300
+  // How long a selection has to stay still before the box opens, so it doesn't open in the middle of a drag.
+  static SELECT_DELAY = 250
+
+  // Stimulus connects targets before it calls connect(), so everything they need is made here.
+  initialize() {
+    this.passages = new Map()
+    this.supported = "highlights" in CSS
+    if (!this.supported) return
+
+    // Overlapping passages go in different layers. Each layer is a see-through colour, so the overlap is darker.
+    this.layers = Array.from({ length: this.maxOverlappingValue }, () => new Highlight())
+    this.active = new Highlight()
+    this.active.priority = 1
+  }
+
+  connect() {
+    if (!this.supported) return
+
+    this.layers.forEach((layer, index) => CSS.highlights.set(`comment-${index + 1}`, layer))
+    CSS.highlights.set("comment-active", this.active)
+  }
+
+  disconnect() {
+    clearTimeout(this.closeTimer)
+    clearTimeout(this.selectTimer)
+    if (!this.supported) return
+
+    this.layers.forEach((_, index) => CSS.highlights.delete(`comment-${index + 1}`))
+    CSS.highlights.delete("comment-active")
+  }
+
+  // Comments
+
+  // Called for each comment on the page when it loads, and for each one added later.
+  commentTargetConnected(element) {
+    const start = Number(element.dataset.startOffset)
+    const end = Number(element.dataset.endOffset)
+    const key = `${start}-${end}`
+    let passage = this.passages.get(key)
+
+    if (!passage) {
+      // The first comment on new words: the box someone is typing in already has this passage open.
+      if (this.open && this.open.start === start && this.open.end === end) {
+        passage = this.open
+      } else {
+        const range = this.rangeFor(start, end)
+        if (!range) return
+        passage = { start, end, range, comments: [] }
+      }
+
+      this.passages.set(key, passage)
+      this.paint()
+    }
+
+    passage.comments.push(element)
+    if (this.open === passage) this.addToList(element, { scroll: true })
+  }
+
+  commentTargetDisconnected(element) {
+    const key = `${element.dataset.startOffset}-${element.dataset.endOffset}`
+    const passage = this.passages.get(key)
+    if (!passage) return
+
+    passage.comments = passage.comments.filter((comment) => comment !== element)
+    if (passage.comments.length === 0) {
+      this.passages.delete(key)
+      this.paint()
+    }
+  }
+
+  // Puts each passage in the first layer where it doesn't overlap another. Passages that only touch don't overlap.
+  paint() {
+    if (!this.supported) return
+
+    this.layers.forEach((layer) => layer.clear())
+    const layerEnds = this.layers.map(() => -1)
+    const passages = [ ...this.passages.values() ].sort((a, b) => a.start - b.start || b.end - a.end)
+
+    for (const passage of passages) {
+      let index = layerEnds.findIndex((end) => end <= passage.start)
+      if (index === -1) index = layerEnds.length - 1
+      layerEnds[index] = passage.end
+      this.layers[index].add(passage.range)
+    }
+  }
+
+  // Hovering and tapping
+
+  hover(event) {
+    const passage = this.passageAt(event.clientX, event.clientY)
+
+    if (passage) {
+      clearTimeout(this.closeTimer)
+      if (passage !== this.open) this.show(passage)
+    } else if (this.open && !this.pinned && !this.pointerOnOpenPassage(event)) {
+      this.closeSoon()
+    }
+  }
+
+  // Phones have no hover, so a tap does the same. A tap that ends a selection is left to select().
+  tap(event) {
+    if (!window.getSelection().isCollapsed) return
+
+    const passage = this.passageAt(event.clientX, event.clientY)
+    if (passage) this.show(passage)
+  }
+
+  // Where passages overlap, the smallest one under the pointer.
+  passageAt(x, y) {
+    let found = null
+    for (const passage of this.passages.values()) {
+      if (!this.covers(passage.range, x, y)) continue
+      if (!found || passage.end - passage.start < found.end - found.start) found = passage
+    }
+    return found
+  }
+
+  covers(range, x, y) {
+    return [ ...range.getClientRects() ].some((rect) => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom)
+  }
+
+  pointerOnOpenPassage(event) {
+    return this.open && this.covers(this.open.range, event.clientX, event.clientY)
+  }
+
+  // Selecting
+
+  select() {
+    clearTimeout(this.selectTimer)
+    this.selectTimer = setTimeout(() => this.selected(), this.constructor.SELECT_DELAY)
+  }
+
+  selected() {
+    const selection = window.getSelection()
+    if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return
+
+    const range = selection.getRangeAt(0)
+    if (!this.textTarget.contains(range.commonAncestorContainer)) return
+
+    const start = this.calculateOffset(range.startContainer, range.startOffset)
+    const end = this.calculateOffset(range.endContainer, range.endOffset)
+    if (start === end) return
+
+    const passage = this.passages.get(`${start}-${end}`) || { start, end, range: range.cloneRange(), comments: [] }
+    this.show(passage, { pinned: true, full: !this.passages.has(`${start}-${end}`) && this.wouldBeTooMany(start, end) })
+    if (!this.formTarget.hidden) this.bodyTarget.focus()
+  }
+
+  calculateOffset(node, offset) {
+    const preSelectionRange = document.createRange()
+    preSelectionRange.selectNodeContents(this.textTarget)
+    preSelectionRange.setEnd(node, offset)
+    return preSelectionRange.toString().length
+  }
+
+  // The same rule as Comment#not_too_many_overlapping_passages, so the person finds out before they type.
+  wouldBeTooMany(start, end) {
+    const overlapping = [ ...this.passages.values() ].filter((passage) => passage.start < end && passage.end > start)
+    const changes = [ ...overlapping, { start, end } ]
+      .flatMap((passage) => [ [ passage.start, 1 ], [ passage.end, -1 ] ])
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+
+    let now = 0
+    let most = 0
+    for (const [ , change ] of changes) {
+      now += change
+      most = Math.max(most, now)
+    }
+    return most > this.maxOverlappingValue
+  }
+
+  // The box
+
+  show(passage, { pinned = false, full = false } = {}) {
+    clearTimeout(this.closeTimer)
+    this.open = passage
+    this.pinned = pinned
+
+    this.listTarget.replaceChildren()
+    passage.comments.forEach((comment) => this.addToList(comment))
+    this.fullTarget.hidden = !full
+    this.formTarget.hidden = full
+    this.startOffsetTarget.value = passage.start
+    this.endOffsetTarget.value = passage.end
+
+    if (this.supported) {
+      this.active.clear()
+      this.active.add(passage.range)
+    }
+
+    this.boxTarget.hidden = false
+    this.place(passage.range)
+    this.listTarget.scrollTop = this.listTarget.scrollHeight
+  }
+
+  // A copy, so the original stays in the hidden list for the next time the box opens.
+  addToList(comment, { scroll = false } = {}) {
+    const copy = comment.cloneNode(true)
+    copy.removeAttribute("id")
+    copy.removeAttribute("data-passage-target")
+    this.listTarget.append(copy)
+    if (scroll) this.listTarget.scrollTop = this.listTarget.scrollHeight
+  }
+
+  // Just below the passage's last line, kept inside the page's width.
+  place(range) {
+    const rects = range.getClientRects()
+    const last = rects[rects.length - 1] || range.getBoundingClientRect()
+    const area = this.element.getBoundingClientRect()
+    const width = this.boxTarget.offsetWidth
+
+    this.boxTarget.style.top = `${last.bottom - area.top + 4}px`
+    this.boxTarget.style.left = `${Math.max(0, Math.min(last.left - area.left, area.width - width))}px`
+  }
+
+  keepOpen() {
+    clearTimeout(this.closeTimer)
+  }
+
+  closeSoon() {
+    if (!this.open || this.pinned) return
+
+    clearTimeout(this.closeTimer)
+    this.closeTimer = setTimeout(() => {
+      if (!this.boxTarget.contains(document.activeElement)) this.close()
+    }, this.constructor.CLOSE_DELAY)
+  }
+
+  close() {
+    clearTimeout(this.closeTimer)
+    this.open = null
+    this.pinned = false
+    this.boxTarget.hidden = true
+    if (this.supported) this.active.clear()
+  }
+
+  // A click anywhere but the box or the open passage closes it.
+  closeIfOutside(event) {
+    if (!this.open || this.boxTarget.contains(event.target)) return
+    if (this.pointerOnOpenPassage(event)) return
+    this.close()
+  }
+
+  // The reverse of calculateOffset: counts through the chapter's text to find the two positions.
+  rangeFor(start, end) {
+    const walker = document.createTreeWalker(this.textTarget, NodeFilter.SHOW_TEXT)
+    const range = document.createRange()
+    let counted = 0
+    let started = false
+
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!started && start <= counted + node.length) {
+        range.setStart(node, start - counted)
+        started = true
+      }
+      if (started && end <= counted + node.length) {
+        range.setEnd(node, end - counted)
+        return range
+      }
+      counted += node.length
+    }
+
+    return null
+  }
+}

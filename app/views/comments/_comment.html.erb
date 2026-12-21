@@ -1,0 +1,14 @@
+<%# Also rendered for live updates, where nobody is signed in, so who's looking comes in as for_writer. %>
+<li id="<%= dom_id(comment) %>" class="py-2 border-t border-gray-100 first:border-t-0" data-passage-target="comment" data-start-offset="<%= comment.start_offset %>" data-end-offset="<%= comment.end_offset %>">
+  <p class="text-gray-600">
+    <% if comment.readership %>
+      <strong><%= comment.readership.pseudonym %></strong>
+      <% if for_writer && comment.readership.user %>
+        (<%= comment.readership.user.email_address %>)
+      <% end %>
+    <% else %>
+      <strong>Author</strong>
+    <% end %>
+  </p>
+  <p class="mt-1 whitespace-pre-line"><%= comment.body %></p>
+</li>

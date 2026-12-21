@@ -11,7 +11,9 @@ Rails.application.routes.draw do
     resources :invitations, only: %i[ create destroy ]
     resources :uploads, only: %i[ new create show update ]
     resources :drafts, only: %i[ show update ], param: :number do
-      resources :chapters, only: :show, param: :position
+      resources :chapters, only: :show, param: :position do
+        resources :comments, only: :create
+      end
     end
   end
 
