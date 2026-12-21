@@ -5,6 +5,7 @@ class Readership < ApplicationRecord
   belongs_to :project
   belongs_to :user, optional: true
   has_many :comments, dependent: :destroy
+  has_many :votes, dependent: :delete_all
 
   scope :current, -> { where(removed_at: nil) }
 

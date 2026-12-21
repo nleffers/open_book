@@ -33,7 +33,7 @@
 
     <%# Every comment on the chapter, for the box to show the ones on a passage. New ones are added here live. %>
     <ul id="comments" hidden>
-      <%= render @comments, for_writer: @readership.nil? %>
+      <%= render @comments, for_writer: @readership.nil?, viewer: @readership %>
     </ul>
 
     <div class="absolute z-10 w-80 max-w-full flex flex-col rounded-md border border-gray-300 bg-white shadow-lg text-sm" role="dialog" aria-label="Comments"

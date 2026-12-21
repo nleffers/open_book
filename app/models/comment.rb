@@ -4,6 +4,7 @@ class Comment < ApplicationRecord
 
   belongs_to :chapter
   belongs_to :readership, optional: true
+  has_many :votes, dependent: :delete_all
 
   validates :body, presence: true
   validates :start_offset, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
@@ -13,6 +14,12 @@ class Comment < ApplicationRecord
   after_create_commit do
     broadcast_append_later_to chapter, :writer, target: "comments", locals: { for_writer: true }
     broadcast_append_later_to chapter, :readers, target: "comments", locals: { for_writer: false }
+  end
+
+  # Sends the writer's page the comment's new votes. Every copy of the comment on the page has the class, so the open box
+  # updates too.
+  def broadcast_votes
+    broadcast_update_later_to chapter, :writer, targets: ".#{ActionView::RecordIdentifier.dom_id(self, :votes)}", partial: "comments/votes"
   end
 
   private

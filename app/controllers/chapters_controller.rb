@@ -13,6 +13,6 @@ class ChaptersController < ApplicationController
     @readership = Current.user.current_readerships.find_by(project: @project)
     Current.user.chapter_reads.find_or_create_by!(chapter: @chapter) if @readership
 
-    @comments = @chapter.comments.includes(readership: :user).order(:created_at)
+    @comments = @chapter.comments.includes(readership: :user, votes: { readership: :user }).order(:created_at)
   end
 end

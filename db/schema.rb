@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_234715) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_061519) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -153,6 +153,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_234715) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  create_table "votes", force: :cascade do |t|
+    t.bigint "comment_id", null: false
+    t.bigint "readership_id", null: false
+    t.boolean "agree", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["comment_id", "readership_id"], name: "index_votes_on_comment_id_and_readership_id", unique: true
+    t.index ["readership_id"], name: "index_votes_on_readership_id"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "chapter_reads", "chapters"
@@ -169,4 +179,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_234715) do
   add_foreign_key "series", "users", column: "writer_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "uploads", "projects"
+  add_foreign_key "votes", "comments"
+  add_foreign_key "votes", "readerships"
 end
