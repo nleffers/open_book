@@ -71,6 +71,18 @@ RSpec.describe Comment, type: :model do
       expect(broadcast_to(:readers)).to include("Quiet Heron", "Why twice?")
       expect(broadcast_to(:readers)).not_to include("@example.com")
     end
+
+    it "sends it to Open Mic too while the chapter is there, with vote buttons for Open Mic, and the writer only a pseudonym for an Open Mic reader" do
+      perform_enqueued_jobs { comment_on(4, 8).save! }
+      expect(broadcast_to(:open_mic)).to be_empty
+
+      posting = Posting.create!(chapter:)
+      perform_enqueued_jobs { comment_on(4, 8, readership: posting.readership_for(users(:four)), body: "From Open Mic").save! }
+      expect(broadcast_to(:open_mic)).to include("From Open Mic", "/open_mic/#{posting.id}/comments/")
+      expect(broadcast_to(:open_mic)).not_to include("@example.com")
+      expect(broadcast_to(:writer)).to include("From Open Mic")
+      expect(broadcast_to(:writer)).not_to include("four@example.com")
+    end
   end
 
   it "goes when its project is deleted" do

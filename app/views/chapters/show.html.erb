@@ -44,7 +44,7 @@
         Too many comments overlap here. Hover over a highlighted passage to add to its comments.
       </p>
 
-      <%= render "comments/form", comment: Comment.new %>
+      <%= render "comments/form", comment: Comment.new, url: project_draft_chapter_comments_path(@project, @draft.number, @chapter.position) %>
     </div>
   </div>
 

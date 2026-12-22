@@ -5,8 +5,8 @@ class Project < ApplicationRecord
   has_many :drafts, -> { order(:number) }, dependent: :destroy
   has_many :readerships, dependent: :destroy
   has_many :invitations, dependent: :destroy
-  # The people reading it now.
-  has_many :reading_users, -> { merge(Readership.current) }, through: :readerships, source: :user
+  # The people reading it now, by invite.
+  has_many :reading_users, -> { merge(Readership.invited) }, through: :readerships, source: :user
   has_many :uploads, dependent: :destroy
 
   # The projects this user wrote, and the ones they can read.

@@ -1,0 +1,9 @@
+<% content_for :title, "Share #{@chapter.display_title} on Open Mic" %>
+
+<div class="mx-auto md:w-2/3 w-full">
+  <p><%= link_to "#{@project.title}, draft #{@draft.number}", project_draft_path(@project, @draft.number), class: "text-gray-700 underline hover:no-underline" %></p>
+  <h1 class="font-bold text-4xl">Share <%= @chapter.display_title %> on Open Mic</h1>
+  <p class="mt-2 text-gray-600">Everyone on Open Book will be able to read it and comment on it, and to see the comments it already has.</p>
+
+  <%= render "form", posting: @posting %>
+</div>

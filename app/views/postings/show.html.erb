@@ -1,0 +1,43 @@
+<% content_for :title, [ @posting.title, @chapter.display_title, @project.title ].compact.join(", ") %>
+<%# Readers on Open Mic get its stream, for vote buttons that come back here. %>
+<%= turbo_stream_from @chapter, (@for_writer ? :writer : :open_mic), channel: CommentsChannel %>
+<div class="mx-auto max-w-prose text-lg">
+  <p class="text-base"><%= link_to "Open Mic", postings_path, class: "text-gray-700 underline hover:no-underline" %></p>
+
+  <% if @posting.title %>
+    <h1 class="mt-8 font-bold text-4xl"><%= @posting.title %></h1>
+    <p class="mt-2 text-gray-600"><%= @project.title %>, by <%= @posting.byline %></p>
+    <h2 class="mt-8 font-bold text-2xl"><%= @chapter.display_title %></h2>
+  <% else %>
+    <p class="mt-8 text-gray-600"><%= @project.title %>, by <%= @posting.byline %></p>
+    <h1 class="mt-2 font-bold text-4xl"><%= @chapter.display_title %></h1>
+  <% end %>
+
+  <%# The same comments as in the chapter itself. See chapters/show. %>
+  <div class="relative" data-controller="passage" data-passage-max-overlapping-value="<%= Comment::MAX_OVERLAPPING_PASSAGES %>" data-passage-viewer-value="<%= @readership&.id %>"
+    data-action="selectionchange@document->passage#select keydown.esc@document->passage#close mousedown@document->passage#closeIfOutside">
+    <%# It's cleaned when it's saved too. Doing it again here means this page is safe by itself. %>
+    <% text = tag.article(
+      sanitize(@chapter.body_html, scrubber: ManuscriptHtml::Scrubber.new),
+      class: "mt-8 prose prose-lg font-serif",
+      data: { passage_target: "text", action: "mousemove->passage#hover mouseleave->passage#closeSoon click->passage#tap" }
+    ) %>
+    <%# It's still the writer's work, so readers get the same copy guard and watermark as in a private chapter. %>
+    <%= @readership ? render("chapters/protected", pseudonym: @readership.pseudonym) { text } : text %>
+
+    <ul id="comments" hidden>
+      <%= render @comments, for_writer: @for_writer, viewer: @readership, posting: @posting %>
+    </ul>
+
+    <div class="absolute z-10 w-80 max-w-full flex flex-col rounded-md border border-gray-300 bg-white shadow-lg text-sm" role="dialog" aria-label="Comments"
+      data-passage-target="box" data-action="mouseenter->passage#keepOpen mouseleave->passage#closeSoon" hidden>
+      <ol class="max-h-64 overflow-y-auto px-3 border-b border-gray-200 empty:hidden" data-passage-target="list"></ol>
+
+      <p class="p-3 text-gray-600" data-passage-target="full" hidden>
+        Too many comments overlap here. Hover over a highlighted passage to add to its comments.
+      </p>
+
+      <%= render "comments/form", comment: Comment.new, url: posting_comments_path(@posting) %>
+    </div>
+  </div>
+</div>

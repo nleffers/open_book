@@ -28,6 +28,9 @@ gem "pwned", "~> 2.4"
 # Reads zipped Scrivener projects [https://github.com/rubyzip/rubyzip]
 gem "rubyzip", "~> 3.7", require: "zip"
 
+# Pagination, such as Open Mic's list [https://github.com/kaminari/kaminari]
+gem "kaminari", "~> 1.3"
+
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 

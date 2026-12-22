@@ -1,0 +1,18 @@
+<%# Kaminari's page links (from rails g kaminari:views default), styled like the chapter numbers on a chapter's page. %>
+<%= paginator.render do -%>
+  <nav class="mt-8 flex flex-wrap gap-1 text-sm" aria-label="Pages">
+    <%= first_page_tag unless current_page.first? %>
+    <%= prev_page_tag unless current_page.first? %>
+    <% each_page do |page| -%>
+      <% if page.display_tag? -%>
+        <%= page_tag page %>
+      <% elsif !page.was_truncated? -%>
+        <%= gap_tag %>
+      <% end -%>
+    <% end -%>
+    <% unless current_page.out_of_range? %>
+      <%= next_page_tag unless current_page.last? %>
+      <%= last_page_tag unless current_page.last? %>
+    <% end %>
+  </nav>
+<% end -%>

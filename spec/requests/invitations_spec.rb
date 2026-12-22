@@ -103,7 +103,7 @@ RSpec.describe "Invitations", type: :request do
 
       get new_registration_path(invitation: token)
       expect(Nokogiri::HTML5(response.body).at_css("#user_email_address")["value"]).to eq("new@example.com")
-      post registration_path, params: { user: { email_address: "new@example.com", password: "correct horse battery staple", password_confirmation: "correct horse battery staple", adult_confirmation: "1" } }
+      post registration_path, params: { user: { name: "New Reader", email_address: "new@example.com", password: "correct horse battery staple", password_confirmation: "correct horse battery staple", adult_confirmation: "1" } }
       expect(response).to redirect_to(invitation_url(token))
       post accept_invitation_path(token)
       expect(novel.reading_users.find_by(email_address: "new@example.com")).to be_present

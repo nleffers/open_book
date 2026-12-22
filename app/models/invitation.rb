@@ -17,10 +17,11 @@ class Invitation < ApplicationRecord
     user.email_address == email_address
   end
 
-  # Makes the user a reader, with a new pseudonym, and deletes the invite.
+  # Makes the user a reader, with a new pseudonym, and deletes the invite. A reader from Open Mic keeps theirs.
   def accept(user)
     transaction do
-      readership = project.readerships.current.find_by(user:) || project.readerships.create!(user:)
+      readership = project.readerships.current.find_by(user:) || project.readerships.build(user:)
+      readership.update!(open_mic: false)
       destroy!
       readership
     end

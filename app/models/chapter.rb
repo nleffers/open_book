@@ -10,6 +10,8 @@ class Chapter < ApplicationRecord
   belongs_to :draft
   has_many :reads, class_name: "ChapterRead", dependent: :delete_all
   has_many :comments, dependent: :destroy
+  # When it's on Open Mic.
+  has_one :posting, dependent: :destroy
 
   scope :viewable, -> { where(viewable: true) }
   # The writer sees every chapter. A reader only sees the viewable ones.

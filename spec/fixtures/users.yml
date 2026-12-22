@@ -6,20 +6,24 @@
 
 one:
   email_address: one@example.com
+  name: Ada One
   password_digest: <%= password_digest %>
   adult_confirmed_at: <%= 1.day.ago.to_fs(:db) %>
 
 two:
   email_address: two@example.com
+  name: Ben Two
   password_digest: <%= password_digest %>
   adult_confirmed_at: <%= 1.day.ago.to_fs(:db) %>
 
 three:
   email_address: three@example.com
+  name: Cy Three
   password_digest: <%= password_digest %>
   adult_confirmed_at: <%= 1.day.ago.to_fs(:db) %>
 
 four:
   email_address: four@example.com
+  name: Di Four
   password_digest: <%= password_digest %>
   adult_confirmed_at: <%= 1.day.ago.to_fs(:db) %>

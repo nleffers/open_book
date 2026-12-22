@@ -297,6 +297,24 @@ RSpec.describe "Commenting on a passage", type: :system do
     expect(box.find("li", text: "And why that week?")).to have_no_button("Agree")
   end
 
+  it "lets anyone comment on a chapter on Open Mic, without offering them Agree or Disagree on their own comment" do
+    comment_on 4, 8, "Why twice?"
+    posting = Posting.create!(chapter: opening)
+    sign_in_as users(:four)
+    click_on "Open Mic"
+    click_on "The Lighthouse"
+    expect(page).to have_current_path(posting_path(posting))
+
+    select_text "lamp"
+    expect(box.find("li", text: "Why twice?")).to have_button("Agree")
+    fill_in "comment[body]", with: "Me too"
+    click_on "Comment"
+    expect(box).to have_css("li", count: 2)
+    expect(Comment.last.readership).to have_attributes(user: users(:four), open_mic: true)
+    expect(box.find("li", text: "Me too")).to have_no_button("Agree")
+    expect(box.find("li", text: "Why twice?")).to have_button("Agree")
+  end
+
   describe "overlapping passages" do
     before do
       comment_on 0, 30, "Whole sentence"

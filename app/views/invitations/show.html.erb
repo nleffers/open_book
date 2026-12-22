@@ -2,9 +2,7 @@
 
 <div class="mx-auto md:w-2/3 w-full">
   <h1 class="font-bold text-4xl"><%= @invitation.project.title %></h1>
-  <% if @invitation.project.pen_name.present? %>
-    <p class="mt-1 text-gray-600">by <%= @invitation.project.pen_name %></p>
-  <% end %>
+  <p class="mt-1 text-gray-600">by <%= @invitation.project.writer.pen_name_or_name %></p>
 
   <p class="mt-8">You're invited to read this on Open Book. You'll be shown to other readers by a name made up for this project, never your email address.</p>
 

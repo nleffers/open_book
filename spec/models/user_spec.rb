@@ -4,11 +4,28 @@ RSpec.describe User, type: :model do
   let(:password) { "correct horse battery staple" }
 
   def build_user(**attributes)
-    User.new({ email_address: "reader@example.com", password: password, adult_confirmation: "1" }.merge(attributes))
+    User.new({ name: "Reader", email_address: "reader@example.com", password: password, adult_confirmation: "1" }.merge(attributes))
   end
 
-  it "is valid with an email address, a long enough password and the 18+ confirmation" do
+  it "is valid with a name, an email address, a long enough password and the 18+ confirmation" do
     expect(build_user).to be_valid
+  end
+
+  describe "name and pen name" do
+    it "needs a name, but not a pen name" do
+      expect(build_user(name: "  ")).not_to be_valid
+      expect(build_user(pen_name: nil)).to be_valid
+    end
+
+    it "are stored stripped, and a blank pen name as none" do
+      user = build_user(name: " Ada ", pen_name: "  ")
+      expect([ user.name, user.pen_name ]).to eq([ "Ada", nil ])
+    end
+
+    it "uses the name as the pen name when there isn't one" do
+      expect(build_user(name: "Ada").pen_name_or_name).to eq("Ada")
+      expect(build_user(name: "Ada", pen_name: "A. Keeper").pen_name_or_name).to eq("A. Keeper")
+    end
   end
 
   describe "email address" do
