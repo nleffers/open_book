@@ -19,7 +19,8 @@ so each file has to be converted.
 
 ## Decision
 
-- **Pandoc converts Word and Markdown.** Rails converts plain text, because Pandoc can't read it.
+- **Pandoc converts Word and Markdown** (decided Dec 16). It's the only tool that covers Word, Markdown
+  and the RTF inside a Scrivener project. Rails converts plain text, because Pandoc can't read it.
 - **The official Pandoc 3.15 release** goes in the Docker image, checked against its checksum. CI
   installs the same version.
 - **In a background job, one at a time** across all projects, with Solid Queue's `limits_concurrency`.
@@ -45,19 +46,18 @@ With four novels queued at once, only one Pandoc ran at a time.
 
 - **Debian's Pandoc package.** It's the usual way to add a program to the image, and gets Debian's
   updates. But it's version 3.1.11.1, which is missing almost three years of fixes to reading Word
-  files.
+  files (Claude's reasoning, not confirmed).
 - **The `pandoc-ruby` gem.** It was last released in 2023. The part we need is about 30 lines, and
   writing them lets the app tell a time limit from a memory limit and keep Pandoc's messages out of
-  the logs.
+  the logs (Claude's reasoning, not confirmed).
 - **Keeping the waiting file in Postgres,** in an encrypted column. It would be one column instead of
   three tables. But backups could then include it: Postgres doesn't remove deleted data straight away,
   and its write-ahead log records every change.
-- **Encrypting the waiting file.** It's normally there for seconds, on a server that holds the key
-  anyway.
+- **Encrypting the waiting file.** The file isn't kept, so encrypting it adds little.
 - **Converting during the web request.** The writer would wait on a page that hadn't loaded, and several
-  uploads at once could run the server out of memory.
+  uploads at once could run the server out of memory (Claude's reasoning, not confirmed).
 - **Reading plain text as Markdown.** An indented paragraph could turn into a code block, and stray
-  asterisks into italics.
+  asterisks into italics (Claude's reasoning, not confirmed).
 
 ## Consequences
 

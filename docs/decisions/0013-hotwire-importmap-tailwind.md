@@ -9,6 +9,9 @@
 Open Book's pages are rendered on the server by Rails. Live comments (#22) are the first part that needs
 the page to change without reloading, and the first JavaScript beyond small page behaviours.
 
+Open Book is the portfolio's Hotwire project: using Hotwire and Turbo Streams is part of its purpose. React
+has a project of its own. This front end was decided on Dec 16.
+
 ## Decision
 
 **Keep Rails 8's default front end, which the app was generated with:**
@@ -30,18 +33,20 @@ but the signatures never expire, so a reader who's been removed could otherwise 
 
 ## Alternatives considered
 
-- **A JavaScript framework such as React, with a JSON API.** Every page would need an API and client
-  code as well as its view, for a site that's mostly server-rendered text.
-- **A bundler (jsbundling-rails with esbuild).** Needed for npm packages that have to be compiled. Nothing
-  here needs one yet.
+- **A JavaScript framework such as React, with a JSON API.** Open Book is the Hotwire project. Every page
+  would need an API and client code as well as its view, for a site that's mostly server-rendered
+  text (Claude's reasoning, not confirmed).
+- **A bundler (jsbundling-rails with esbuild), and TypeScript.** Only if the JavaScript becomes a problem
+  (decided Dec 16). Nothing here needs one yet.
 - **Polling for new comments instead of streams.** Slower to show up, and a request every few seconds
-  from every open chapter.
+  from every open chapter (Claude's reasoning, not confirmed).
 
 ## Consequences
 
 - **Any page change that has to reach other people goes through a broadcast,** and has to be rendered
   without knowing who's looking.
 - **A page that's already open keeps receiving comments** after its reader is removed or the chapter is
-  hidden, until it's reloaded. The check happens when subscribing.
+  hidden, until it's reloaded. The check happens when subscribing. A removed reader should be taken off
+  straight away: that's #61.
 - **Browser specs run in headless Chrome.** Capybara 3.40.0 can't reset Chrome 158 or later, so the
   Gemfile takes Capybara from GitHub at the commit that fixes it, until a release includes it.

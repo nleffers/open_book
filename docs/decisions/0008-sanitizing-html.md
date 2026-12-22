@@ -26,7 +26,7 @@ Anyone can sign up and upload, so any manuscript could hold something harmful.
 - **Uploads keep links within the document,** such as a contents page, because they show which headings
   are chapters (#19). Chapters only keep footnote links.
 - **A Content Security Policy is the second layer.** It tells browsers to only run this app's own
-  scripts, so a script the sanitizer missed still wouldn't run. It wouldn't stop a harmful link.
+  scripts, so a script the sanitizer missed still wouldn't run. It wouldn't stop a harmful link (Claude's reasoning, not confirmed).
 
 ## Alternatives considered
 
@@ -39,7 +39,7 @@ Anyone can sign up and upload, so any manuscript could hold something harmful.
 - **Turning off raw HTML in Pandoc.** Its Markdown reader for untrusted files doesn't have that option,
   and it wouldn't help with links.
 - **Keeping links to other sites.** A writer could send readers to a harmful site from inside a chapter.
-  A novel rarely needs them.
+  A novel rarely needs them (Claude's reasoning, not confirmed).
 - **The session's ID as the policy's one-time code,** which Rails suggests. It's blank on someone's first
   visit, and that blocked all our JavaScript in testing. Each page gets a random code instead.
 

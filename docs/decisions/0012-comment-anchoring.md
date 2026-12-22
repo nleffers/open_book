@@ -36,11 +36,11 @@ joins it and doesn't count. A passage that only touches another doesn't overlap 
 ## Alternatives considered
 
 - **Saving the selected words, to find the passage again if the positions went wrong.** Chapters
-  don't change, so the positions can't go wrong, and the words would be unencrypted chapter text.
+  don't change, so the positions can't go wrong, and the words would be unencrypted chapter text (Claude's reasoning, not confirmed).
 - **Wrapping passages in `<mark>` elements.** It works in older browsers, but it changes the page's
-  HTML, and overlapping passages mean splitting elements apart.
+  HTML, and overlapping passages mean splitting elements apart (Claude's reasoning, not confirmed).
 - **No limit on overlapping passages.** Each overlap is another shade, and there are only so many
-  that can be told apart.
+  that can be told apart. Without a limit, someone would pile on comments to see how dark it gets.
 
 ## Consequences
 

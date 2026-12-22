@@ -26,7 +26,8 @@ same address again sends a new link.
 **Opening the link accepts nothing.** Some email services open the links in a message to check them, so accepting
 is a button.
 
-**The email never shows the writer's address.** It says who invited them by the project's pen name, or "A writer".
+**The email never shows the writer's address.** It says who invited them by the writer's pen name, or their name
+if they have no pen name. (Until #27 it used the project's pen name, or "A writer".)
 
 **Changes to 0006:**
 
@@ -37,9 +38,9 @@ is a button.
 ## Alternatives considered
 
 - **Letting anyone with the link accept.** Easier for someone who'd rather use another address, but a forwarded
-  link would give a stranger access.
+  link would give a stranger access (Claude's reasoning, not confirmed).
 - **Storing a random code for each invite.** It works the same, but it's a secret in the database, and Rails'
-  signed links already expire by themselves.
+  signed links already expire by themselves (Claude's reasoning, not confirmed).
 
 ## Consequences
 

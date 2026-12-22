@@ -30,7 +30,8 @@ chapter 1 is part of chapter 1.
 **A chapter keeps the number its writer gave it** (added in #20). "Chapter 17: The Storm" or "17. The Storm" is
 number 17, titled "The Storm", even if some numbers before it are missing. If the numbers can't all be used, because
 a chapter has none or two have the same one, they're numbered in the order they're saved. A prologue at the start and
-an epilogue at the end don't need a number.
+an epilogue at the end don't need a number. This is so the chapter list on the reading page shows the writer's own
+numbers: in one Scrivener draft, the 11th chapter saved was the writer's Chapter 17.
 
 **Only the contents page and blank headings are left out.** A heading with no text under it still becomes a
 chapter, because a writer may be holding its place. Footnotes go into the chapter they belong to, and keep
@@ -38,11 +39,11 @@ their numbers.
 
 **Changes to 0007:**
 
-- Word files only, up to 10 MB. Markdown and plain text are gone. Importing a Scrivener project directly
-  comes next (#28).
+- Word files only, up to 10 MB. Markdown and plain text are gone: novels aren't written in them. Importing
+  a Scrivener project directly comes next (#28).
 - Converting can take 3 minutes instead of 60 seconds. A 408,000-word file took 40 seconds in one test, and
   more than 60 when the server was busy.
-- A writer can only upload one file at a time.
+- A writer can only upload one file at a time, and waits for it to finish before starting another.
 - The converted HTML isn't stored, because the chapters are saved straight away.
 
 **Change to 0008:** links to headings aren't kept anywhere now, for the same reason.
@@ -51,19 +52,21 @@ their numbers.
 
 A real first draft of a novel, in Word, has 51 chapters, and its headings and linked contents page give
 exactly those. That was checked with an earlier version. The rules for typed lines were worked out on eight
-published novels as plain text, not on Word files.
+Project Gutenberg novels in plain text, which Claude downloaded on its own. They haven't been tried on writers'
+Word files.
 
 ## Alternatives considered
 
-- **A page where the writer reviews the split before it's saved.** It was built, then taken out. It added a
-  lot of code, and a writer can get a different split by using heading styles in Word.
+- **A page where the writer reviews the split before it's saved.** It was built, then taken out: nobody
+  asked for it. A writer can get a different split by using heading styles in Word (Claude's reasoning, not confirmed).
 - **Saving the chapters during the web request.** On staging, saving 45 chapters took longer than the 30
   seconds the proxy allows.
 
 ## Consequences
 
 - **A wrong split can't be fixed in the app.** The writer fixes the headings in Word and uploads the file
-  again as a new draft. Drafts can't be deleted from the pages yet.
+  again as a new draft. Drafts can't be deleted from the pages yet. A badly ordered file isn't refused, but
+  the app can't be expected to sort it out for the writer.
 - **Some files can't be split here.** Pandoc drops page breaks. Writers who only use those, or bare
   numbers, have to add headings, or upload a chapter at a time.
 - **Only a contents page made of links is left out,** which is what Word makes. A typed one isn't recognized.

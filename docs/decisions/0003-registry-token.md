@@ -21,6 +21,7 @@ GitHub account.
 - Kamal uses a classic GitHub token with only the `write:packages` scope. It's
   kept in the Mac's Keychain as `open-book-ghcr`. `.kamal/secrets-common` reads it with
   `security find-generic-password`.
+- The token has no expiry date. That was kept on purpose, although GitHub recommends one.
 - The GitHub CLI's token was revoked with `gh auth logout`. Staging's saved login was removed, and
   the next deploy saved the new token in its place.
 
@@ -31,7 +32,10 @@ GitHub account.
 - **A fine-grained token**, which can be limited more precisely. GitHub's container registry only
   accepts classic tokens.
 - **Kamal's local registry**, which needs no token at all. It would undo 0002's choice of
-  `ghcr.io`, which CI (#10) is meant to use. Whether the local registry works from CI wasn't checked.
+  `ghcr.io`, which CI (#10) is meant to use. Whether the local registry works from CI wasn't checked (Claude's reasoning, not confirmed).
+- **A token with an expiry date,** as GitHub recommends. A copy taken from a server would stop working
+  on its own, but deploys would fail at `docker login` each time it ran out, until a new token was
+  made and put in the Keychain (Claude's reasoning, not confirmed).
 
 ## Consequences
 

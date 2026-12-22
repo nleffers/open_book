@@ -7,8 +7,9 @@
 ## Context
 
 Open Book needs accounts: sign-up, sign-in, sign-out, and pages only a signed-in reader can see. It's
-for adults only, so signing up has to include confirming you're 18 or older, and the app has to keep
-a record of when that happened.
+for adults only (decided Dec 16), because Lighthouse Writers Workshop, the writing community Open Book
+is sized for, also runs a youth program. So signing up has to include confirming you're 18 or older,
+and the app has to keep a record of when that happened.
 
 Rails 8 ships an authentication generator (`bin/rails generate authentication`). It writes the code
 into the app instead of hiding it in a gem: `User`, `Session` and `Current` models, sign-in and
@@ -22,8 +23,10 @@ given when a password is refused. It recommends allowing at least 64 characters.
 
 ## Decision
 
-- **The Rails 8 authentication generator**, with sign-up written by hand: a `RegistrationsController`
-  and its form, rate-limited like sign-in (10 attempts per 3 minutes from one IP address).
+- **The Rails 8 authentication generator** (decided Dec 16). Open Book is one full-stack app, so plain
+  same-origin cookie sessions are enough, with no CORS. Sign-up is written by hand: a
+  `RegistrationsController` and its form, rate-limited like sign-in (10 attempts per 3 minutes from one
+  IP address).
 - **18+ confirmation:** the sign-up form has an "I'm 18 or older" box. `User` refuses to be created
   without it, and stores the time it was given in `users.adult_confirmed_at`, a column that can't be
   empty.
@@ -34,6 +37,8 @@ given when a password is refused. It recommends allowing at least 64 characters.
     padded, so their size doesn't hint at which prefix was asked for.
   - The check waits at most 2 seconds to connect and 3 seconds for an answer. If Pwned Passwords
     can't be reached, the password is accepted ("failing open").
+- **Production waited for #12.** Public sign-up went live on staging first, and production's deploy
+  was held until password reset could send email.
 - **Every page needs sign-in** unless its controller says otherwise (`allow_unauthenticated_access`).
   This is the generator's default. Sign-in, sign-up and password reset opt out. The health check at
   `/up` isn't affected, because its controller doesn't inherit from `ApplicationController`.
@@ -42,14 +47,15 @@ given when a password is refused. It recommends allowing at least 64 characters.
 
 - **Devise**, the long-standing authentication gem. It covers more out of the box: sign-up, email
   confirmation and account locking among them. Its code lives in the gem, so changing its behaviour
-  means overriding it, and the result is harder to read in the app itself.
+  means overriding it, and the result is harder to read in the app itself (Claude's reasoning, not confirmed).
 - **The generator without sign-up.** Readers couldn't create accounts.
 - **A downloaded list of common passwords** instead of Pwned Passwords. It would work offline and
   never depend on another service. The lists checked had few entries of 15 or more characters:
   NCSC's 100,000 most common passwords have 359, and two lists of a million have 5,434 and 10,908.
-  So most of each list would never matter at this minimum length.
+  So most of each list would never matter at this minimum length (Claude's reasoning, not confirmed).
 - **Failing closed** (refusing sign-up while Pwned Passwords can't be reached). No breached password
-  gets through, but sign-up stops whenever another service is down.
+  gets through, but sign-up stops whenever another service is down (Claude's reasoning, not confirmed). Failing open was
+  chosen with no other reason given.
 
 ## Consequences
 
