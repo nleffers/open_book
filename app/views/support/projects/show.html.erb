@@ -1,0 +1,67 @@
+<% content_for :title, @project.title %>
+
+<div class="mx-auto md:w-2/3 w-full">
+  <p><%= link_to @user.email_address, support_user_path(@user), class: "text-gray-700 underline hover:no-underline" %></p>
+  <h1 class="font-bold text-4xl"><%= @project.title %></h1>
+  <% if @project.description.present? %>
+    <p class="mt-2 text-gray-700 whitespace-pre-line"><%= @project.description %></p>
+  <% end %>
+  <% if @project.series %>
+    <p class="mt-2 text-gray-600">In the series <%= @project.series.title %></p>
+  <% end %>
+
+  <section class="mt-8">
+    <h2 class="font-bold text-2xl">Drafts</h2>
+    <% if @drafts.any? %>
+      <ul class="mt-2">
+        <% @drafts.each do |draft| %>
+          <li class="py-1"><%= link_to "Draft #{draft.number}", support_user_project_draft_path(@user, @project, draft.number), class: "underline hover:no-underline" %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-2 text-gray-600">None.</p>
+    <% end %>
+  </section>
+
+  <section class="mt-8">
+    <h2 class="font-bold text-2xl">Readers</h2>
+    <% if @readerships.any? %>
+      <ul class="mt-2">
+        <% @readerships.each do |readership| %>
+          <li class="py-1">
+            <strong><%= readership.pseudonym %></strong>:
+            <%= readership.user&.email_address || "a deleted account" %>,
+            <%= readership.open_mic ? "from Open Mic" : "invited" %><%= ", removed #{time_ago_in_words(readership.removed_at)} ago" if readership.removed_at %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-2 text-gray-600">None.</p>
+    <% end %>
+
+    <% if @invitations.any? %>
+      <h3 class="mt-4 font-bold">Invited</h3>
+      <ul class="mt-2">
+        <% @invitations.each do |invitation| %>
+          <li class="py-1"><%= invitation.email_address %>, sent <%= time_ago_in_words(invitation.updated_at) %> ago<%= " (expired)" if invitation.updated_at < Invitation::LIFETIME.ago %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+  <section class="mt-8">
+    <h2 class="font-bold text-2xl">Uploads</h2>
+    <% if @uploads.any? %>
+      <ul class="mt-2">
+        <% @uploads.each do |upload| %>
+          <li class="py-1">
+            <%= upload.file_type == "docx" ? "Word" : "Scrivener" %>, <%= time_ago_in_words(upload.created_at) %> ago: <%= upload.status %><%= " (#{upload.failure})" if upload.failure %>
+            <% if upload.failure_message %><span class="block text-sm text-gray-600"><%= upload.failure_message %></span><% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-2 text-gray-600">None.</p>
+    <% end %>
+  </section>
+</div>

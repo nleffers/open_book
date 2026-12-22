@@ -1,0 +1,49 @@
+<% content_for :title, "#{@chapter.display_title}, #{@project.title}" %>
+
+<div class="mx-auto max-w-prose text-lg">
+  <p class="text-base">
+    <%= link_to @project.title, support_user_project_path(@user, @project), class: "text-gray-700 underline hover:no-underline" %>,
+    <%= link_to "draft #{@draft.number}", support_user_project_draft_path(@user, @project, @draft.number), class: "text-gray-700 underline hover:no-underline" %>
+  </p>
+  <h1 class="mt-8 font-bold text-4xl"><%= @chapter.display_title %></h1>
+
+  <%# Support gets no copy guard, only a watermark, in case a screenshot of it gets out. %>
+  <% html = sanitize(@chapter.body_html, scrubber: ManuscriptHtml::Scrubber.new) %>
+  <article class="mt-8 prose prose-lg font-serif"><%= html %></article>
+  <%= render "chapters/watermark", mark: "Support" %>
+
+  <section class="mt-12 text-base" id="comments">
+    <h2 class="font-bold text-2xl">Comments</h2>
+    <% if @comments.any? %>
+      <%# The text of the chapter, as the browser counts it, for the passage each comment is on. %>
+      <% text = Nokogiri::HTML5.fragment(html).text %>
+      <ul class="mt-2">
+        <% @comments.each do |comment| %>
+          <li class="py-3 border-t border-gray-100">
+            <p class="text-gray-600">
+              <% if comment.readership %>
+                <strong><%= comment.readership.pseudonym %></strong>
+                (<%= comment.readership.user&.email_address || "a deleted account" %><%= ", from Open Mic" if comment.readership.open_mic %>)
+              <% else %>
+                <strong>Author</strong>
+              <% end %>
+              on <q class="italic"><%= text[comment.start_offset...comment.end_offset] %></q>
+            </p>
+            <p class="mt-1 whitespace-pre-line"><%= comment.body %></p>
+            <% agreed, disagreed = comment.votes.sort_by(&:created_at).partition(&:agree) %>
+            <% { "agree" => agreed, "disagree" => disagreed }.each do |label, votes| %>
+              <% if votes.any? %>
+                <p class="mt-1 text-sm text-gray-600">
+                  <strong><%= votes.size %> <%= label %>:</strong>
+                  <%= votes.map { |vote| "#{vote.readership.pseudonym} (#{vote.readership.user&.email_address || "a deleted account"})" }.join(", ") %>
+                </p>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-2 text-gray-600">None.</p>
+    <% end %>
+  </section>
+</div>

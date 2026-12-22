@@ -1,0 +1,14 @@
+<%# Support asking to see this user's account, or the flag that it can now. Only one is shown at a time. %>
+<% if allowed = user.access_requests.active.last %>
+  <p class="py-2 px-3 mb-5 bg-amber-50 text-amber-800 rounded-lg" id="support_access">
+    Support can see everything in your account, without changing anything. That ends in <%= distance_of_time_in_words(Time.current, allowed.expires_at) %>.
+  </p>
+<% elsif request = user.access_requests.pending.last %>
+  <div class="py-3 px-3 mb-5 bg-amber-50 text-amber-800 rounded-lg" id="support_access">
+    <p>Support has asked to see everything in your account, to help with a problem. If you allow it, support can see it for <%= AccessRequest::DURATION.inspect %>, without changing anything.</p>
+    <div class="mt-2 flex gap-2">
+      <%= button_to "Allow", allow_access_request_path(request), class: "rounded-md px-3 py-1 bg-amber-600 hover:bg-amber-500 text-white font-medium cursor-pointer" %>
+      <%= button_to "Dismiss", dismiss_access_request_path(request), class: "rounded-md px-3 py-1 bg-white hover:bg-amber-100 font-medium cursor-pointer" %>
+    </div>
+  </div>
+<% end %>

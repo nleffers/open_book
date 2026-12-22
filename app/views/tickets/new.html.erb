@@ -1,0 +1,26 @@
+<% content_for :title, "Report a problem" %>
+
+<div class="mx-auto md:w-2/3 w-full">
+  <h1 class="font-bold text-4xl">Report a problem</h1>
+  <p class="mt-2 text-gray-600">Tell support what went wrong. They'll answer by email.</p>
+
+  <%= form_with model: @ticket, class: "mt-8" do |form| %>
+    <% if @ticket.errors.any? %>
+      <p class="py-2 px-3 bg-red-50 mb-5 text-red-500 font-medium rounded-lg" id="error_explanation"><%= @ticket.errors.full_messages.to_sentence %>.</p>
+    <% end %>
+
+    <% unless authenticated? %>
+      <div class="my-5">
+        <%= form.label :email_address, "Your email address" %>
+        <%= form.email_field :email_address, required: true, autocomplete: "email", class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+      </div>
+    <% end %>
+
+    <div class="my-5">
+      <%= form.label :body, "What's the problem?" %>
+      <%= form.text_area :body, required: true, rows: 8, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+    </div>
+
+    <%= form.submit "Send", class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+  <% end %>
+</div>

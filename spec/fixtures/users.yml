@@ -27,3 +27,11 @@ four:
   name: Di Four
   password_digest: <%= password_digest %>
   adult_confirmed_at: <%= 1.day.ago.to_fs(:db) %>
+
+# A support account (#29).
+support:
+  email_address: support@example.com
+  name: Sam Support
+  support: true
+  password_digest: <%= password_digest %>
+  adult_confirmed_at: <%= 1.day.ago.to_fs(:db) %>

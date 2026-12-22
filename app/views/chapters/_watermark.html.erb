@@ -1,0 +1,6 @@
+<%# Marks the page as seen by someone: a reader's pseudonym, or "Support". %>
+<div class="fixed inset-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
+  <div class="absolute -inset-1/4 -rotate-30 flex flex-wrap content-around justify-around gap-x-24 gap-y-20 font-sans text-xl text-gray-500/15">
+    <% 120.times do %><span class="whitespace-nowrap"><%= mark %></span><% end %>
+  </div>
+</div>

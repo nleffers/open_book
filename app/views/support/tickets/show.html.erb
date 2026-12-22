@@ -1,0 +1,18 @@
+<% content_for :title, "Ticket from #{@ticket.email_address}" %>
+
+<div class="mx-auto md:w-2/3 w-full">
+  <p><%= link_to "Tickets", support_tickets_path, class: "text-gray-700 underline hover:no-underline" %></p>
+  <h1 class="font-bold text-4xl">Ticket from <%= @ticket.email_address %></h1>
+  <p class="mt-2 text-gray-600">
+    Sent <%= time_ago_in_words(@ticket.created_at) %> ago<%= @ticket.user ? ", signed in" : ", not signed in" %>.
+    <% if @ticket.user %><%= link_to "See the account", support_user_path(@ticket.user), class: "text-gray-700 underline hover:no-underline" %><% end %>
+  </p>
+
+  <p class="mt-8 whitespace-pre-line"><%= @ticket.body %></p>
+
+  <% if @ticket.closed? %>
+    <p class="mt-8 text-gray-600">Closed <%= time_ago_in_words(@ticket.closed_at) %> ago.</p>
+  <% else %>
+    <%= button_to "Close", close_support_ticket_path(@ticket), class: "mt-8 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
+  <% end %>
+</div>
