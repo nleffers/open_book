@@ -34,6 +34,11 @@ class User < ApplicationRecord
   validates :password, allow_nil: true,
     not_pwned: { on_error: :valid, message: "has appeared in a known data breach, so choose a different one" }
 
+  # The account "Try the demo" signs in as, from db/seeds.rb (#31). Nil if the seeds haven't been run.
+  def self.demo_writer
+    find_by(email_address: "demo@example.com", demo: true)
+  end
+
   # What their projects and postings show. Without a pen name, their name is their pen name.
   def pen_name_or_name
     pen_name || name
