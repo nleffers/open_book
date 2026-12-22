@@ -13,6 +13,8 @@ class PostingsController < ApplicationController
     @chapter = @posting.chapter
     @project = @posting.project
     @for_writer = @project.writer == Current.user
+    # Opening someone else's would give the demo a reader record on their project.
+    return redirect_to postings_path, alert: "The demo can only open its own posting." if Current.user.demo? && !@for_writer
     # Opening it gives a reader a pseudonym, for the watermark and their comments.
     @readership = @posting.readership_for(Current.user)
     @comments = @chapter.comments.includes(readership: :user, votes: { readership: :user }).order(:created_at)

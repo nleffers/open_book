@@ -6,16 +6,26 @@ project.
 
 It's for people 18 and older.
 
-## Status
+**Try it:** [open-book.nleffers.dev](https://open-book.nleffers.dev). "Try the demo" on the sign-in page opens a
+writer's account with a project already in it, without signing up. The demo can't change anything.
 
-Open Book is in early development.
+![A chapter with a passage's comments open](docs/images/chapter.png)
 
-- **Working now:** signing up, signing in, and resetting a password by email. Writers can create
-  projects, connect them as a series, and upload a Word or Scrivener manuscript that's split into chapters.
-  They invite readers by email, and choose which chapters they can read. Every merge deploys to staging, then to
-  production once it's approved.
-- **Not built yet:** comments. The
-  [open issues](https://github.com/nleffers/open_book/issues) list what's planned.
+## What it does
+
+- **Writers** upload a manuscript, from Word or straight from a Scrivener project, and it's split into chapters. An
+  upload starts a new draft or adds to the latest one, and each draft has notes for readers about what changed. They invite readers by email and choose which
+  chapters readers can see, then tell readers when there's more.
+- **Readers** select a passage and comment on it, under a pseudonym that's different for each project. They agree or
+  disagree with other readers' comments. They hear about new drafts and chapters in the app and by email. Chapters have
+  a copy guard and a watermark with the reader's pseudonym.
+- **Open Mic:** a writer can share a chapter with everyone on Open Book, under their pen name or as Anonymous.
+- **Support** can help with a problem someone reports. To see what's in someone's account, support has to ask, and the
+  person allows it for 24 hours.
+
+| A project | A draft |
+|---|---|
+| ![A project's drafts and readers](docs/images/project.png) | ![A draft's chapters and notes](docs/images/draft.png) |
 
 ## Built with
 
@@ -43,7 +53,8 @@ docker compose up -d --wait
 bin/setup
 ```
 
-`bin/setup` installs the gems, creates the databases and starts the app at http://localhost:3000.
+`bin/setup` installs the gems, creates the databases, loads the demo from `db/seeds.rb` and starts the app at
+http://localhost:3000. "Try the demo" on the sign-in page works there too.
 You don't need any keys or accounts. Next time, `bin/dev` is enough to start the app.
 
 **Email isn't sent in development.** Each one is written to `tmp/mails`, in a file named after its
@@ -58,9 +69,46 @@ bundle exec rspec
 `bin/ci` runs everything CI does: style, security scans and the specs. It also needs
 [ShellCheck](https://www.shellcheck.net).
 
+## How it fits together
+
+```mermaid
+flowchart LR
+  browser[Browser] -->|HTTPS| proxy[kamal-proxy]
+  proxy --> puma[Rails in Puma<br/>with Solid Queue]
+  puma --> pandoc[Pandoc<br/>converts uploads]
+  puma --> pg[(Postgres 18<br/>app, queue, cache, cable)]
+  puma -->|SMTP| resend[Resend<br/>email]
+  puma -->|first 5 characters<br/>of a hash| hibp[Pwned Passwords]
+  puma -. Action Cable .-> browser
+  gha[GitHub Actions] -->|image| ghcr[GitHub Container Registry]
+  gha -->|kamal deploy| proxy
+```
+
+One server per environment runs the app and Postgres, in Docker, with Kamal. Background jobs (converting uploads,
+sending email, live updates) run inside the app's Puma process. Every merge to `main` deploys to staging, and to
+production once it's approved.
+
+## Decision records
+
+Why things are built the way they are:
+
+- [0001. Postgres with Solid Queue, Cache and Cable](docs/decisions/0001-postgres-and-solid.md)
+- [0002. Deploying with Kamal](docs/decisions/0002-deploying-with-kamal.md)
+- [0003. A dedicated token for the image registry](docs/decisions/0003-registry-token.md)
+- [0004. Rails authentication](docs/decisions/0004-rails-authentication.md)
+- [0005. Chapter storage: encrypted, compressed and immutable](docs/decisions/0005-chapter-storage.md)
+- [0006. Reader anonymity: pseudonyms per project](docs/decisions/0006-reader-anonymity.md)
+- [0007. Pandoc for converting manuscripts](docs/decisions/0007-pandoc-conversion.md)
+- [0008. Sanitizing converted HTML](docs/decisions/0008-sanitizing-html.md)
+- [0009. Splitting a manuscript into chapters](docs/decisions/0009-splitting-chapters.md)
+- [0010. Importing Scrivener projects](docs/decisions/0010-importing-scrivener.md)
+- [0011. Inviting readers by email](docs/decisions/0011-reader-invites.md)
+- [0012. Comment anchoring](docs/decisions/0012-comment-anchoring.md)
+- [0013. Turbo, Stimulus, importmap and Tailwind](docs/decisions/0013-hotwire-importmap-tailwind.md)
+
 ## More
 
-- [Decision records](docs/decisions/README.md): why things are built the way they are
 - [Deploying](docs/deploying.md)
 - [Secrets](docs/secrets.md)
 - [Servers](docs/servers.md)
+- [Open issues](https://github.com/nleffers/open_book/issues): what's planned

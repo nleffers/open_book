@@ -2,6 +2,8 @@ class SessionsController < ApplicationController
   allow_unauthenticated_access only: %i[ new create ]
   # Support accounts sign out here too.
   skip_before_action :keep_support_accounts_in_support, only: :destroy
+  # The demo signs out here too.
+  skip_before_action :keep_demo_accounts_read_only, only: :destroy
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_session_path, alert: "Try again later." }
 
   def new
