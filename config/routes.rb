@@ -38,6 +38,35 @@ Rails.application.routes.draw do
     end
   end
 
+  # Reporting a problem to support, signed in or not.
+  resources :tickets, only: %i[ new create ]
+
+  # A user answering support's request to see their account.
+  resources :access_requests, only: [] do
+    member do
+      post :allow
+      post :dismiss
+    end
+  end
+
+  # For support accounts only (#29), such as /support/users/2/projects/3.
+  namespace :support do
+    root "tickets#index"
+    resources :tickets, only: %i[ index show ] do
+      post :close, on: :member
+    end
+    resources :users, only: %i[ index show ] do
+      resource :password_reset, only: :create
+      resources :access_requests, only: :create
+      # Only while the user allows it.
+      resources :projects, only: :show do
+        resources :drafts, only: :show, param: :number do
+          resources :chapters, only: :show, param: :position
+        end
+      end
+    end
+  end
+
   # A reader's notifications, from the bell in the header.
   resources :notifications, only: %i[ index show ]
   # The link in a notification email that turns them off, such as /unsubscribes/abc123.

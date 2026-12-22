@@ -1,0 +1,25 @@
+<% content_for :title, "Tickets" %>
+
+<div class="mx-auto md:w-2/3 w-full">
+  <h1 class="font-bold text-4xl">Tickets</h1>
+  <p class="mt-2 text-gray-600">Problems people have reported, newest first.</p>
+
+  <% if @tickets.any? %>
+    <ul class="mt-8">
+      <% @tickets.each do |ticket| %>
+        <li class="border-b border-gray-100">
+          <%= link_to support_ticket_path(ticket), class: "block py-3 hover:bg-gray-50" do %>
+            <span class="block font-semibold truncate"><%= ticket.body.lines.first %></span>
+            <span class="block text-sm text-gray-600">
+              <%= ticket.email_address %>, <%= time_ago_in_words(ticket.created_at) %> ago<%= ", closed" if ticket.closed? %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+
+    <%= paginate @tickets %>
+  <% else %>
+    <p class="mt-8 text-gray-600">Nobody has reported a problem.</p>
+  <% end %>
+</div>

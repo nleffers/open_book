@@ -13,6 +13,10 @@ class User < ApplicationRecord
   # Other writers' projects that this user can read now.
   has_many :reading, through: :invited_readerships, source: :project
   has_many :chapter_reads, dependent: :delete_all
+  has_many :tickets, dependent: :nullify
+  # Support asking to see this account, and its answers. They stay when the account is deleted, as the log (#29).
+  has_many :access_requests, -> { order(:created_at) }, dependent: :nullify
+  has_many :requested_accesses, class_name: "AccessRequest", foreign_key: :support_user_id, inverse_of: :support_user, dependent: :nullify
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :name, :pen_name, with: ->(value) { value.strip.presence }
@@ -33,6 +37,11 @@ class User < ApplicationRecord
   # What their projects and postings show. Without a pen name, their name is their pen name.
   def pen_name_or_name
     pen_name || name
+  end
+
+  # Whether support can see this account now: the user allowed it less than AccessRequest::DURATION ago.
+  def support_can_see?
+    access_requests.active.exists?
   end
 
   # Open Book is for adults only. Signing up requires ticking "I'm 18 or older", and the time it

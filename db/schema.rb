@@ -10,9 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_222760) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_035117) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "access_requests", force: :cascade do |t|
+    t.bigint "user_id"
+    t.bigint "support_user_id"
+    t.datetime "allowed_at"
+    t.datetime "dismissed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["support_user_id"], name: "index_access_requests_on_support_user_id"
+    t.index ["user_id"], name: "index_access_requests_on_user_id"
+  end
 
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
@@ -156,6 +167,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_222760) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "tickets", force: :cascade do |t|
+    t.bigint "user_id"
+    t.string "email_address"
+    t.text "body", null: false
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_tickets_on_user_id"
+  end
+
   create_table "uploads", force: :cascade do |t|
     t.bigint "project_id", null: false
     t.string "status", default: "waiting", null: false
@@ -175,6 +196,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_222760) do
     t.datetime "adult_confirmed_at", null: false
     t.string "name", null: false
     t.string "pen_name"
+    t.boolean "support", default: false, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
@@ -188,6 +210,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_222760) do
     t.index ["readership_id"], name: "index_votes_on_readership_id"
   end
 
+  add_foreign_key "access_requests", "users"
+  add_foreign_key "access_requests", "users", column: "support_user_id"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "chapter_reads", "chapters"
@@ -206,6 +230,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_222760) do
   add_foreign_key "readerships", "users"
   add_foreign_key "series", "users", column: "writer_id"
   add_foreign_key "sessions", "users"
+  add_foreign_key "tickets", "users"
   add_foreign_key "uploads", "projects"
   add_foreign_key "votes", "comments"
   add_foreign_key "votes", "readerships"
