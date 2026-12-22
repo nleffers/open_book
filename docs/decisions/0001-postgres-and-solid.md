@@ -13,6 +13,9 @@ memory and 2 GB of swap, on Oracle's free tier, and one person runs it.
 Rails 8 provides Solid Queue, Solid Cache and Solid Cable. They keep jobs, cache entries and cable
 messages in database tables, so no separate service like Redis is needed.
 
+Postgres with the three Solid libraries was decided on Dec 16, to match ChaosDesk, and the app was
+generated with Postgres. All three Solid libraries ship with Rails 8.
+
 ## Decision
 
 - **Postgres 18 for everything.** Per environment there are four databases in the same Postgres:
@@ -25,14 +28,14 @@ messages in database tables, so no separate service like Redis is needed.
 
 - **SQLite, the Rails 8 default.** Lighter: there'd be no Postgres container (64 MB measured on
   staging), just files on a volume. Postgres runs as its own server, which is the usual setup for
-  Rails in production, and its tools (`pg_dump`, `psql`) work the same everywhere.
+  Rails in production, and its tools (`pg_dump`, `psql`) work the same everywhere (Claude's reasoning, not confirmed).
 - **Redis with Sidekiq for jobs, and Redis for the cache and Action Cable.** A second service to
   run, upgrade and fit into 1 GB, and Redis keeps its data in memory. The Solid libraries keep all
-  of it in Postgres instead.
+  of it in Postgres instead (Claude's reasoning, not confirmed).
 - **Solid Queue in its own container**, a `job` role running `bin/jobs`. That keeps jobs from
   sharing a process tree with the web server, but boots a second copy of Rails, which costs memory
   the server is short of. Rails' generated config says to split jobs out once there's more than one
-  server.
+  server (Claude's reasoning, not confirmed).
 
 ## Consequences
 

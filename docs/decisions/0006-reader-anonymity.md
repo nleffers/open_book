@@ -7,9 +7,13 @@
 
 ## Context
 
+Open Book is an app for writers, not readers. Nothing about a reader should follow them across the
+site: no profiles, follower counts, leaderboards or reputation, and no "power readers" building a
+following. Readers judge a comment, not the person who wrote it. This is to protect the writer. The
+writer sees who wrote every comment, for moderation.
+
 A writer shares a project with readers, who comment on it (#22) and reply to each other (#23). Readers
-see each other's comments, but shouldn't learn who the other readers are, or recognize the same
-person in another project. The writer does see who wrote each comment.
+see each other's comments, but not who the other readers are.
 
 Access is decided per project. The same account can write one project and read others, so "reader"
 isn't a kind of account.
@@ -34,26 +38,27 @@ isn't a kind of account.
 ## Alternatives considered
 
 - **One pseudonym per account,** used in every project. Readers would have one name to remember, but
-  anyone in two projects with them could connect the two.
+  it would carry a reader's reputation from project to project, which is what this is meant to
+  prevent.
 - **Letting readers choose their name.** People tend to reuse names, which would connect them across
-  projects, or pick their real one.
+  projects, or pick their real one (Claude's reasoning, not confirmed).
 - **Working the pseudonym out from the user and project,** so it wouldn't have to be stored. A reader
   who was added back would get the same name again, and the method would have to stay secret, or
-  someone could test guesses against it.
+  someone could test guesses against it (Claude's reasoning, not confirmed).
 - **Numbers,** such as "Reader 7". Simple and never runs out, but harder to tell apart in a
-  conversation, and it shows the order people joined in.
-- **Hiding readers from the writer too.** The writer adds each reader by email address, and needs to
-  know whose access to remove.
-- **Deleting the record when a reader is removed.** Their comments would have nothing to belong to,
-  and their pseudonym could be given to someone else.
+  conversation, and it shows the order people joined in (Claude's reasoning, not confirmed).
+- **Hiding readers from the writer too.** The writer sees everyone, for moderation.
+- **Deleting the record when a reader is removed.** A removed reader's comments stay, so they need
+  something to belong to, and their pseudonym could otherwise be given to someone else.
 
 ## Consequences
 
 - **It hides names, not people.** With only one or two readers, or from how someone writes, others may
-  guess who a comment is from.
+  guess who a comment is from. Accepted: small groups may still recognize each other.
 - **Each project has 7,140 pseudonyms** (85 adjectives and 84 nouns), and removed readers' names stay
   used. If a project ran out, adding a reader would fail. Open Mic (#27), where every commenter gets
   one, is the only place that seems likely. More words can be added without changing existing names.
+  Accepted: "if i ever have 7140 users in one open mic, thats an absolute win."
 - **The database isn't anonymous.** `readerships` stores the user and the pseudonym side by side,
   unencrypted, so anyone with a copy of the database can match them.
 - **Later features have to keep the secret.** Anything shown or sent to readers, such as live comments

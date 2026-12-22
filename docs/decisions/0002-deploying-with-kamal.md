@@ -12,6 +12,9 @@ set up by `script/server-setup.sh` (#6). Staging and production must never share
 deploys are run by one person, from an arm64 Mac, and later from CI (#10). Rails 8 generates a Kamal
 config with every new app.
 
+Kamal was decided on Dec 16 because it's the Rails 8 default. ChaosDesk builds these pieces by hand;
+Open Book uses the standard tool.
+
 ## Decision
 
 Deploy with Kamal 2, set up as follows:
@@ -33,20 +36,20 @@ Deploy with Kamal 2, set up as follows:
 ## Alternatives considered
 
 - **A platform that hosts the app** (Heroku, Render, Fly.io). It would handle servers, certificates
-  and Postgres, but the free Oracle servers are already set up, and the deep dive is meant to cover
-  running the servers.
+  and Postgres, but the free Oracle servers are already set up (Claude's reasoning, not confirmed).
 - **Docker Compose on each server**, run by hand. There'd be no zero-downtime deploys, health
-  checks or certificate handling unless built by hand. Kamal does those.
+  checks or certificate handling unless built by hand. Kamal does those (Claude's reasoning, not confirmed).
 - **Capistrano**, deploying code without containers. Ruby, gems and their system libraries would
-  have to be installed and kept up to date on each server.
+  have to be installed and kept up to date on each server (Claude's reasoning, not confirmed).
 - **Registry: Kamal's local registry** (`localhost:5555`, the generated default). It needs no account
   and the image never leaves the Mac and the servers. But it's tied to the machine running the
-  deploy, which makes deploying from CI (#10) harder.
+  deploy, which makes deploying from CI (#10) harder (Claude's reasoning, not confirmed). GitHub's registry was chosen with
+  no other reason given.
 - **Registry: Docker Hub.** A separate account, and new repositories there are public unless set
-  otherwise.
+  otherwise (Claude's reasoning, not confirmed).
 - **Postgres outside Kamal:** installed on the server with apt, or a managed database. With apt,
   upgrades come with the OS, but it's set up and configured outside the repo. A managed database is
-  another service and another account.
+  another service and another account (Claude's reasoning, not confirmed).
 
 ## Consequences
 
