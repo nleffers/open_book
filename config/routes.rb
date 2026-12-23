@@ -12,7 +12,7 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
 
   # Such as /projects/1/drafts/2/chapters/3: a draft goes by its number, and a chapter by its position.
-  resources :projects, only: %i[ new create show edit update ] do
+  resources :projects, only: %i[ new create show edit update destroy ] do
     resources :readerships, only: %i[ update destroy ]
     resources :invitations, only: %i[ create destroy ]
     resources :uploads, only: %i[ new create show update ]
@@ -75,7 +75,7 @@ Rails.application.routes.draw do
   # The link in a notification email that turns them off, such as /unsubscribes/abc123.
   resources :unsubscribes, only: %i[ show update ], param: :token
 
-  resources :series, only: %i[ new create show edit update ] do
+  resources :series, only: %i[ new create show edit update destroy ] do
     # Moving one of its books up or down a place.
     resource :position, only: :update
   end

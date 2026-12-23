@@ -31,6 +31,15 @@ RSpec.describe "Series", type: :request do
     expect(response).to have_http_status(:unprocessable_content)
   end
 
+  it "can be deleted by its writer, and its books stay" do
+    sign_in_as users(:one)
+    expect { delete series_path(saga) }.not_to change(Project, :count)
+    expect(response).to redirect_to(root_path)
+    expect(Series.exists?(saga.id)).to be(false)
+    follow_redirect!
+    expect(response.body).to include("Deleted The Salt Road.", "The Lighthouse", "The Harbour")
+  end
+
   it "lists its books in order, and moves them" do
     sign_in_as users(:one)
     get series_path(saga)
@@ -60,6 +69,8 @@ RSpec.describe "Series", type: :request do
     patch series_path(saga), params: { series: { title: "Mine now" } }
     expect(response).to have_http_status(:not_found)
     patch series_position_path(saga), params: { project_id: projects(:novel).id, direction: "down" }
+    expect(response).to have_http_status(:not_found)
+    delete series_path(saga)
     expect(response).to have_http_status(:not_found)
     expect(saga.reload.title).to eq("The Salt Road")
   end

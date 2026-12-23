@@ -133,4 +133,34 @@ RSpec.describe "Projects", type: :request do
       expect(novel.reload.title).to eq("The Lighthouse")
     end
   end
+
+  describe "deleting one" do
+    it "is for its writer, who goes back to their projects" do
+      sign_in_as users(:one)
+      expect { delete project_path(novel) }.to have_enqueued_job(DeleteProjectJob).with(novel)
+      expect(response).to redirect_to(root_path)
+      expect(flash[:notice]).to eq("The Lighthouse is being deleted.")
+    end
+
+    it "asks first, with the saved title even if a new one was refused" do
+      sign_in_as users(:one)
+      patch project_path(novel), params: { project: { title: "" } }
+      expect(Nokogiri::HTML5(response.body).at_css("form[data-turbo-confirm]")["data-turbo-confirm"]).to start_with("Delete The Lighthouse?")
+    end
+
+    it "isn't possible for a reader, a stranger, support, the demo or someone signed out" do
+      expect { delete project_path(novel) }.not_to have_enqueued_job
+      [ users(:two), users(:four) ].each do |user|
+        sign_in_as user
+        expect { delete project_path(novel) }.not_to have_enqueued_job
+        expect(response).to have_http_status(:not_found)
+      end
+      users(:one).update!(demo: true)
+      [ users(:support), users(:one) ].each do |user|
+        sign_in_as user
+        expect { delete project_path(novel) }.not_to have_enqueued_job
+        expect(response).to have_http_status(:redirect)
+      end
+    end
+  end
 end

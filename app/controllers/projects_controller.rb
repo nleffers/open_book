@@ -1,5 +1,5 @@
 class ProjectsController < ApplicationController
-  before_action :set_own_project, only: %i[ edit update ]
+  before_action :set_own_project, only: %i[ edit update destroy ]
 
   def show
     @project = Project.visible_to(Current.user).find(params[:id])
@@ -39,6 +39,11 @@ class ProjectsController < ApplicationController
     else
       render :edit, status: :unprocessable_content
     end
+  end
+
+  def destroy
+    DeleteProjectJob.perform_later(@project)
+    redirect_to root_path, notice: "#{@project.title} is being deleted.", status: :see_other
   end
 
   private
