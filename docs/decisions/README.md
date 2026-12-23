@@ -20,6 +20,7 @@ and what the choice costs. They're written right after the work they describe.
 | [0011](0011-reader-invites.md) | Inviting readers by email | Accepted |
 | [0012](0012-comment-anchoring.md) | Comment anchoring | Accepted |
 | [0013](0013-hotwire-importmap-tailwind.md) | Turbo, Stimulus, importmap and Tailwind | Accepted |
+| [0014](0014-confirming-email-addresses.md) | Confirming a new email address | Accepted |
 
 ## Format
 

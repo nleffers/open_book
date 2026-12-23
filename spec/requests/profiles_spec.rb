@@ -33,10 +33,112 @@ RSpec.describe "The profile page", type: :request do
     expect(user.reload).to have_attributes(email_notifications: true, in_app_notifications: false)
   end
 
-  it "changes nothing but the notification settings" do
+  it "can't make you a support account, or change your email address without confirming the new one" do
     sign_in_as user
-    patch profile_path, params: { user: { email_notifications: "0", support: "1", name: "Someone Else" } }
-    expect(user.reload).to have_attributes(email_notifications: false, support: false, name: "Ben Two")
+    patch profile_path, params: { user: { name: "Ben", support: "1", email_address: "new@example.com" } }
+    expect(user.reload).to have_attributes(name: "Ben", support: false, email_address: "two@example.com")
+  end
+
+  describe "changing your name and pen name" do
+    before { sign_in_as user }
+
+    it "saves them without asking for a password" do
+      get edit_profile_path
+      expect(html.at_css("input[name='user[name]']")["value"]).to eq("Ben Two")
+
+      patch profile_path, params: { user: { name: "Benjamin Two", pen_name: "B. Two" } }
+      expect(response).to redirect_to(profile_path)
+      expect(user.reload).to have_attributes(name: "Benjamin Two", pen_name: "B. Two")
+
+      patch profile_path, params: { user: { name: "Benjamin Two", pen_name: "" } }
+      expect(user.reload.pen_name).to be_nil
+    end
+
+    it "needs a name, and keeps the old one in the header when it's refused" do
+      patch profile_path, params: { user: { name: " ", pen_name: "" } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Name can&#39;t be blank")
+      expect(html.at_css("header summary").text.strip).to eq("Ben Two")
+    end
+  end
+
+  describe "changing how you sign in" do
+    let(:current) { "plum-harbour-kettle-8317" }
+    let(:new_password) { "a brand new long password" }
+
+    before { sign_in_as user }
+
+    def save(**fields)
+      patch profile_path, params: { user: { unconfirmed_email_address: "", password: "", password_confirmation: "", password_challenge: current, **fields } }
+    end
+
+    it "changes the password, and signs out everywhere else" do
+      here = user.sessions.last
+      user.sessions.create!
+      save password: new_password, password_confirmation: new_password
+      expect(response).to redirect_to(profile_path)
+      expect(user.reload.authenticate(new_password)).to be_truthy
+      expect(user.sessions).to eq([ here ])
+    end
+
+    it "sends a link to a new address, and keeps using the old one until it's confirmed" do
+      user.sessions.create!
+      expect { save unconfirmed_email_address: " New@Example.com " }.to have_enqueued_mail(EmailAddressesMailer, :confirm).with(user)
+      expect(user.reload).to have_attributes(email_address: "two@example.com", unconfirmed_email_address: "new@example.com")
+      expect(user.authenticate(current)).to be_truthy
+      expect(user.sessions.count).to eq(2)
+
+      get profile_path
+      expect(html.at_css("main").text).to include("To change it to new@example.com, open the link we sent there.")
+    end
+
+    it "sends the link again when the same address is saved again, and forgets it when it's cleared" do
+      save unconfirmed_email_address: "new@example.com"
+      expect { save unconfirmed_email_address: "new@example.com" }.to have_enqueued_mail(EmailAddressesMailer, :confirm)
+      expect { save }.not_to have_enqueued_mail
+      expect(user.reload.unconfirmed_email_address).to be_nil
+    end
+
+    it "doesn't fill in an address that's waiting, so changing only the password cancels it" do
+      user.update!(unconfirmed_email_address: "new@example.com")
+      get edit_profile_path
+      expect(html.at_css("input[name='user[unconfirmed_email_address]']")["value"]).to be_nil
+
+      expect { save password: new_password, password_confirmation: new_password }.not_to have_enqueued_mail
+      expect(user.reload.unconfirmed_email_address).to be_nil
+    end
+
+    it "keeps what was typed when it's refused" do
+      save unconfirmed_email_address: "new@example.com", password_challenge: "the wrong password"
+      expect(html.at_css("input[name='user[unconfirmed_email_address]']")["value"]).to eq("new@example.com")
+    end
+
+    it "refuses an address that isn't one, or that has an account" do
+      { "not an address" => "New email address is invalid", "one@example.com" => "New email address has already been taken" }.each do |address, reason|
+        expect { save unconfirmed_email_address: address }.not_to have_enqueued_mail
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include(reason)
+      end
+    end
+
+    it "keeps the rules for new passwords" do
+      save password: "too short", password_confirmation: "too short"
+      expect(response.body).to include("Password is too short (minimum is 15 characters)")
+      save password: new_password, password_confirmation: "something else entirely"
+      expect(response.body).to include("doesn&#39;t match")
+      expect(user.reload.authenticate(current)).to be_truthy
+    end
+
+    it "needs the current password, even if the form is sent without that field" do
+      changes = [ { password: new_password, password_confirmation: new_password }, { unconfirmed_email_address: "new@example.com" } ]
+      changes.product([ { password_challenge: "the wrong password" }, { password_challenge: "" }, {} ]).each do |change, challenge|
+        expect { patch profile_path, params: { user: { **change, **challenge } } }.not_to have_enqueued_mail
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Current password is invalid")
+      end
+      expect(user.reload).to have_attributes(unconfirmed_email_address: nil)
+      expect(user.authenticate(current)).to be_truthy
+    end
   end
 
   it "can be seen in the demo, but not changed" do

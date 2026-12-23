@@ -38,7 +38,7 @@ RSpec.describe "The menu in the header", type: :system do
     expect(page).to have_css("h1", text: "Profile")
     uncheck "Email me"
     click_on "Save"
-    expect(page).to have_text("Saved your notification settings.")
+    expect(page).to have_text("Saved your profile.")
     expect(page).to have_unchecked_field("Email me").and have_checked_field("Notify me in the app")
 
     click_on "Open Book"

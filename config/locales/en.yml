@@ -28,4 +28,8 @@
 #       enabled: "ON"
 
 en:
-  hello: "Hello world"
+  activerecord:
+    attributes:
+      user:
+        password_challenge: "Current password"
+        unconfirmed_email_address: "New email address"

@@ -1,10 +1,37 @@
 # The signed-in user's own page, from the menu in the header. Nobody else can see it.
 class ProfilesController < ApplicationController
+  before_action :set_user
+  # Each try can guess at the current password, or send an email.
+  rate_limit to: 10, within: 3.minutes, only: :update, with: -> { redirect_to profile_path, alert: "Try again later." }
+
   def show
   end
 
-  def update
-    Current.user.update!(params.expect(user: [ :email_notifications, :in_app_notifications ]))
-    redirect_to profile_path, notice: "Saved your notification settings."
+  def edit
   end
+
+  def update
+    if @user.update(user_params)
+      EmailAddressesMailer.confirm(@user).deliver_later if user_params[:unconfirmed_email_address].present?
+      # Everywhere but here.
+      @user.sessions.where.not(id: Current.session.id).destroy_all if @user.saved_change_to_password_digest?
+      redirect_to profile_path, notice: "Saved your profile."
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  private
+    # Not Current.user itself, because the header shows its name, even one that's just been refused.
+    def set_user
+      @user = User.find(Current.user.id)
+    end
+
+    def user_params
+      attributes = params.expect(user: [ :name, :pen_name, :email_notifications, :in_app_notifications,
+        :unconfirmed_email_address, :password, :password_confirmation, :password_challenge ])
+      # Changing how you sign in needs the current password. Without this, leaving the field out would skip the check.
+      attributes[:password_challenge] ||= "" if attributes.key?(:unconfirmed_email_address) || attributes.key?(:password)
+      attributes
+    end
 end
