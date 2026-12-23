@@ -141,6 +141,60 @@ RSpec.describe "The profile page", type: :request do
     end
   end
 
+  describe "deleting your account" do
+    include ActiveJob::TestHelper
+
+    let(:current) { "plum-harbour-kettle-8317" }
+
+    def delete_account(password) = delete(profile_path, params: { user: { password_challenge: password } })
+
+    it "says what goes and what stays, and asks for the password" do
+      sign_in_as user
+      get edit_profile_path
+      section = html.css("section").last
+      expect(section.text).to include("can't be undone")
+      expect(section.at_css("label")["for"]).to eq(section.at_css("input[type=password]")["id"])
+      expect(html.css("[id]").map { |element| element["id"] }).to match_array(html.css("[id]").map { |element| element["id"] }.uniq)
+    end
+
+    it "signs you out everywhere, and deletes the account" do
+      sign_in_as user
+      user.sessions.create!
+      expect { delete_account current }.to have_enqueued_job(DeleteAccountJob).with(user)
+      expect(response).to redirect_to(new_session_path)
+      expect(user.sessions.reload).to be_empty
+      follow_redirect!
+      expect(response.body).to include("Your account is being deleted.")
+      get profile_path
+      expect(response).to redirect_to(new_session_path)
+
+      perform_enqueued_jobs
+      expect(User.exists?(user.id)).to be(false)
+    end
+
+    it "needs the current password" do
+      sign_in_as user
+      [ "the wrong password", "" ].each do |password|
+        expect { delete_account password }.not_to have_enqueued_job
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("stopped your account from being deleted", "Current password is invalid")
+      end
+      expect { delete profile_path }.not_to have_enqueued_job
+      expect(user.sessions.count).to eq(1)
+    end
+
+    it "is only for people who are signed in, and not for the demo or support" do
+      expect { delete_account current }.not_to have_enqueued_job
+      expect(response).to redirect_to(new_session_path)
+
+      user.update!(demo: true)
+      [ user, users(:support) ].each do |account|
+        sign_in_as account
+        expect { delete_account current }.not_to have_enqueued_job
+      end
+    end
+  end
+
   it "can be seen in the demo, but not changed" do
     user.update!(demo: true)
     sign_in_as user

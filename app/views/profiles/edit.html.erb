@@ -4,7 +4,7 @@
   <p><%= link_to "Profile", profile_path, class: "text-gray-700 underline hover:no-underline" %></p>
   <h1 class="font-bold text-4xl">Edit profile</h1>
 
-  <%= render "shared/errors", record: @user, action: "your profile from being saved" %>
+  <%= render "shared/errors", record: @user, action: action_name == "destroy" ? "your account from being deleted" : "your profile from being saved" %>
 
   <%= form_with model: @user, url: profile_path do |form| %>
     <div class="my-5">
@@ -50,6 +50,25 @@
       </div>
 
       <%= form.submit "Save sign-in details", class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+    <% end %>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="font-bold text-2xl">Delete account</h2>
+    <ul class="mt-2 list-disc ml-6 text-gray-600">
+      <li>Your series, projects, drafts and chapters are deleted, along with every comment on them. Your readers lose access.</li>
+      <li>Your comments on other people's projects stay, under your pseudonym. Nothing links them to you any more.</li>
+      <li>This can't be undone.</li>
+    </ul>
+
+    <%= form_with model: @user, url: profile_path, method: :delete do |form| %>
+      <div class="my-5">
+        <%# The form above has this field too, so this one needs its own id. %>
+        <%= form.label :password_challenge, "Current password", for: "delete_account_password" %>
+        <%= form.password_field :password_challenge, id: "delete_account_password", required: true, autocomplete: "current-password", maxlength: 72, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+      </div>
+
+      <%= form.submit "Delete account", class: "rounded-md px-3.5 py-2.5 bg-red-600 hover:bg-red-500 text-white font-medium cursor-pointer" %>
     <% end %>
   </section>
 </div>

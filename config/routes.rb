@@ -6,7 +6,7 @@ Rails.application.routes.draw do
   # "Try the demo" on the sign-in page (#31).
   resource :demo_session, only: :create
   # The signed-in user's own page. There are no pages about other users.
-  resource :profile, only: %i[ show edit update ]
+  resource :profile, only: %i[ show edit update destroy ]
   # The link sent to a new email address, such as /email_confirmations/abc123.
   resources :email_confirmations, only: %i[ show update ], param: :token
   resources :passwords, param: :token
