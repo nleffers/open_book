@@ -1,5 +1,5 @@
-# A project's readers. They're added by accepting an invite. The writer removes them, and a reader turns their own emails
-# about the project on or off.
+# A project's readers. They're added by accepting an invite. The writer can remove any of them. A reader can leave, and turn
+# their own emails about the project on or off.
 class ReadershipsController < ApplicationController
   def update
     readership = Current.user.invited_readerships.find_by!(project_id: params[:project_id], id: params[:id])
@@ -8,9 +8,16 @@ class ReadershipsController < ApplicationController
   end
 
   def destroy
-    project = Current.user.projects.find(params[:project_id])
-    readership = project.readerships.invited.find(params[:id])
+    project = Project.visible_to(Current.user).find(params[:project_id])
+    writer = project.writer == Current.user
+    readerships = writer ? project.readerships : project.readerships.where(user: Current.user)
+    readership = readerships.invited.find(params[:id])
     readership.remove!
-    redirect_to project, notice: "Removed #{readership.user.email_address}.", status: :see_other
+
+    if writer
+      redirect_to project, notice: "Removed #{readership.user.email_address}.", status: :see_other
+    else
+      redirect_to root_path, notice: "You've left #{project.title}.", status: :see_other
+    end
   end
 end

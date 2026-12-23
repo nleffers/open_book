@@ -59,3 +59,9 @@
 <% end %>
 
 <%= render "readers", project: @project, readerships: @readerships, invitations: @invitations if @readerships %>
+
+<% if @readership %>
+  <%= button_to "Leave project", project_readership_path(@project, @readership), method: :delete,
+        form: { data: { turbo_confirm: "Leave #{@project.title}? You'll need a new invite to read it again. Your comments stay, under your pseudonym." } },
+        class: "mt-12 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
+<% end %>
