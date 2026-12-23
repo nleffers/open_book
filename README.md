@@ -105,6 +105,7 @@ Why things are built the way they are:
 - [0011. Inviting readers by email](docs/decisions/0011-reader-invites.md)
 - [0012. Comment anchoring](docs/decisions/0012-comment-anchoring.md)
 - [0013. Turbo, Stimulus, importmap and Tailwind](docs/decisions/0013-hotwire-importmap-tailwind.md)
+- [0014. Confirming a new email address](docs/decisions/0014-confirming-email-addresses.md)
 
 ## More
 

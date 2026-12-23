@@ -19,10 +19,18 @@ class User < ApplicationRecord
   has_many :requested_accesses, class_name: "AccessRequest", foreign_key: :support_user_id, inverse_of: :support_user, dependent: :nullify
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
+  normalizes :unconfirmed_email_address, with: ->(e) { e.strip.downcase.presence }
   normalizes :name, :pen_name, with: ->(value) { value.strip.presence }
 
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :name, presence: true
+
+  # A new address waits here until it's confirmed from the link sent to it (decision record 0014). The link stops working
+  # after 7 days, once it's used, or if the new address or the password changes. The password's part of the link is the end
+  # of its salt, as in Rails' own password reset links.
+  validates :unconfirmed_email_address, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_nil: true
+  validate :unconfirmed_email_address_is_free, if: :unconfirmed_email_address_changed?
+  generates_token_for(:email_confirmation, expires_in: 7.days) { [ unconfirmed_email_address, password_salt.last(10) ] }
 
   # Passwords follow NIST SP 800-63B-4 for passwords used on their own: at least 15 characters, no
   # rules about character types, and none found in known breaches. The breach check asks Pwned
@@ -44,6 +52,11 @@ class User < ApplicationRecord
     pen_name || name
   end
 
+  # False if another account has taken the address since.
+  def confirm_email_address
+    update(email_address: unconfirmed_email_address, unconfirmed_email_address: nil)
+  end
+
   # Whether support can see this account now: the user allowed it less than AccessRequest::DURATION ago.
   def support_can_see?
     access_requests.active.exists?
@@ -54,4 +67,9 @@ class User < ApplicationRecord
   # refused, by the column's NOT NULL.
   validates :adult_confirmation, acceptance: { allow_nil: false, message: "is required: Open Book is only for people 18 or older" }, on: :create
   before_create -> { self.adult_confirmed_at = Time.current }, if: -> { adult_confirmation.in?([ "1", true ]) }
+
+  private
+    def unconfirmed_email_address_is_free
+      errors.add(:unconfirmed_email_address, :taken) if User.exists?(email_address: unconfirmed_email_address)
+    end
 end
