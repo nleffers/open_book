@@ -1,5 +1,5 @@
-# Lets a user read someone else's project, under a pseudonym made for that project. Removing a reader
-# keeps the record, so their comments can stay. Adding them back makes a new one, with a new pseudonym.
+# Lets a user read someone else's project, under a pseudonym made for that project. Removing a reader,
+# or a reader leaving, keeps the record, so their comments can stay. Adding them back makes a new one, with a new pseudonym.
 # It also outlives the user's account, with no user.
 #
 # A reader from Open Mic (open_mic) gets one when they open a chapter there, for their pseudonym. It lets them read

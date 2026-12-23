@@ -30,6 +30,7 @@ isn't a kind of account.
   see the list of readers or the writer's email address.
 - **Removing a reader keeps the record** and sets `removed_at`. They lose access straight away, and
   their comments can stay. Adding them back creates a new record with a new pseudonym.
+  A reader leaving a project (#82) works the same way.
 - **Deleting an account keeps its readerships,** with no user and no access, so the reader's comments
   stay under their pseudonym. After that, the app no longer shows the writer who it was.
 - **No access looks the same as not existing.** Someone who can't see a project, draft or chapter gets
