@@ -49,7 +49,7 @@ RSpec.describe "Invitations", type: :request do
     end
 
     it "isn't possible for a reader or a stranger" do
-      [ users(:two), users(:four) ].each do |user|
+      [ users(:two), users(:three) ].each do |user|
         sign_in_as user
         expect { invite "five@example.com" }.not_to have_enqueued_mail
         expect(response).to have_http_status(:not_found)
@@ -57,6 +57,63 @@ RSpec.describe "Invitations", type: :request do
         expect(response).to have_http_status(:not_found)
       end
       expect(invitation.reload).to be_persisted
+    end
+  end
+
+  describe "in the app" do
+    def html = Nokogiri::HTML5(response.body)
+    def bell = html.at_css("#notification_bell")["aria-label"]
+    def button(text) = html.css("main form").find { |form| form.at_css("button").text == text }
+
+    before { invitation }
+
+    it "shows with the notifications, and can be accepted there" do
+      users(:four).update!(in_app_notifications: false)
+      sign_in_as users(:four)
+      get notifications_path
+      expect(bell).to eq("Notifications, 1 unread")
+      expect(response.body).to include("Ada One invited you to read The Lighthouse")
+      expect(response.body).not_to include("No notifications yet.")
+
+      post button("Accept")["action"]
+      expect(response).to redirect_to(project_path(novel))
+      follow_redirect!
+      expect(bell).to eq("Notifications")
+    end
+
+    it "can be declined, which deletes it without making them a reader" do
+      sign_in_as users(:four)
+      get notifications_path
+      delete button("Decline")["action"]
+      expect(response).to redirect_to(notifications_path)
+      follow_redirect!
+      expect(response.body).to include("Declined the invite to read The Lighthouse.", "No notifications yet.")
+      expect(bell).to eq("Notifications")
+      expect(Invitation.count).to eq(0)
+      expect(novel.reading_users).not_to include(users(:four))
+    end
+
+    it "is only shown to the person it's for, and only for 7 days" do
+      sign_in_as users(:three)
+      get notifications_path
+      expect(response.body).to include("No notifications yet.")
+      delete project_invitation_path(novel, invitation)
+      expect(response).to have_http_status(:not_found)
+
+      sign_in_as users(:four)
+      travel(7.days + 1.minute) do
+        get notifications_path
+        expect(response.body).to include("No notifications yet.")
+        expect(bell).to eq("Notifications")
+      end
+    end
+
+    it "isn't shown in the demo" do
+      users(:four).update!(demo: true)
+      sign_in_as users(:four)
+      get notifications_path
+      expect(response.body).to include("No notifications yet.")
+      expect(bell).to eq("Notifications")
     end
   end
 

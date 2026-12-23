@@ -6,9 +6,7 @@ class Notification < ApplicationRecord
 
   scope :unread, -> { where(read_at: nil) }
 
-  after_create_commit do
-    broadcast_replace_later_to readership.user, :notifications, target: "notification_bell", partial: "notifications/bell", locals: { user: readership.user }
-  end
+  after_create_commit { readership.user.update_bell }
 
   def message
     if new_draft?

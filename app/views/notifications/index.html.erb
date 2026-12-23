@@ -3,6 +3,19 @@
 <div class="mx-auto md:w-2/3 w-full">
   <h1 class="font-bold text-4xl">Notifications</h1>
 
+  <% if @invitations.any? %>
+    <ul class="mt-8">
+      <% @invitations.each do |invitation| %>
+        <li class="py-3 border-b border-gray-100 flex flex-wrap items-center gap-2">
+          <span class="font-semibold"><%= invitation.message %></span>
+          <span class="text-sm text-gray-500"><%= time_ago_in_words(invitation.updated_at) %> ago</span>
+          <%= button_to "Accept", invitation_acceptance_path(invitation.generate_token_for(:acceptance)), aria: { label: "Accept the invite to read #{invitation.project.title}" }, class: "rounded-md px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium cursor-pointer" %>
+          <%= button_to "Decline", project_invitation_path(invitation.project, invitation), method: :delete, aria: { label: "Decline the invite to read #{invitation.project.title}" }, class: "rounded-md px-3 py-1 bg-gray-100 hover:bg-gray-200 text-sm font-medium cursor-pointer" %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
   <% if @notifications.any? %>
     <%# Opening one marks it read, and Turbo would open it as soon as the pointer is over its link. %>
     <ul class="mt-8" data-turbo-prefetch="false">
@@ -16,7 +29,7 @@
         </li>
       <% end %>
     </ul>
-  <% else %>
+  <% elsif @invitations.none? %>
     <p class="mt-8 text-gray-600">No notifications yet.</p>
   <% end %>
 </div>

@@ -1,5 +1,5 @@
-# Asks someone to read a project. It's sent by email, and only the account with that address can accept it.
-# Accepting it or cancelling it deletes it, and that stops its link from working.
+# Asks someone to read a project. It's sent by email, and shown in the app to the account with that address, which is the
+# only one that can accept it. Accepting, declining or cancelling it deletes it, and that stops its link from working.
 class Invitation < ApplicationRecord
   LIFETIME = 7.days
 
@@ -8,10 +8,20 @@ class Invitation < ApplicationRecord
   # Signed links that expire, like the ones for resetting a password. Nothing secret is stored.
   generates_token_for :acceptance, expires_in: LIFETIME
 
+  # Sending one again changes its updated_at.
+  scope :unexpired, -> { where(updated_at: LIFETIME.ago..) }
+
   normalizes :email_address, with: ->(email_address) { email_address.strip.downcase }
 
   validates :email_address, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validate :not_the_writer, :not_already_a_reader
+
+  # Sent, sent again, or gone: the bell of the person it's for counts it.
+  after_commit { User.find_by(email_address:)&.update_bell }
+
+  def message
+    "#{project.writer.pen_name_or_name} invited you to read #{project.title}"
+  end
 
   def for?(user)
     user.email_address == email_address

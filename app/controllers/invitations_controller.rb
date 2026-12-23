@@ -1,8 +1,8 @@
-# The writer sends and cancels invites on their project's page. The person invited opens the link in the email, and
-# accepts it there (AcceptancesController).
+# The writer sends and cancels invites on their project's page. The person invited opens the link in the email, or finds the
+# invite with their notifications, and accepts it there (AcceptancesController) or declines it.
 class InvitationsController < ApplicationController
   allow_unauthenticated_access only: :show
-  before_action :set_own_project, only: %i[ create destroy ]
+  before_action :set_own_project, only: :create
   # Each invite sends an email, so the writer can't send a flood of them.
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to project_path(params[:project_id]), alert: "Try again later." }
 
@@ -20,9 +20,17 @@ class InvitationsController < ApplicationController
   end
 
   def destroy
-    invitation = @project.invitations.find(params[:id])
+    project = Project.find(params[:project_id])
+    writer = project.writer == Current.user
+    invitations = writer ? project.invitations : Current.user.invitations.where(project:)
+    invitation = invitations.find(params[:id])
     invitation.destroy!
-    redirect_to @project, notice: "Cancelled the invite to #{invitation.email_address}.", status: :see_other
+
+    if writer
+      redirect_to project, notice: "Cancelled the invite to #{invitation.email_address}.", status: :see_other
+    else
+      redirect_to notifications_path, notice: "Declined the invite to read #{project.title}.", status: :see_other
+    end
   end
 
   # Opening the link accepts nothing, because some email services open links to check them.

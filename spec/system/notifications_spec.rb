@@ -46,4 +46,38 @@ RSpec.describe "Notifying readers", type: :system do
     expect(page).to have_bell("Notifications")
     expect(ActionMailer::Base.deliveries.map(&:subject)).to eq([ "New chapters in The Lighthouse, draft 1" ])
   end
+
+  it "shows an invite in the bell live, and takes it out again when it's cancelled" do
+    sign_in_as users(:four)
+    expect(page).to have_bell("Notifications")
+
+    Capybara.using_session(:writer) do
+      sign_in_as users(:one)
+      visit project_path(novel)
+      fill_in "Invite a reader by email address", with: "four@example.com"
+      click_on "Send invite"
+      expect(page).to have_text("Invite sent to four@example.com.")
+    end
+    expect(page).to have_bell("Notifications, 1 unread")
+
+    Capybara.using_session(:writer) { click_on "Cancel" }
+    expect(page).to have_bell("Notifications")
+
+    novel.invitations.create!(email_address: "four@example.com")
+    expect(page).to have_bell("Notifications, 1 unread")
+    find("#notification_bell").click
+    expect(page).to have_text("Ada One invited you to read The Lighthouse")
+    click_on "Accept"
+    expect(page).to have_css("h1", text: "The Lighthouse").and have_bell("Notifications")
+  end
+
+  it "opens an up-to-date list, even if the pointer was on the bell before the invite came" do
+    sign_in_as users(:four)
+    find("#notification_bell").hover
+    sleep 0.5 # Turbo would load the page after 0.1 seconds, and keep it for 10.
+    novel.invitations.create!(email_address: "four@example.com")
+    expect(page).to have_bell("Notifications, 1 unread")
+    find("#notification_bell").click
+    expect(page).to have_text("Ada One invited you to read The Lighthouse")
+  end
 end
