@@ -52,6 +52,17 @@ class User < ApplicationRecord
     pen_name || name
   end
 
+  # Invites this user can accept. The demo has none, because everyone who tries it shares the account, so any writer could
+  # put a title in front of them.
+  def invitations
+    demo? ? Invitation.none : Invitation.unexpired.where(email_address:)
+  end
+
+  # Shows the new count in the header of any page they have open.
+  def update_bell
+    broadcast_replace_later_to self, :notifications, target: "notification_bell", partial: "notifications/bell", locals: { user: self }
+  end
+
   # False if another account has taken the address since.
   def confirm_email_address
     update(email_address: unconfirmed_email_address, unconfirmed_email_address: nil)

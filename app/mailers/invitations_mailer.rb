@@ -4,6 +4,6 @@ class InvitationsMailer < ApplicationMailer
     @project = invitation.project
     # Never the writer's email address: readers don't see it (decision record 0006).
     @inviter = @project.writer.pen_name_or_name
-    mail to: invitation.email_address, subject: "#{@inviter} invited you to read #{@project.title}"
+    mail to: invitation.email_address, subject: invitation.message
   end
 end

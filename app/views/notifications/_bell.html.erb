@@ -1,5 +1,5 @@
-<%# In the header. Replaced live when a notification arrives, so it's rendered with the user, not Current.user. %>
-<% count = user.notifications.unread.count %>
+<%# In the header. Replaced live when a notification or an invite arrives, so it's rendered with the user, not Current.user. %>
+<% count = user.notifications.unread.count + user.invitations.count %>
 <%= link_to notifications_path, id: "notification_bell", class: "relative text-gray-600 hover:text-gray-900",
       aria: { label: count.zero? ? "Notifications" : "Notifications, #{count} unread" } do %>
   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" aria-hidden="true">

@@ -15,12 +15,15 @@ straight away. They weren't asked, and someone without an account couldn't be ad
 **Readers are invited, not added.** The writer enters an email address, and the app emails a link. The person gets
 access when they accept.
 
+**Someone with an account sees the invite in the app too** (#94). The bell counts it, and it's listed with their
+notifications, where they can accept or decline it. Declining deletes it, the same as cancelling.
+
 **Only the account with that address can accept.** Someone without an account signs up with it. Sign-up doesn't
 check email addresses, so the link in the email is what shows the person can read that inbox. A forwarded link is
 no use to anyone else.
 
 **Links last 7 days.** They're signed by Rails (`generates_token_for`), the same way as password reset links, so
-nothing secret is stored. Accepting or cancelling an invite deletes it, which stops its link working. Inviting the
+nothing secret is stored. Accepting, declining or cancelling an invite deletes it, which stops its link working. Inviting the
 same address again sends a new link.
 
 **Opening the link accepts nothing.** Some email services open the links in a message to check them, so accepting
@@ -44,6 +47,10 @@ if they have no pen name. (Until #27 it used the project's pen name, or "A write
 
 ## Consequences
 
+- **The emailed link is no longer the only way in** (#94), so accepting an invite in the app doesn't show that the person
+  can read that inbox.
+- **The demo doesn't show invites.** Everyone who tries it shares one account, so any writer could put a title in front of
+  them.
 - **Someone who wants to use a different address** has to ask the writer to invite that one.
 - **Each invite is an email.** Staging only sends to addresses on its allowlist, and Resend's free plan allows 100
   emails a day. The writer can send 10 invites every 3 minutes.
