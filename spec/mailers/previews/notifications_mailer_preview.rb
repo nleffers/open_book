@@ -2,6 +2,7 @@
 class NotificationsMailerPreview < ActionMailer::Preview
   # Uses the first notification in the database, since the email needs a reader who can see the draft.
   def new_chapters
-    NotificationsMailer.new_chapters(Notification.first!)
+    notification = Notification.first!
+    NotificationsMailer.new_chapters(notification.readership, notification.draft, new_draft: notification.new_draft)
   end
 end

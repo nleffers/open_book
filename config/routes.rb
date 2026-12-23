@@ -5,6 +5,8 @@ Rails.application.routes.draw do
   resource :session
   # "Try the demo" on the sign-in page (#31).
   resource :demo_session, only: :create
+  # The signed-in user's own page. There are no pages about other users.
+  resource :profile, only: %i[ show update ]
   resources :passwords, param: :token
 
   # Such as /projects/1/drafts/2/chapters/3: a draft goes by its number, and a chapter by its position.

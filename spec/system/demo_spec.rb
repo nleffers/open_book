@@ -6,7 +6,7 @@ RSpec.describe "Trying the demo", type: :system do
     load Rails.root.join("db/seeds.rb")
     visit new_session_path
     click_on "Try the demo"
-    expect(page).to have_button("Sign out")
+    expect(page).to have_css("header summary")
 
     click_on "Pride and Prejudice"
     click_on "Draft 2"

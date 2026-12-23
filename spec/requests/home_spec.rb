@@ -18,7 +18,7 @@ RSpec.describe "Pages that need sign-in", type: :request do
     sign_in_as users(:one)
     get root_path
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("one@example.com")
+    expect(response.body).to include("Ada One", "Sign out")
   end
 
   it "lists the projects you write and the ones you can read" do

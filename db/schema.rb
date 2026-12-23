@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_055640) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_032425) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -198,6 +198,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_055640) do
     t.string "pen_name"
     t.boolean "support", default: false, null: false
     t.boolean "demo", default: false, null: false
+    t.boolean "email_notifications", default: true, null: false
+    t.boolean "in_app_notifications", default: true, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 

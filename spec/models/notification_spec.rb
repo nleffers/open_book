@@ -25,10 +25,12 @@ RSpec.describe Notification, type: :model do
     expect(draft.notifications.build(new_draft: false).message).to eq("New chapters in The Lighthouse, draft 1")
   end
 
-  describe "when it's made" do
+  describe "when readers are notified" do
     def bell_broadcasts
       ActionCable.server.pubsub.broadcasts(Turbo::StreamsChannel.send(:stream_name_from, [ users(:two), :notifications ]))
     end
+
+    def emails_queued = enqueued_jobs.count { |job| job["arguments"].first == "NotificationsMailer" }
 
     before { ActionCable.server.pubsub.clear }
 
@@ -40,8 +42,30 @@ RSpec.describe Notification, type: :model do
 
     it "doesn't email a reader who turned emails off for the project" do
       readerships(:reader).update!(emails: false)
-      draft.notify_readers(new_draft: false)
-      expect(enqueued_jobs.map { |job| job["arguments"].first }).not_to include("NotificationsMailer")
+      expect(draft.notify_readers(new_draft: false)).to eq(1)
+      expect(emails_queued).to eq(0)
+      expect(described_class.count).to eq(1)
+    end
+
+    it "doesn't email a reader who turned emails off in their profile, even if they're on for the project" do
+      users(:two).update!(email_notifications: false)
+      expect(draft.notify_readers(new_draft: false)).to eq(1)
+      expect(emails_queued).to eq(0)
+      expect(described_class.count).to eq(1)
+    end
+
+    it "only emails a reader who turned in-app notifications off" do
+      users(:two).update!(in_app_notifications: false)
+      expect(draft.notify_readers(new_draft: false)).to eq(1)
+      expect(emails_queued).to eq(1)
+      expect(described_class.count).to eq(0)
+    end
+
+    it "doesn't tell or count a reader who turned both off" do
+      users(:two).update!(email_notifications: false, in_app_notifications: false)
+      expect(draft.notify_readers(new_draft: false)).to eq(0)
+      expect(emails_queued).to eq(0)
+      expect(described_class.count).to eq(0)
     end
   end
 

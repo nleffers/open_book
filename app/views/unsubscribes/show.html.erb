@@ -4,7 +4,7 @@
   <h1 class="font-bold text-4xl"><%= @readership.project.title %></h1>
 
   <% if @readership.emails? %>
-    <p class="mt-8">Stop emails about new drafts and chapters of <%= @readership.project.title %>? You'll still see them in the app.</p>
+    <p class="mt-8">Stop emails about new drafts and chapters of <%= @readership.project.title %>?</p>
     <%= button_to "Turn off these emails", unsubscribe_path(params[:token]), method: :patch, class: "mt-4 rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
   <% else %>
     <p class="mt-8">You won't get emails about new drafts and chapters of <%= @readership.project.title %>. You can turn them back on from the project's page.</p>
