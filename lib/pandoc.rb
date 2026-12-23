@@ -13,11 +13,10 @@ module Pandoc
   end
 
   TIME_LIMIT = 3.minutes
-  MEMORY_LIMIT = "512M"
   OUT_OF_MEMORY = 251
 
-  # The sandbox stops a document from pulling in other files or web pages.
-  COMMAND = [ "pandoc", "--sandbox", "--to=html", "--wrap=none", "+RTS", "-M#{MEMORY_LIMIT}", "-RTS" ]
+  # The sandbox stops a document from pulling in other files or web pages. -M is the most memory it can use.
+  COMMAND = [ "pandoc", "--sandbox", "--to=html", "--wrap=none", "+RTS", "-M512M", "-RTS" ]
 
   def self.to_html(document, from:)
     # Pandoc's own error messages can quote the manuscript, so they're thrown away, not logged.
