@@ -5,7 +5,7 @@
   <h1 class="font-bold text-4xl">Notes on draft <%= @draft.number %></h1>
   <p class="mt-2 text-gray-600">Your readers see these at the top of the draft. Leave the box empty to show nothing.</p>
 
-  <%= form_with model: @draft, url: project_draft_notes_path(@project, @draft.number) do |form| %>
+  <%= form_with model: @draft, url: project_draft_path(@project, @draft.number) do |form| %>
     <div class="my-5">
       <%= form.label :notes, "Notes (optional)" %>
       <%= form.textarea :notes, rows: 10, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>

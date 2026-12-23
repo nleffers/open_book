@@ -1,6 +1,6 @@
-# Only the writer sees their series, for now. Readers will see the books they have access to (#20).
+# Only the writer sees these pages. A project's page shows its readers the other books in the series that they can read.
 class SeriesController < ApplicationController
-  before_action :set_series, only: %i[ show edit update move ]
+  before_action :set_series, only: %i[ show edit update ]
 
   def new
     @series = Current.user.series.new
@@ -28,13 +28,6 @@ class SeriesController < ApplicationController
     else
       render :edit, status: :unprocessable_content
     end
-  end
-
-  # Moves one of its books up or down a place.
-  def move
-    book = @series.projects.find(params[:project_id])
-    params[:direction] == "up" ? @series.move_up(book) : @series.move_down(book)
-    redirect_to @series
   end
 
   private

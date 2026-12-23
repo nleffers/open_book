@@ -70,7 +70,7 @@ RSpec.describe "Invitations", type: :request do
 
     it "makes the person a reader" do
       sign_in_as users(:four)
-      post accept_invitation_path(token)
+      post invitation_acceptance_path(token)
       readership = novel.readerships.current.find_by!(user: users(:four))
       expect(response).to redirect_to(project_path(novel))
       expect(flash[:notice]).to include(readership.pseudonym)
@@ -83,7 +83,7 @@ RSpec.describe "Invitations", type: :request do
       get invitation_path(token)
       expect(response.body).to include("This invite is for another email address")
       expect(response.body).not_to include("four@example.com")
-      post accept_invitation_path(token)
+      post invitation_acceptance_path(token)
       expect(novel.readerships.current.where(user: users(:three))).to be_empty
       expect(invitation.reload).to be_persisted
     end
@@ -105,12 +105,12 @@ RSpec.describe "Invitations", type: :request do
       expect(Nokogiri::HTML5(response.body).at_css("#user_email_address")["value"]).to eq("new@example.com")
       post registration_path, params: { user: { name: "New Reader", email_address: "new@example.com", password: "correct horse battery staple", password_confirmation: "correct horse battery staple", adult_confirmation: "1" } }
       expect(response).to redirect_to(invitation_url(token))
-      post accept_invitation_path(token)
+      post invitation_acceptance_path(token)
       expect(novel.reading_users.find_by(email_address: "new@example.com")).to be_present
     end
 
     it "needs sign-in" do
-      post accept_invitation_path(token)
+      post invitation_acceptance_path(token)
       expect(response).to redirect_to(new_session_path)
     end
 
@@ -118,7 +118,7 @@ RSpec.describe "Invitations", type: :request do
       token
       sign_in_as users(:four)
       travel(7.days + 1.minute) do
-        post accept_invitation_path(token)
+        post invitation_acceptance_path(token)
         expect(response).to have_http_status(:not_found)
       end
       get invitation_path("made-up")

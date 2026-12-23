@@ -6,7 +6,7 @@ RSpec.describe "Notifications", type: :request do
   let(:novel) { projects(:novel) }
 
   def show(draft, chapter_ids)
-    patch project_draft_path(novel, draft.number), params: { draft: { viewable_chapter_ids: chapter_ids } }
+    patch project_draft_viewable_chapters_path(novel, draft.number), params: { draft: { viewable_chapter_ids: chapter_ids } }
     follow_redirect!
   end
 
@@ -90,16 +90,17 @@ RSpec.describe "Notifications", type: :request do
   describe "turning emails off" do
     it "lets a reader turn them off and on from the project page" do
       sign_in_as users(:two)
-      patch project_emails_path(novel), params: { readership: { emails: "0" } }
+      patch project_readership_path(novel, readerships(:reader)), params: { readership: { emails: "0" } }
       expect(readerships(:reader).reload.emails).to be(false)
-      patch project_emails_path(novel), params: { readership: { emails: "1" } }
+      patch project_readership_path(novel, readerships(:reader)), params: { readership: { emails: "1" } }
       expect(readerships(:reader).reload.emails).to be(true)
     end
 
-    it "isn't for the writer or a stranger" do
-      [ users(:one), users(:four) ].each do |user|
+    it "isn't for the writer, another reader or a stranger" do
+      projects(:novel).readerships.create!(user: users(:three))
+      [ users(:one), users(:three), users(:four) ].each do |user|
         sign_in_as user
-        patch project_emails_path(novel), params: { readership: { emails: "0" } }
+        patch project_readership_path(novel, readerships(:reader)), params: { readership: { emails: "0" } }
         expect(response).to have_http_status(:not_found)
       end
     end

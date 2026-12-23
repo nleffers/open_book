@@ -1,15 +1,16 @@
-# The writer removes readers here. Nobody else can reach it. Readers are added by accepting an invite.
+# A project's readers. They're added by accepting an invite. The writer removes them, and a reader turns their own emails
+# about the project on or off.
 class ReadershipsController < ApplicationController
-  before_action :set_project
-
-  def destroy
-    readership = @project.readerships.invited.find(params[:id])
-    readership.remove!
-    redirect_to @project, notice: "Removed #{readership.user.email_address}.", status: :see_other
+  def update
+    readership = Current.user.invited_readerships.find_by!(project_id: params[:project_id], id: params[:id])
+    readership.update!(params.expect(readership: [ :emails ]))
+    redirect_to readership.project, notice: readership.emails? ? "You'll get emails about new chapters." : "You won't get emails about new chapters."
   end
 
-  private
-    def set_project
-      @project = Current.user.projects.find(params[:project_id])
-    end
+  def destroy
+    project = Current.user.projects.find(params[:project_id])
+    readership = project.readerships.invited.find(params[:id])
+    readership.remove!
+    redirect_to project, notice: "Removed #{readership.user.email_address}.", status: :see_other
+  end
 end

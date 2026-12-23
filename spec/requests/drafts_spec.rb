@@ -46,7 +46,7 @@ RSpec.describe "Drafts", type: :request do
 
   describe "choosing what's viewable" do
     def choose(*chapters)
-      patch project_draft_path(novel, 1), params: { draft: { viewable_chapter_ids: [ "", *chapters.map(&:id) ] } }
+      patch project_draft_viewable_chapters_path(novel, 1), params: { draft: { viewable_chapter_ids: [ "", *chapters.map(&:id) ] } }
     end
 
     it "shows the ticked chapters and hides the rest" do
