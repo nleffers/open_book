@@ -113,12 +113,14 @@ jobs:
           # REDIS_URL: redis://localhost:6379/0
         run: bin/rails db:test:prepare && bundle exec rspec
 
-      - name: Keep screenshots from failed system specs
+      - name: Keep the log, and screenshots from failed system specs
         uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: screenshots
-          path: ${{ github.workspace }}/tmp/screenshots
+          name: failed-specs
+          path: |
+            ${{ github.workspace }}/tmp/capybara
+            ${{ github.workspace }}/log/test.log
           if-no-files-found: ignore
 
   deploy_staging:
