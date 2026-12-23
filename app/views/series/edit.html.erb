@@ -1,6 +1,11 @@
-<% content_for :title, "Rename series" %>
+<% content_for :title, "Edit series" %>
 
 <div class="mx-auto md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">Rename series</h1>
+  <h1 class="font-bold text-4xl">Edit series</h1>
   <%= render "form", series: @series %>
+
+  <%# title_was, because the title might be one that's just been refused. %>
+  <%= button_to "Delete series", series_path(@series), method: :delete,
+        form: { data: { turbo_confirm: "Delete #{@series.title_was}? Its books are kept. This can't be undone." } },
+        class: "mt-12 rounded-md px-3.5 py-2.5 bg-red-600 hover:bg-red-500 text-white font-medium cursor-pointer" %>
 </div>

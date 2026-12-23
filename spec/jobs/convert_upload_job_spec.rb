@@ -30,6 +30,16 @@ RSpec.describe ConvertUploadJob, type: :job do
     expect(upload.reload).to have_attributes(status: "failed", failure: "unexpected")
   end
 
+  it "creates nothing if the project is deleted while it's converting" do
+    upload = create_upload
+    allow(Pandoc).to receive(:to_html) do
+      Project.find(upload.project_id).destroy!
+      "<p>The lamp went out.</p>"
+    end
+    expect { described_class.perform_now(upload, "new") }.to raise_error(ActiveRecord::RecordNotFound)
+    expect([ Upload.count, Draft.count ]).to eq([ 0, 0 ])
+  end
+
   # Solid Queue does the limiting, and it isn't the adapter here, so this only checks what it's told.
   it "shares one slot between every project, held for longer than a conversion can take" do
     jobs = [ create_upload, create_upload(project: projects(:sequel)) ].map { |upload| described_class.new(upload, "new") }

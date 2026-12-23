@@ -3,4 +3,9 @@
 <div class="mx-auto md:w-2/3 w-full">
   <h1 class="font-bold text-4xl">Edit project</h1>
   <%= render "form", project: @project %>
+
+  <%# title_was, because the title might be one that's just been refused. %>
+  <%= button_to "Delete project", @project, method: :delete,
+        form: { data: { turbo_confirm: "Delete #{@project.title_was}? Its drafts, chapters and comments go too, and your readers lose access. This can't be undone." } },
+        class: "mt-12 rounded-md px-3.5 py-2.5 bg-red-600 hover:bg-red-500 text-white font-medium cursor-pointer" %>
 </div>

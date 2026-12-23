@@ -1,6 +1,6 @@
 # Only the writer sees these pages. A project's page shows its readers the other books in the series that they can read.
 class SeriesController < ApplicationController
-  before_action :set_series, only: %i[ show edit update ]
+  before_action :set_series, only: %i[ show edit update destroy ]
 
   def new
     @series = Current.user.series.new
@@ -28,6 +28,11 @@ class SeriesController < ApplicationController
     else
       render :edit, status: :unprocessable_content
     end
+  end
+
+  def destroy
+    @series.destroy!
+    redirect_to root_path, notice: "Deleted #{@series.title}.", status: :see_other
   end
 
   private
