@@ -67,5 +67,5 @@ isn't a kind of account.
 - **Adding a reader shows the writer whether an email address has an account.** Sign-up already shows
   that, and both are limited to 10 tries in 3 minutes.
 - **Readers aren't asked before they're added.** Email invites (#21) will change that.
-- **A readership can have no user,** so code that shows one has to allow for that. Nothing lets anyone
-  delete an account yet.
+- **A readership can have no user,** so code that shows one has to allow for that. People can delete
+  their own account from their profile (#80).

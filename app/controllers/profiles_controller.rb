@@ -2,7 +2,7 @@
 class ProfilesController < ApplicationController
   before_action :set_user
   # Each try can guess at the current password, or send an email.
-  rate_limit to: 10, within: 3.minutes, only: :update, with: -> { redirect_to profile_path, alert: "Try again later." }
+  rate_limit to: 10, within: 3.minutes, only: %i[ update destroy ], with: -> { redirect_to profile_path, alert: "Try again later." }
 
   def show
   end
@@ -17,6 +17,18 @@ class ProfilesController < ApplicationController
       @user.sessions.where.not(id: Current.session.id).destroy_all if @user.saved_change_to_password_digest?
       redirect_to profile_path, notice: "Saved your profile."
     else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  def destroy
+    if @user.authenticate(params.expect(user: [ :password_challenge ])[:password_challenge])
+      DeleteAccountJob.perform_later(@user)
+      @user.sessions.destroy_all
+      terminate_session
+      redirect_to new_session_path, notice: "Your account is being deleted.", status: :see_other
+    else
+      @user.errors.add(:password_challenge, :invalid)
       render :edit, status: :unprocessable_content
     end
   end
