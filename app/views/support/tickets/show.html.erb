@@ -13,6 +13,6 @@
   <% if @ticket.closed? %>
     <p class="mt-8 text-gray-600">Closed <%= time_ago_in_words(@ticket.closed_at) %> ago.</p>
   <% else %>
-    <%= button_to "Close", close_support_ticket_path(@ticket), class: "mt-8 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
+    <%= button_to "Close", support_ticket_closure_path(@ticket), class: "mt-8 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
   <% end %>
 </div>

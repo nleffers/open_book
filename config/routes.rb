@@ -11,13 +11,12 @@ Rails.application.routes.draw do
 
   # Such as /projects/1/drafts/2/chapters/3: a draft goes by its number, and a chapter by its position.
   resources :projects, only: %i[ new create show edit update ] do
-    resources :readerships, only: :destroy
-    # A reader turning notification emails for this project on or off.
-    resource :emails, only: :update, controller: "reader_emails"
+    resources :readerships, only: %i[ update destroy ]
     resources :invitations, only: %i[ create destroy ]
     resources :uploads, only: %i[ new create show update ]
-    resources :drafts, only: %i[ show update ], param: :number do
-      resource :notes, only: %i[ edit update ]
+    resources :drafts, only: %i[ show edit update ], param: :number do
+      # The writer choosing which chapters readers can see.
+      resource :viewable_chapters, only: :update
       # The writer telling readers about chapters they can now see.
       resources :notifications, only: :create, controller: "draft_notifications"
       resources :chapters, only: :show, param: :position do
@@ -32,7 +31,7 @@ Rails.application.routes.draw do
 
   # The link in an invite's email, such as /invitations/abc123.
   resources :invitations, only: :show, param: :token do
-    post :accept, on: :member
+    resource :acceptance, only: :create
   end
 
   # Open Mic: chapters shared with everyone signed in, such as /open_mic/1, and comments and votes on them.
@@ -47,17 +46,15 @@ Rails.application.routes.draw do
 
   # A user answering support's request to see their account.
   resources :access_requests, only: [] do
-    member do
-      post :allow
-      post :dismiss
-    end
+    resource :approval, only: :create
+    resource :dismissal, only: :create
   end
 
   # For support accounts only (#29), such as /support/users/2/projects/3.
   namespace :support do
     root "tickets#index"
     resources :tickets, only: %i[ index show ] do
-      post :close, on: :member
+      resource :closure, only: :create
     end
     resources :users, only: %i[ index show ] do
       resource :password_reset, only: :create
@@ -77,7 +74,8 @@ Rails.application.routes.draw do
   resources :unsubscribes, only: %i[ show update ], param: :token
 
   resources :series, only: %i[ new create show edit update ] do
-    patch :move, on: :member
+    # Moving one of its books up or down a place.
+    resource :position, only: :update
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

@@ -16,7 +16,7 @@
       <% end %>
     </p>
   <% elsif @invitation.for?(Current.user) %>
-    <%= button_to "Accept", accept_invitation_path(params[:token]), class: "mt-4 rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+    <%= button_to "Accept", invitation_acceptance_path(params[:token]), class: "mt-4 rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
   <% else %>
     <p class="mt-4">This invite is for another email address. To accept it, sign out and sign in with that address.</p>
   <% end %>

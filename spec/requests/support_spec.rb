@@ -18,7 +18,7 @@ RSpec.describe "Support", type: :request do
       sign_in_as users(:two)
       get support_root_path
       expect(response).to have_http_status(:not_found)
-      post close_support_ticket_path(Ticket.create!(body: "It broke", email_address: "someone@example.com"))
+      post support_ticket_closure_path(Ticket.create!(body: "It broke", email_address: "someone@example.com"))
       expect(response).to have_http_status(:not_found)
     end
 
@@ -44,7 +44,7 @@ RSpec.describe "Support", type: :request do
       get support_tickets_path
       expect(html.css("main li span.font-semibold").map { _1.text.strip }).to eq([ "Second problem", "First problem" ])
 
-      post close_support_ticket_path(newer)
+      post support_ticket_closure_path(newer)
       expect(newer.reload).to be_closed
     end
   end

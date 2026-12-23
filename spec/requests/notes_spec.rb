@@ -8,12 +8,12 @@ RSpec.describe "Draft notes", type: :request do
   let(:draft) { drafts(:first) }
 
   def save_notes(notes)
-    patch project_draft_notes_path(novel, draft.number), params: { draft: { notes: } }
+    patch project_draft_path(novel, draft.number), params: { draft: { notes: } }
   end
 
   it "lets the writer write them, and change them after readers can see the draft" do
     sign_in_as users(:one)
-    get edit_project_draft_notes_path(novel, draft.number)
+    get edit_project_draft_path(novel, draft.number)
     expect(response.body).to include("Notes (optional)")
 
     save_notes "New ending.\nDoes it land?"
@@ -50,7 +50,7 @@ RSpec.describe "Draft notes", type: :request do
 
   it "turns away notes that aren't a set of fields" do
     sign_in_as users(:one)
-    patch project_draft_notes_path(novel, draft.number), params: { draft: "New ending." }
+    patch project_draft_path(novel, draft.number), params: { draft: "New ending." }
     expect(response).to have_http_status(:bad_request)
   end
 
@@ -58,7 +58,7 @@ RSpec.describe "Draft notes", type: :request do
     it "can't change them, whether a reader, a removed reader or a stranger" do
       [ users(:two), users(:three), users(:four) ].each do |user|
         sign_in_as user
-        get edit_project_draft_notes_path(novel, draft.number)
+        get edit_project_draft_path(novel, draft.number)
         expect(response).to have_http_status(:not_found)
         save_notes "Changed"
         expect(response).to have_http_status(:not_found)

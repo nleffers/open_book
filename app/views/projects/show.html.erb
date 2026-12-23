@@ -17,7 +17,7 @@
 <% if @readership %>
   <p class="mt-4 text-gray-600">You're reading this as <strong><%= @readership.pseudonym %></strong>.</p>
   <% if Current.user.email_notifications? %>
-    <%= form_with model: @readership, url: project_emails_path(@project), method: :patch, class: "mt-2 flex items-center gap-2 text-gray-600" do |form| %>
+    <%= form_with model: [ @project, @readership ], class: "mt-2 flex items-center gap-2 text-gray-600" do |form| %>
       <%= form.check_box :emails, class: "h-4 w-4" %>
       <%= form.label :emails, "Email me when there are new drafts and chapters" %>
       <%= form.submit "Save", class: "ml-2 rounded-md px-3 py-1 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>

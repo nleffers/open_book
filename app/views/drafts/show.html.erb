@@ -19,11 +19,11 @@
   </div>
 <% end %>
 <% if @project.writer == Current.user %>
-  <p class="mt-4"><%= link_to "Edit notes", edit_project_draft_notes_path(@project, @draft.number), class: "text-gray-700 underline hover:no-underline" %></p>
+  <p class="mt-4"><%= link_to "Edit notes", edit_project_draft_path(@project, @draft.number), class: "text-gray-700 underline hover:no-underline" %></p>
 <% end %>
 
 <% if @project.writer == Current.user && @chapters.any? %>
-  <%= form_with scope: :draft, url: project_draft_path(@project, @draft.number), method: :patch, class: "mt-8", data: { controller: "select-all" } do |form| %>
+  <%= form_with scope: :draft, url: project_draft_viewable_chapters_path(@project, @draft.number), method: :patch, class: "mt-8", data: { controller: "select-all" } do |form| %>
     <p class="text-gray-600">Readers can see the chapters you tick.</p>
     <%# Sent even when nothing is ticked, so every chapter can be hidden. %>
     <%= hidden_field_tag "draft[viewable_chapter_ids][]", "", id: nil %>

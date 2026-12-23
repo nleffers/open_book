@@ -36,11 +36,11 @@ RSpec.describe "Series", type: :request do
     get series_path(saga)
     expect(books).to eq([ "The Lighthouse", "The Harbour" ])
 
-    patch move_series_path(saga), params: { project_id: projects(:novel).id, direction: "down" }
+    patch series_position_path(saga), params: { project_id: projects(:novel).id, direction: "down" }
     follow_redirect!
     expect(books).to eq([ "The Harbour", "The Lighthouse" ])
 
-    patch move_series_path(saga), params: { project_id: projects(:novel).id, direction: "up" }
+    patch series_position_path(saga), params: { project_id: projects(:novel).id, direction: "up" }
     follow_redirect!
     expect(books).to eq([ "The Lighthouse", "The Harbour" ])
   end
@@ -59,7 +59,7 @@ RSpec.describe "Series", type: :request do
     expect(response).to have_http_status(:not_found)
     patch series_path(saga), params: { series: { title: "Mine now" } }
     expect(response).to have_http_status(:not_found)
-    patch move_series_path(saga), params: { project_id: projects(:novel).id, direction: "down" }
+    patch series_position_path(saga), params: { project_id: projects(:novel).id, direction: "down" }
     expect(response).to have_http_status(:not_found)
     expect(saga.reload.title).to eq("The Salt Road")
   end
@@ -67,7 +67,7 @@ RSpec.describe "Series", type: :request do
   it "can't move a book from outside the series" do
     outside = users(:one).projects.create!(title: "The Crossing")
     sign_in_as users(:one)
-    patch move_series_path(saga), params: { project_id: outside.id, direction: "up" }
+    patch series_position_path(saga), params: { project_id: outside.id, direction: "up" }
     expect(response).to have_http_status(:not_found)
   end
 

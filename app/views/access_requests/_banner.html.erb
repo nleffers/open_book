@@ -7,8 +7,8 @@
   <div class="py-3 px-3 mb-5 bg-amber-50 text-amber-800 rounded-lg" id="support_access">
     <p>Support has asked to see everything in your account, to help with a problem. If you allow it, support can see it for <%= AccessRequest::DURATION.inspect %>, without changing anything.</p>
     <div class="mt-2 flex gap-2">
-      <%= button_to "Allow", allow_access_request_path(request), class: "rounded-md px-3 py-1 bg-amber-600 hover:bg-amber-500 text-white font-medium cursor-pointer" %>
-      <%= button_to "Dismiss", dismiss_access_request_path(request), class: "rounded-md px-3 py-1 bg-white hover:bg-amber-100 font-medium cursor-pointer" %>
+      <%= button_to "Allow", access_request_approval_path(request), class: "rounded-md px-3 py-1 bg-amber-600 hover:bg-amber-500 text-white font-medium cursor-pointer" %>
+      <%= button_to "Dismiss", access_request_dismissal_path(request), class: "rounded-md px-3 py-1 bg-white hover:bg-amber-100 font-medium cursor-pointer" %>
     </div>
   </div>
 <% end %>
