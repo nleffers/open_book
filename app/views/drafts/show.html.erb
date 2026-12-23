@@ -13,7 +13,7 @@
 <% if @project.writer == Current.user && flash[:notify_readers] %>
   <%# After saving made more chapters viewable. %>
   <div class="mt-6 p-4 rounded-md bg-blue-50 flex flex-wrap items-center gap-4">
-    <p>Readers can see more of this draft now. Tell them, in the app and by email?</p>
+    <p>Readers can see more of this draft now. Tell them?</p>
     <%= button_to "Notify readers", project_draft_notifications_path(@project, @draft.number), params: { new_draft: flash[:notify_readers] == "new_draft" },
           class: "rounded-md px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
   </div>

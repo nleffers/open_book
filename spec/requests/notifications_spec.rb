@@ -104,6 +104,17 @@ RSpec.describe "Notifications", type: :request do
       end
     end
 
+    it "leads to the profile from the project's page instead, when emails are off there" do
+      sign_in_as users(:two)
+      get project_path(novel)
+      expect(response.body).to include("Email me when there are new drafts and chapters")
+
+      users(:two).update!(email_notifications: false)
+      get project_path(novel)
+      expect(response.body).not_to include("Email me when there are new drafts and chapters")
+      expect(Nokogiri::HTML5(response.body).at_css("main a[href='/profile']").text).to eq("your profile")
+    end
+
     describe "the link in the email" do
       let(:token) { readerships(:reader).generate_token_for(:unsubscribe) }
 

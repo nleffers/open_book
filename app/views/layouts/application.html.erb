@@ -34,14 +34,12 @@
           <% if authenticated? && Current.user.support? %>
             <%= link_to "Tickets", support_tickets_path, class: "text-gray-700 underline hover:no-underline" %>
             <%= link_to "Users", support_users_path, class: "text-gray-700 underline hover:no-underline" %>
-            <span class="text-gray-600"><%= Current.user.email_address %></span>
-            <%= button_to "Sign out", session_path, method: :delete, class: "rounded-md px-3 py-2 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
+            <%= render "shared/account_menu" %>
           <% elsif authenticated? %>
             <%= link_to "Open Mic", postings_path, class: "text-gray-700 underline hover:no-underline" %>
             <%= link_to "Report a problem", new_ticket_path, class: "text-gray-700 underline hover:no-underline" %>
             <%= render "notifications/bell", user: Current.user %>
-            <span class="text-gray-600"><%= Current.user.email_address %></span>
-            <%= button_to "Sign out", session_path, method: :delete, class: "rounded-md px-3 py-2 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
+            <%= render "shared/account_menu" %>
           <% else %>
             <%= link_to "Report a problem", new_ticket_path, class: "text-gray-700 underline hover:no-underline" %>
             <%= link_to "Sign in", new_session_path, class: "text-gray-700 underline hover:no-underline" %>

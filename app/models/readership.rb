@@ -27,6 +27,21 @@ class Readership < ApplicationRecord
     update!(removed_at: Time.current)
   end
 
+  # Emails can be turned off for this project, or for every project in the user's profile.
+  def wants_emails?
+    emails? && user.present? && user.email_notifications?
+  end
+
+  def wants_notifications?
+    wants_emails? || user.in_app_notifications?
+  end
+
+  # In the app, by email, or both, as the reader has chosen.
+  def notify(draft:, new_draft:)
+    notifications.create!(draft:, new_draft:) if user.in_app_notifications?
+    NotificationsMailer.new_chapters(self, draft, new_draft:).deliver_later if wants_emails?
+  end
+
   private
     def user_is_not_the_writer
       errors.add(:base, "You're the writer of this project") if user && project&.writer == user

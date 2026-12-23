@@ -55,7 +55,7 @@ RSpec.describe "Chapters", type: :request do
     it "has a reader's pseudonym across it, and isn't printed" do
       status_for(users(:two), 1)
       expect(response.body).to include(readerships(:reader).pseudonym, "no-copy", "print:hidden", "This chapter can't be printed.")
-      expect(response.body.scan(users(:two).email_address).size).to eq(1) # Only in the header, next to "Sign out".
+      expect(response.body).not_to include(users(:two).email_address)
     end
 
     it "has none of that for the writer" do

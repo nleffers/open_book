@@ -1,5 +1,5 @@
-# Tells a reader that a draft is up, or that more of its chapters can be read. It shows in the bell in the header,
-# and goes out by email too, unless the reader has turned emails off for the project.
+# Tells a reader, in the bell in the header, that a draft is up or that more of its chapters can be read.
+# Readership#notify makes them, and sends the email that says the same.
 class Notification < ApplicationRecord
   belongs_to :readership
   belongs_to :draft
@@ -8,7 +8,6 @@ class Notification < ApplicationRecord
 
   after_create_commit do
     broadcast_replace_later_to readership.user, :notifications, target: "notification_bell", partial: "notifications/bell", locals: { user: readership.user }
-    NotificationsMailer.new_chapters(self).deliver_later if readership.emails?
   end
 
   def message

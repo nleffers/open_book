@@ -22,7 +22,7 @@ RSpec.describe "Sign-up", type: :request do
 
     follow_redirect!
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("reader@example.com")
+    expect(response.body).to include("Ada Reader", "Sign out")
   end
 
   it "returns to the page that was asked for" do

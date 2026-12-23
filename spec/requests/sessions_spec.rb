@@ -14,7 +14,7 @@ RSpec.describe "Sign-in and sign-out", type: :request do
     expect(response).to redirect_to(root_path)
 
     follow_redirect!
-    expect(response.body).to include(user.email_address)
+    expect(response.body).to include(user.name, "Sign out")
   end
 
   it "refuses the wrong password" do
