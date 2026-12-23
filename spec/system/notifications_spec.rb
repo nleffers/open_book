@@ -70,4 +70,14 @@ RSpec.describe "Notifying readers", type: :system do
     click_on "Accept"
     expect(page).to have_css("h1", text: "The Lighthouse").and have_bell("Notifications")
   end
+
+  it "opens an up-to-date list, even if the pointer was on the bell before the invite came" do
+    sign_in_as users(:four)
+    find("#notification_bell").hover
+    sleep 0.5 # Turbo would load the page after 0.1 seconds, and keep it for 10.
+    novel.invitations.create!(email_address: "four@example.com")
+    expect(page).to have_bell("Notifications, 1 unread")
+    find("#notification_bell").click
+    expect(page).to have_text("Ada One invited you to read The Lighthouse")
+  end
 end
