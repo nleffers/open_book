@@ -2,12 +2,14 @@
 <%= render "readerships/live", readership: @readership if @readership %>
 <%= turbo_stream_from @chapter, (@readership ? :readers : :writer), channel: CommentsChannel, data: { page: request.request_id } %>
 <%# Opening a chapter marks it as read, and Turbo would open it as soon as the pointer is over its link. %>
-<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-x-8" data-turbo-prefetch="false">
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-x-8" data-turbo-prefetch="false" data-controller="reader"
+  data-action="fullscreenchange@document->reader#fullscreenChanged resize@window->reader#resized">
   <%# To the right of the sheet, staying in view while it scrolls. Where there's no room beside it, this goes above it. %>
   <aside aria-label="Project" class="mb-6 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-2 lg:mb-0 lg:self-start lg:rounded-md lg:border lg:border-line lg:bg-panel lg:p-6">
     <p class="font-serif font-medium text-2xl leading-tight text-balance wrap-anywhere"><%= link_to @project.title, @project, class: "link" %></p>
     <p class="mt-2 font-serif text-lg leading-snug wrap-anywhere">by <%= @project.writer.pen_name_or_name %></p>
     <p class="mt-2 lg:mt-5 lg:border-t lg:border-line lg:pt-4"><%= link_to "Draft #{@draft.number}", project_draft_path(@project, @draft.number), class: "link" %></p>
+    <button type="button" class="btn btn-secondary btn-sm mt-4" data-reader-target="button" data-action="reader#open">Full screen</button>
   </aside>
 
   <% if @chapters.many? %>
@@ -38,4 +40,6 @@
       <% end %>
     </nav>
   <% end %>
+
+  <%= render "chapters/reader", chapter: @chapter, draft: @draft, readership: @readership, previous_chapter: @previous, next_chapter: @next %>
 </div>

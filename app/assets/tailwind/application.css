@@ -150,6 +150,44 @@
     @apply relative rounded-md border border-line bg-panel p-6 sm:p-10 md:p-14;
   }
 
+  /* A chapter on its own, filling the screen. */
+  .reader {
+    @apply fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden border-0 bg-black p-0 text-ink pointer-coarse:bg-panel;
+  }
+
+  :root:has(.reader[open]) {
+    overflow: hidden;
+  }
+
+  .reader-window {
+    @apply relative h-full overflow-y-auto overscroll-contain;
+    /* Room for the scrollbar on both sides, or the sheet would be off to the left of its watermark. */
+    scrollbar-gutter: stable both-edges;
+
+    @media (pointer: coarse) {
+      overflow: auto hidden;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+  }
+
+  .reader-sheet {
+    @apply mx-auto min-h-full max-w-3xl bg-panel p-6 sm:p-10 md:p-14;
+
+    /* A column for each page. The space between two is both pages' sides, which are wider on a tablet to keep lines short. */
+    @media (pointer: coarse) {
+      --side: max(1.5rem, (100vw - 42rem) / 2);
+      @apply h-full max-w-none px-(--side) pt-14 pb-10;
+      columns: calc(100vw - 2 * var(--side));
+      column-gap: calc(2 * var(--side));
+      column-fill: auto;
+    }
+  }
+
+  .reader-page {
+    @apply absolute top-0 h-px w-full snap-start snap-always;
+  }
+
   /* Only the way out of the colors on the page: to dark from light, and to light from dark. */
   .color-toggle {
     &[data-scheme="light"] [data-to="light"],

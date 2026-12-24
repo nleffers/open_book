@@ -96,7 +96,8 @@ RSpec.describe "Chapters", type: :request do
       status_for(users(:one), 1)
       expect(response.body).to include("The lamp had gone out twice that week.")
       expect(response.body).not_to include("no-copy")
-      expect(response.body).not_to include("print:hidden")
+      expect(response.body).not_to include("This chapter can't be printed.")
+      expect(Nokogiri::HTML5(response.body).at_css("article").ancestors(".print\\:hidden")).to be_empty
     end
   end
 

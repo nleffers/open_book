@@ -1,14 +1,15 @@
 <%# Marks a chapter's sheet as seen by someone: a reader's pseudonym, or "Support". The marks are fixed to the window, so they don't
     move while the text scrolls past, and clip-path cuts them off at the sheet's edges. The pattern repeats one tile, made wide
-    enough for the mark, with a second row that's half a tile along. %>
+    enough for the mark, with a second row that's half a tile along. A page with two of these gives the second an id of its own. %>
+<% id = local_assigns.fetch(:id, "watermark") %>
 <% width = mark.length * 11 + 110 %>
 <div class="absolute inset-0 [clip-path:inset(0)] pointer-events-none select-none" aria-hidden="true">
   <svg class="fixed inset-0 size-full fill-soft/15 font-sans text-xl">
-    <pattern id="watermark" width="<%= width %>" height="150" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+    <pattern id="<%= id %>" width="<%= width %>" height="150" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
       <text x="0" y="30"><%= mark %></text>
       <text x="<%= width / 2 %>" y="105"><%= mark %></text>
       <text x="<%= -width / 2 %>" y="105"><%= mark %></text>
     </pattern>
-    <rect width="100%" height="100%" fill="url(#watermark)" />
+    <rect width="100%" height="100%" fill="url(#<%= id %>)" />
   </svg>
 </div>
