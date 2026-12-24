@@ -27,6 +27,8 @@ export default class extends Controller {
 
   show(size) {
     document.body.dataset.textSize = size
+    // The books on the shelf animate any change, which is only meant for pulling one out.
+    document.getAnimations().forEach((animation) => animation.finish())
     this.buttonTargets.forEach((button) => button.setAttribute("aria-pressed", button.dataset.size === size))
     // Turbo's copies of earlier pages, for the Back button, still have the old size.
     window.Turbo.cache.clear()
