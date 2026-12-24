@@ -2,7 +2,7 @@
 class ProfilesController < ApplicationController
   before_action :set_user
   # Each try can guess at the current password, or send an email.
-  rate_limit to: 10, within: 3.minutes, only: %i[ update destroy ], with: -> { redirect_to profile_path, alert: "Try again later." }
+  rate_limit to: 10, within: 3.minutes, only: %i[ update destroy ], if: :gives_password?, with: -> { redirect_to profile_path, alert: "Try again later." }
 
   def show
   end
@@ -15,7 +15,11 @@ class ProfilesController < ApplicationController
       EmailAddressesMailer.confirm(@user).deliver_later if user_params[:unconfirmed_email_address].present?
       # Everywhere but here.
       @user.sessions.where.not(id: Current.session.id).destroy_all if @user.saved_change_to_password_digest?
-      redirect_to profile_path, notice: "Saved your profile."
+      respond_to do |format|
+        format.html { redirect_to profile_path, notice: "Saved your profile." }
+        # The header's light and dark toggle, which stays on the page it's on.
+        format.json { head :no_content }
+      end
     else
       render :edit, status: :unprocessable_content
     end
@@ -34,6 +38,11 @@ class ProfilesController < ApplicationController
   end
 
   private
+    # Nothing that needs the current password is saved without it, and no email is sent.
+    def gives_password?
+      params[:user].try(:key?, :password_challenge)
+    end
+
     # Not Current.user itself, because the header shows its name, even one that's just been refused.
     def set_user
       @user = User.find(Current.user.id)

@@ -141,6 +141,26 @@
     @apply relative rounded-md border border-line bg-panel p-6 sm:p-10 md:p-14;
   }
 
+  /* Only the way out of the colors on the page: to dark from light, and to light from dark. */
+  .color-toggle {
+    &[data-scheme="light"] [data-to="light"],
+    &[data-scheme="dark"] [data-to="dark"] {
+      display: none;
+    }
+
+    @media (prefers-color-scheme: light) {
+      &[data-scheme="light dark"] [data-to="light"] {
+        display: none;
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      &[data-scheme="light dark"] [data-to="dark"] {
+        display: none;
+      }
+    }
+  }
+
   /* The numbers for chapters and for pages of a list. */
   .page-number {
     @apply block min-w-8 rounded-sm sm:min-w-9 bg-quiet px-2 py-1 text-center not-aria-[current=page]:hover:bg-quiet-hover aria-[current=page]:bg-accent aria-[current=page]:text-on-accent;

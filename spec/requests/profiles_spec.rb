@@ -54,6 +54,23 @@ RSpec.describe "The profile page", type: :request do
       end
     end
 
+    it "are saved from the header without leaving the page" do
+      sign_in_as user
+      get root_path
+      expect(html.css("header .color-toggle form").map { |form| [ form["action"], form.at_css("button").text, form.at_css("input[name='user[color_scheme]']")["value"] ] })
+        .to eq([ [ "/profile", "Dark mode", "dark" ], [ "/profile", "Light mode", "light" ] ])
+      patch profile_path(format: :json), params: { user: { color_scheme: "dark" } }
+      expect(response).to have_http_status(:no_content)
+      expect(user.reload.color_scheme).to eq("dark")
+    end
+
+    it "can't be saved in the demo, so it has no toggle" do
+      user.update!(demo: true)
+      sign_in_as user
+      get root_path
+      expect(html.at_css(".color-toggle")).to be_nil
+    end
+
     it "can only be one of the three" do
       sign_in_as user
       patch profile_path, params: { user: { color_scheme: "pink" } }
@@ -224,6 +241,18 @@ RSpec.describe "The profile page", type: :request do
     end
   end
 
+  it "stops too many tries at the current password, but not changes that don't need it" do
+    sign_in_as user
+    allow(ProfilesController.cache_store).to receive(:increment).and_return(11)
+    patch profile_path, params: { user: { color_scheme: "dark" } }
+    expect(user.reload.color_scheme).to eq("dark")
+
+    patch profile_path, params: { user: { password: "a brand new long password", password_challenge: "a guess" } }
+    expect(flash[:alert]).to eq("Try again later.")
+    delete profile_path, params: { user: { password_challenge: "a guess" } }
+    expect(flash[:alert]).to eq("Try again later.")
+  end
+
   it "can be seen in the demo, but not changed" do
     user.update!(demo: true)
     sign_in_as user
@@ -240,7 +269,7 @@ RSpec.describe "The profile page", type: :request do
       get root_path
       expect(menu.at_css("summary").text.strip).to eq("Ben Two")
       expect(menu.at_css("a")["href"]).to eq("/profile")
-      expect(menu.at_css("button").text).to eq("Sign out")
+      expect(menu.css("button").last.text).to eq("Sign out")
       expect(html.at_css("header").text).not_to include("two@example.com")
     end
 
