@@ -79,6 +79,44 @@ RSpec.describe "The profile page", type: :request do
     end
   end
 
+  describe "text size" do
+    def text_size = html.at_css("body")["data-text-size"]
+
+    it "is normal until you choose another in the header, which every page then has" do
+      get new_session_path
+      expect(text_size).to eq("normal")
+
+      sign_in_as user
+      get root_path
+      expect(text_size).to eq("normal")
+      expect(html.css("header [data-controller=text-size] form").map { |form| [ form["action"], form.at_css("button")["aria-label"], form.at_css("input[name='user[text_size]']")["value"] ] })
+        .to eq([ [ "/profile", "Small", "small" ], [ "/profile", "Normal", "normal" ], [ "/profile", "Large", "large" ] ])
+
+      patch profile_path(format: :json), params: { user: { text_size: "large" } }
+      expect(response).to have_http_status(:no_content)
+      # The second one can be seen without signing in.
+      [ root_path, new_ticket_path ].each do |path|
+        get path
+        expect(text_size).to eq("large")
+        expect(html.css("header button[aria-pressed=true]").map { |button| button["aria-label"] }).to eq([ "Large" ])
+      end
+    end
+
+    it "can't be saved in the demo, so the header doesn't have it" do
+      user.update!(demo: true)
+      sign_in_as user
+      get root_path
+      expect(html.at_css("[data-controller=text-size]")).to be_nil
+    end
+
+    it "can only be one of the three" do
+      sign_in_as user
+      patch profile_path, params: { user: { text_size: "huge" } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(user.reload.text_size).to eq("normal")
+    end
+  end
+
   it "can't make you a support account, or change your email address without confirming the new one" do
     sign_in_as user
     patch profile_path, params: { user: { name: "Ben", support: "1", email_address: "new@example.com" } }
