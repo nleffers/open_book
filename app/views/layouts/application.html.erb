@@ -25,7 +25,8 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <%# On the body, because Turbo replaces it with each page's own, but keeps the first page's html tag. %>
+  <%= tag.body data: { text_size: authenticated? ? Current.user.text_size : "normal" } do %>
     <%# Keeps the bell's count up to date. %>
     <%= turbo_stream_from Current.user, :notifications, data: { page: request.request_id } if authenticated? %>
     <header>
@@ -64,5 +65,5 @@
 
       <%= yield %>
     </main>
-  </body>
+  <% end %>
 </html>

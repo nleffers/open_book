@@ -17,7 +17,7 @@ class ProfilesController < ApplicationController
       @user.sessions.where.not(id: Current.session.id).destroy_all if @user.saved_change_to_password_digest?
       respond_to do |format|
         format.html { redirect_to profile_path, notice: "Saved your profile." }
-        # The header's light and dark toggle, which stays on the page it's on.
+        # The header's light and dark toggle and text sizes, which stay on the page they're on.
         format.json { head :no_content }
       end
     else
@@ -49,7 +49,7 @@ class ProfilesController < ApplicationController
     end
 
     def user_params
-      attributes = params.expect(user: [ :name, :pen_name, :email_notifications, :in_app_notifications, :color_scheme,
+      attributes = params.expect(user: [ :name, :pen_name, :email_notifications, :in_app_notifications, :color_scheme, :text_size,
         :unconfirmed_email_address, :password, :password_confirmation, :password_challenge ])
       # Changing how you sign in needs the current password. Without this, leaving the field out would skip the check.
       attributes[:password_challenge] ||= "" if attributes.key?(:unconfirmed_email_address) || attributes.key?(:password)

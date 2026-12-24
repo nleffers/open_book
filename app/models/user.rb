@@ -26,6 +26,10 @@ class User < ApplicationRecord
   COLOR_SCHEMES = [ "light dark", "light", "dark" ]
   validates :color_scheme, inclusion: { in: COLOR_SCHEMES }
 
+  # application.css says how big each one is.
+  TEXT_SIZES = %w[ small normal large ]
+  validates :text_size, inclusion: { in: TEXT_SIZES }
+
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :name, presence: true
 

@@ -1,0 +1,11 @@
+<%# Three A's, from small to large, with the current size marked. %>
+<div class="px-4 py-2" role="group" aria-labelledby="text_size" data-controller="text-size">
+  <p id="text_size">Text size</p>
+  <div class="mt-1 grid grid-cols-3 gap-1">
+    <% { "small" => "text-xs", "normal" => "text-base", "large" => "text-xl" }.each do |size, text| %>
+      <%= button_to "A", profile_path, method: :patch, params: { user: { text_size: size } }, form: { data: { action: "text-size#save" } },
+            data: { text_size_target: "button", size: }, aria: { label: size.capitalize, pressed: Current.user.text_size == size },
+            class: "h-8 w-full rounded-sm #{text} hover:bg-quiet aria-pressed:bg-accent aria-pressed:text-on-accent cursor-pointer" %>
+    <% end %>
+  </div>
+</div>

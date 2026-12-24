@@ -70,6 +70,15 @@
 }
 
 @layer base {
+  /* The size someone chose in the header's menu. Everything is sized in rem, so it all follows this. Normal is the browser's own. */
+  :root:has(> [data-text-size="small"]) {
+    font-size: 87.5%;
+  }
+
+  :root:has(> [data-text-size="large"]) {
+    font-size: 125%;
+  }
+
   body {
     @apply bg-page text-ink;
   }
@@ -98,7 +107,7 @@
 
   [type="checkbox"],
   [type="radio"] {
-    @apply accent-accent;
+    @apply shrink-0 accent-accent;
   }
 }
 
