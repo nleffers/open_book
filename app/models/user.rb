@@ -22,6 +22,10 @@ class User < ApplicationRecord
   normalizes :unconfirmed_email_address, with: ->(e) { e.strip.downcase.presence }
   normalizes :name, :pen_name, with: ->(value) { value.strip.presence }
 
+  # What the layout's color-scheme tag says: whichever the device is set to, always light, or always dark.
+  COLOR_SCHEMES = [ "light dark", "light", "dark" ]
+  validates :color_scheme, inclusion: { in: COLOR_SCHEMES }
+
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :name, presence: true
 

@@ -40,7 +40,7 @@ class ProfilesController < ApplicationController
     end
 
     def user_params
-      attributes = params.expect(user: [ :name, :pen_name, :email_notifications, :in_app_notifications,
+      attributes = params.expect(user: [ :name, :pen_name, :email_notifications, :in_app_notifications, :color_scheme,
         :unconfirmed_email_address, :password, :password_confirmation, :password_challenge ])
       # Changing how you sign in needs the current password. Without this, leaving the field out would skip the check.
       attributes[:password_challenge] ||= "" if attributes.key?(:unconfirmed_email_address) || attributes.key?(:password)

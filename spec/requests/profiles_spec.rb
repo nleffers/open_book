@@ -33,6 +33,35 @@ RSpec.describe "The profile page", type: :request do
     expect(user.reload).to have_attributes(email_notifications: true, in_app_notifications: false)
   end
 
+  describe "colors" do
+    def color_scheme = html.at_css("meta[name=color-scheme]")["content"]
+
+    it "follow the device until you choose light or dark, on every page" do
+      get new_session_path
+      expect(color_scheme).to eq("light dark")
+
+      sign_in_as user
+      get profile_path
+      expect(color_scheme).to eq("light dark")
+      expect(html.at_css("input[type=radio][checked]")["value"]).to eq("light dark")
+
+      patch profile_path, params: { user: { color_scheme: "dark" } }
+      expect(response).to redirect_to(profile_path)
+      # The second one can be seen without signing in.
+      [ root_path, new_ticket_path ].each do |path|
+        get path
+        expect(color_scheme).to eq("dark")
+      end
+    end
+
+    it "can only be one of the three" do
+      sign_in_as user
+      patch profile_path, params: { user: { color_scheme: "pink" } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(user.reload.color_scheme).to eq("light dark")
+    end
+  end
+
   it "can't make you a support account, or change your email address without confirming the new one" do
     sign_in_as user
     patch profile_path, params: { user: { name: "Ben", support: "1", email_address: "new@example.com" } }
