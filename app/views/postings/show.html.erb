@@ -1,6 +1,6 @@
 <% content_for :title, [ @posting.title, @chapter.display_title, @project.title ].compact.join(", ") %>
 <%# Readers on Open Mic get its stream, for vote buttons that come back here. %>
-<%= turbo_stream_from @chapter, (@for_writer ? :writer : :open_mic), channel: CommentsChannel %>
+<%= turbo_stream_from @chapter, (@for_writer ? :writer : :open_mic), channel: CommentsChannel, data: { page: request.request_id } %>
 <div class="mx-auto max-w-3xl">
   <p><%= link_to "Open Mic", postings_path, class: "link" %></p>
 

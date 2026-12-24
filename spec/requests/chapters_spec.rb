@@ -67,6 +67,17 @@ RSpec.describe "Chapters", type: :request do
       expect(numbers.(5)).to eq(%w[ 1 2 3 4 5 6 7 … 12 ])
     end
 
+    it "gives each page its own live subscriptions, so leaving one can't end the next one's" do
+      pages = Array.new(2) do
+        status_for(users(:two), 1)
+        Nokogiri::HTML5(response.body).css("turbo-cable-stream-source").map { |source| source["data-page"] }
+      end
+      # Being removed, comments and the bell.
+      expect(pages.map(&:size)).to eq([ 3, 3 ])
+      expect(pages.map(&:uniq).flatten).to match([ be_present, be_present ])
+      expect(pages.first).not_to include(pages.last.first)
+    end
+
     it "names the project, its writer and the draft, and links to the project and the draft" do
       users(:one).update!(pen_name: "A. Keeper")
       status_for(users(:two), 1)

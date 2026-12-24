@@ -1,4 +1,6 @@
 <%# On each of a project's pages a reader can open, so removing them can take them off it. Turbo doesn't keep a copy of the
-    page either, or the Back button would bring it back. %>
-<%= turbo_stream_from readership %>
+    page either, or the Back button would bring it back.
+    data-page gives each page a subscription of its own, here and for the other live updates. If two pages in a row shared one, the
+    server could still be ending the first page's as the second starts, and end that too. %>
+<%= turbo_stream_from readership, data: { page: request.request_id } %>
 <% turbo_exempts_page_from_cache %>
