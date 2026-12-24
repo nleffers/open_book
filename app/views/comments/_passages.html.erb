@@ -1,28 +1,40 @@
 <%# A chapter's text and the comments on it, for the chapter's own page and Open Mic's, which passes its posting. The writer
     has no readership. A reader gets the copy guard. %>
 <% posting = local_assigns[:posting] %>
-<%# Comments stay hidden until someone hovers over (or taps) a highlighted passage, or selects some text. %>
-<div class="relative" data-controller="passage" data-passage-max-overlapping-value="<%= Comment::MAX_OVERLAPPING_PASSAGES %>" data-passage-viewer-value="<%= readership&.id %>"
-  data-action="selectionchange@document->passage#select keydown.esc@document->passage#close mousedown@document->passage#closeIfOutside">
+<%# Comments stay hidden until someone hovers over (or taps) a highlighted passage, or selects some text. The list of passages is for the
+    keyboard and screen readers, and passage_controller.js fills it in. %>
+<div class="group/chapter relative" data-controller="passage words" data-passage-max-overlapping-value="<%= Comment::MAX_OVERLAPPING_PASSAGES %>" data-passage-viewer-value="<%= readership&.id %>"
+  data-action="selectionchange@document->passage#select keydown.esc@document->passage#close mousedown@document->passage#closeIfOutside words:chosen->passage#chosen
+    turbo:submit-start->passage#sending turbo:before-stream-render@document->passage#keepFocus">
+  <ul class="sr-only" aria-label="Passages with comments" data-passage-target="passages"></ul>
+  <p class="sr-only" role="status" data-passage-target="status" data-words-target="status"></p>
   <%# It's cleaned when it's saved too. Doing it again here means this page is safe by itself. %>
   <% text = tag.article(
     sanitize(chapter.body_html, scrubber: ManuscriptHtml::Scrubber.new),
-    class: "mt-8 prose prose-lg prose-book max-w-none font-serif",
-    data: { passage_target: "text", action: "mousemove->passage#hover mouseleave->passage#closeSoon click->passage#tap" }
+    class: "mt-8 prose prose-lg prose-book max-w-none font-serif outline-offset-8",
+    tabindex: 0,
+    aria: { label: "Chapter text", describedby: "choosing_hint" },
+    data: { passage_target: "text", words_target: "text",
+      action: "mousemove->passage#hover mouseleave->passage#closeSoon click->passage#tap focus->words#start blur->words#stop mousedown->words#stop keydown->words#press" }
   ) %>
   <%= readership ? render("chapters/protected") { text } : text %>
+
+  <p id="choosing_hint" class="hidden group-has-data-choosing/chapter:block fixed bottom-4 left-1/2 z-10 w-max max-w-[90vw] -translate-x-1/2 rounded-md border border-line bg-raised px-4 py-2 text-sm shadow-lg">
+    Arrow keys choose words. Hold Shift to add more, and press Enter to comment.
+  </p>
 
   <%# Every comment on the chapter, for the box to show the ones on a passage. New ones are added here live. %>
   <ul id="comments" hidden>
     <%= render comments, for_writer: readership.nil?, viewer: readership, posting: posting %>
   </ul>
 
-  <div class="absolute z-10 w-80 max-w-full flex flex-col rounded-md border border-line bg-raised shadow-lg text-sm" role="dialog" aria-label="Comments"
-    data-passage-target="box" data-action="mouseenter->passage#keepOpen mouseleave->passage#closeSoon" hidden>
-    <ol class="max-h-64 overflow-y-auto px-3 border-b border-line empty:hidden" data-passage-target="list"></ol>
+  <div class="absolute z-10 w-80 max-w-full flex flex-col rounded-md border border-line bg-raised shadow-lg text-sm" role="dialog" aria-label="Comments" tabindex="-1"
+    data-passage-target="box" data-action="mouseenter->passage#keepOpen mouseleave->passage#closeSoon keydown->passage#leave" hidden>
+    <%# In reach of the keyboard, so a long list can be scrolled. %>
+    <ol tabindex="0" class="max-h-64 overflow-y-auto px-3 border-b border-line empty:hidden" data-passage-target="list"></ol>
 
     <p class="p-3 text-soft" data-passage-target="full" hidden>
-      Too many comments overlap here. Hover over a highlighted passage to add to its comments.
+      Too many comments overlap here. Open a highlighted passage to add to its comments.
     </p>
 
     <%= render "comments/form", comment: Comment.new, url: url %>

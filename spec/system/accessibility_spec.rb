@@ -52,6 +52,13 @@ RSpec.describe "Accessibility", type: :system do
     expect(page).to have_css("[role=dialog] li")
   end
 
+  def choose_words
+    page.execute_script("document.querySelector('[data-passage-target=passages] li:last-child button').focus()")
+    press :tab
+    2.times { press :arrow_right }
+    expect(page).to have_text("Arrow keys choose words.")
+  end
+
   def comment_with_a_vote
     comment = opening.comments.create!(readership: nil, body: "Wait and see", start_offset: 4, end_offset: 8)
     comment.votes.create!(readership: readerships(:reader), agree: true)
@@ -140,6 +147,13 @@ RSpec.describe "Accessibility", type: :system do
       open_box
       find("[role=dialog] summary", text: "Edit").click
       expect(page).to have_css("[role=dialog] li textarea:focus")
+      expect_accessible
+      12.times { opening.comments.create!(readership: readerships(:reader), body: "And again", start_offset: 4, end_offset: 8) }
+      visit current_path
+      choose_words
+      expect_accessible
+      press :enter
+      expect(page).to have_css("[role=dialog] textarea:focus")
       expect_accessible
       expect_accessible posting_path(posting)
       expect_accessible notifications_path

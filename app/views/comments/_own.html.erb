@@ -6,7 +6,7 @@
     <summary class="inline-block rounded-md border border-line px-2 py-0.5 cursor-pointer">Edit</summary>
     <%= form_with model: comment, url: url, class: "mt-2 text-sm" do |form| %>
       <% if comment.errors.any? %>
-        <p class="mb-2 text-danger"><%= comment.errors.full_messages.to_sentence %></p>
+        <p class="mb-2 text-danger" role="alert"><%= comment.errors.full_messages.to_sentence %></p>
       <% end %>
       <%# There's one of these for each comment, so the field is inside its label instead of sharing an id with the others. %>
       <label>

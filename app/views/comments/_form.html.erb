@@ -1,12 +1,12 @@
 <div id="comment_form">
   <%= form_with model: comment, url: url, class: "p-3", data: { passage_target: "form" } do |form| %>
     <% if comment.errors.any? %>
-      <p class="mb-2 text-danger"><%= comment.errors.full_messages.to_sentence %></p>
+      <p id="comment_error" class="mb-2 text-danger" role="alert"><%= comment.errors.full_messages.to_sentence %></p>
     <% end %>
     <%= form.hidden_field :start_offset, data: { passage_target: "startOffset" } %>
     <%= form.hidden_field :end_offset, data: { passage_target: "endOffset" } %>
     <%= form.label :body, "Add a comment", class: "sr-only" %>
-    <%= form.textarea :body, rows: 2, required: true, placeholder: "Add a comment", data: { passage_target: "body" }, class: "field px-2 py-1.5 shadow-none" %>
+    <%= form.textarea :body, rows: 2, required: true, placeholder: "Add a comment", aria: { describedby: ("comment_error" if comment.errors.any?) }, data: { passage_target: "body" }, class: "field px-2 py-1.5 shadow-none" %>
     <%= form.submit "Comment", class: "btn btn-primary px-3 py-1.5 mt-2" %>
   <% end %>
 </div>
