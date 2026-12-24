@@ -29,7 +29,7 @@
               <% end %>
               on <q class="italic"><%= text[comment.start_offset...comment.end_offset] %></q>
             </p>
-            <p class="mt-1 whitespace-pre-line"><%= comment.body %></p>
+            <%= render (comment.deleted? ? "comments/deleted" : "comments/body"), comment: comment %>
             <% agreed, disagreed = comment.votes.sort_by(&:created_at).partition(&:agree) %>
             <% { "agree" => agreed, "disagree" => disagreed }.each do |label, votes| %>
               <% if votes.any? %>

@@ -60,6 +60,14 @@ RSpec.describe "Votes", type: :request do
     expect(response).to have_http_status(:bad_request)
   end
 
+  it "doesn't let a reader vote on a deleted comment" do
+    chapters(:opening).comments.create!(readership: readerships(:reader), body: "Why twice?", start_offset: 4, end_offset: 8)
+    comment.remove!
+    sign_in_as users(:two)
+    expect { vote_on comment, true }.not_to change(Vote, :count)
+    expect(response).to have_http_status(:not_found)
+  end
+
   it "only finds a comment through its own chapter" do
     sign_in_as users(:two)
     patch project_draft_chapter_comment_vote_path(novel, 1, chapters(:storm).position, comment), params: { vote: { agree: true } }

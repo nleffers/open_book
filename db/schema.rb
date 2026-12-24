@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_063804) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_002505) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -81,6 +81,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_063804) do
     t.integer "end_offset", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "deleted_at"
     t.index ["chapter_id"], name: "index_comments_on_chapter_id"
     t.index ["readership_id"], name: "index_comments_on_readership_id"
   end

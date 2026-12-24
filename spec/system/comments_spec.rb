@@ -297,6 +297,113 @@ RSpec.describe "Commenting on a passage", type: :system do
     expect(box.find("li", text: "And why that week?")).to have_no_button("Agree")
   end
 
+  describe "editing and deleting" do
+    def comment_in_box(text) = box.find("li", text:)
+
+    it "lets a reader edit their own comment, and the writer's open box shows it live" do
+      comment_on 4, 8, "Why twice?"
+      comment_on 4, 8, "Wait and see", readership: nil
+      Capybara.using_session(:writer) do
+        sign_in_as users(:one)
+        open opening
+        select_text "lamp"
+        expect(comment_in_box("Why twice?")).to have_no_button("Delete")
+        expect(comment_in_box("Wait and see")).to have_button("Delete")
+      end
+
+      sign_in_as users(:two)
+      open opening
+      select_text "lamp"
+      expect(comment_in_box("Wait and see")).to have_no_button("Delete")
+      expect(comment_in_box("Wait and see")).to have_no_css("summary")
+      comment_in_box("Why twice?").find("summary", text: "Edit").click
+      expect(box).to have_no_css("p", text: "Why twice?")
+      fill_in "Edit your comment", with: "Why three times?"
+      click_on "Save"
+      expect(comment_in_box("Why three times?")).to have_text("(edited)")
+      expect(box).to have_no_field("Edit your comment")
+
+      Capybara.using_session(:writer) do
+        expect(comment_in_box("Why three times?")).to have_text("(edited)")
+        expect(box).to have_no_text("Why twice?")
+        expect(comment_in_box("Why three times?")).to have_no_button("Delete")
+      end
+    end
+
+    it "scrolls the edit form into view, with the cursor in it" do
+      3.times { comment_on 4, 8, "Wait and see", readership: nil }
+      comment_on 4, 8, "Why twice?"
+      sign_in_as users(:two)
+      open opening
+      select_text "lamp"
+      box.find("summary", text: "Edit").click
+      expect(box).to have_css("li textarea:focus")
+      list, save = [ "[role=dialog] ol", "[role=dialog] li input[value=Save]" ].map do |css|
+        page.evaluate_script("document.querySelector(arguments[0]).getBoundingClientRect().bottom", css)
+      end
+      expect(save).to be <= list
+    end
+
+    it "keeps the box where it is while the edit form is open" do
+      comment_on 4, 8, "Why twice?"
+      comment_on 24, 29, "Which week?"
+      sign_in_as users(:two)
+      open opening
+      hover_over "lamp"
+      box.find("summary", text: "Edit").click
+      fill_in "Edit your comment", with: "Half written"
+      hover_over "twice"
+      move_off_passages
+      sleep 0.5
+      expect(box).to have_field("Edit your comment", with: "Half written")
+    end
+
+    it "leaves a note for everyone, then nothing at all once every comment on the words is deleted" do
+      comment_on 4, 8, "Why twice?"
+      comment_on 4, 8, "Wait and see", readership: nil
+      Capybara.using_session(:writer) do
+        sign_in_as users(:one)
+        open opening
+        select_text "lamp"
+        expect(box).to have_css("li", count: 2)
+      end
+
+      sign_in_as users(:two)
+      open opening
+      select_text "lamp"
+      dismiss_confirm(/Delete this comment\?/) { click_button "Delete" }
+      expect(box).to have_text("Why twice?")
+      accept_confirm { click_button "Delete" }
+      expect(comment_in_box("Quiet Heron")).to have_text("This comment was deleted by the commenter.")
+      expect(comment_in_box("Quiet Heron")).to have_no_button
+
+      Capybara.using_session(:writer) do
+        expect(comment_in_box("Quiet Heron")).to have_text("This comment was deleted by the commenter.")
+        expect(box).to have_no_text("Why twice?")
+        accept_confirm { click_button "Delete" }
+        expect(page).to have_box_closed
+        expect(page).to have_no_css("#comments li", visible: :all)
+        expect(highlights.values).to all(be_empty)
+      end
+
+      expect(page).to have_box_closed
+      expect(highlights.values).to all(be_empty)
+    end
+
+    it "keeps the box open for someone who's typing when the last comment goes" do
+      comment = comment_on 4, 8, "Why twice?"
+      sign_in_as users(:two)
+      open opening
+      select_text "lamp"
+      fill_in "comment[body]", with: "Because"
+      comment.remove!
+      expect(box).to have_no_css("li")
+      click_on "Comment"
+      expect(box).to have_css("li", text: "Because")
+      expect(highlights["comment-1"]).to eq([ "lamp" ])
+    end
+  end
+
   it "lets anyone comment on a chapter on Open Mic, without offering them Agree or Disagree on their own comment" do
     comment_on 4, 8, "Why twice?"
     posting = Posting.create!(chapter: opening)

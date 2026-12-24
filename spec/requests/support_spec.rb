@@ -125,5 +125,18 @@ RSpec.describe "Support", type: :request do
         "Quiet Heron (two@example.com) on “lamp”", "#{open_mic.pseudonym} (four@example.com, from Open Mic) on “The”"
       ].map { _1.delete("“”") })
     end
+
+    it "shows that a comment was edited, and only the note for a deleted one" do
+      edited = chapters(:opening).comments.create!(readership: readerships(:reader), body: "Why twice?", start_offset: 4, end_offset: 8)
+      edited.update!(body: "Why three times?")
+      chapters(:opening).comments.create!(readership: nil, body: "Wait and see", start_offset: 4, end_offset: 8).remove!
+
+      allow_support
+      sign_in_as support
+      get chapter_path
+      expect(html.css("#comments li").map { _1.text.squish }).to match([
+        a_string_ending_with("Why three times? (edited)"), a_string_ending_with("This comment was deleted by the commenter.")
+      ])
+    end
   end
 end

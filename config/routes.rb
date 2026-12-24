@@ -22,7 +22,7 @@ Rails.application.routes.draw do
       # The writer telling readers about chapters they can now see.
       resources :notifications, only: :create, controller: "draft_notifications"
       resources :chapters, only: :show, param: :position do
-        resources :comments, only: :create do
+        resources :comments, only: %i[ create update destroy ] do
           resource :vote, only: %i[ update destroy ]
         end
         # The writer putting this chapter on Open Mic, or taking it off.
@@ -38,7 +38,7 @@ Rails.application.routes.draw do
 
   # Open Mic: chapters shared with everyone signed in, such as /open_mic/1, and comments and votes on them.
   resources :postings, path: "open_mic", only: %i[ index show ] do
-    resources :comments, only: :create do
+    resources :comments, only: %i[ create update destroy ] do
       resource :vote, only: %i[ update destroy ]
     end
   end

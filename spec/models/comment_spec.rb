@@ -59,7 +59,45 @@ RSpec.describe Comment, type: :model do
     end
   end
 
+  it "is edited once its text has changed" do
+    comment = comment_on(4, 8).tap(&:save!)
+    expect(comment.reload).not_to be_edited
+    comment.update!(body: "Lovely!")
+    expect(comment.reload).to be_edited
+  end
+
+  describe "#remove!" do
+    let(:comment) { comment_on(4, 8, body: "Too harsh").tap(&:save!) }
+
+    it "erases what it said and its votes, and leaves a note under the same name while others are on the passage" do
+      other = comment_on(4, 8, readership: nil).tap(&:save!)
+      comment.votes.create!(readership: Posting.create!(chapter:).readership_for(users(:four)), agree: true)
+
+      comment.remove!
+      expect(comment.reload).to have_attributes(body: "", deleted?: true, edited?: false, readership: readerships(:reader))
+      expect(comment.votes).to be_empty
+      expect(chapter.comments.undeleted).to eq([ other ])
+    end
+
+    it "takes the notes too once nothing else is left on the passage, and leaves other passages alone" do
+      other = comment_on(4, 8, readership: nil).tap(&:save!)
+      elsewhere = comment_on(4, 9).tap(&:save!)
+      comment.remove!
+      expect { other.remove! }.to change(described_class, :count).from(3).to(1)
+      expect(chapter.comments).to eq([ elsewhere ])
+    end
+
+    it "makes room for another passage" do
+      comment
+      [ [ 0, 30 ], [ 4, 20 ] ].each { |from, to| comment_on(from, to).save! }
+      expect { comment.remove! }.to change { comment_on(5, 7).valid? }.from(false).to(true)
+    end
+  end
+
   describe "live updates" do
+    # What's been broadcast is kept from one example to the next.
+    before { ActionCable.server.pubsub.clear }
+
     def broadcast_to(audience)
       ActionCable.server.pubsub.broadcasts(Turbo::StreamsChannel.send(:stream_name_from, [ chapter, audience ])).join
     end
@@ -82,6 +120,41 @@ RSpec.describe Comment, type: :model do
       expect(broadcast_to(:open_mic)).not_to include("@example.com")
       expect(broadcast_to(:writer)).to include("From Open Mic")
       expect(broadcast_to(:writer)).not_to include("four@example.com")
+    end
+
+    describe "of a comment that's already there" do
+      let!(:comment) { comment_on(4, 8, body: "Too harsh").tap(&:save!) }
+      let(:audiences) { %i[ writer readers open_mic ] }
+
+      before { Posting.create!(chapter:) }
+
+      it "sends an edit to every page, without the buttons, which are different for each person" do
+        perform_enqueued_jobs { comment.update!(body: "Kinder") }
+        audiences.each do |audience|
+          expect(broadcast_to(audience)).to include("Kinder", "(edited)", %(targets=\\".body_comment_#{comment.id}\\"))
+          expect(broadcast_to(audience)).not_to include("Save")
+        end
+      end
+
+      it "sends the note when it's deleted and others are on the passage" do
+        comment_on(4, 8, readership: nil).save!
+        perform_enqueued_jobs(only: Turbo::Streams::ActionBroadcastJob) { comment.remove! }
+        audiences.each do |audience|
+          expect(broadcast_to(audience)).to include("This comment was deleted by the commenter.", %(targets=\\".content_comment_#{comment.id}\\"))
+        end
+      end
+
+      it "takes it off every page when nothing else is on the passage" do
+        comment.remove!
+        audiences.each do |audience|
+          expect(broadcast_to(audience)).to include("remove", %(targets=\\".comment_#{comment.id}\\"))
+        end
+      end
+
+      it "sends nothing when its project is deleted" do
+        projects(:novel).destroy!
+        audiences.each { |audience| expect(broadcast_to(audience)).to be_empty }
+      end
     end
   end
 
