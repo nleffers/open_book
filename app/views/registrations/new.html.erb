@@ -8,29 +8,29 @@
   <%= form_with model: @user, url: registration_path, class: "contents" do |form| %>
     <div class="my-5">
       <%= form.label :name %>
-      <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+      <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", class: "field mt-2" %>
     </div>
 
     <div class="my-5">
       <%= form.label :pen_name, "Pen name (optional)" %>
-      <%= form.text_field :pen_name, autocomplete: "off", aria: { describedby: "pen_name_hint" }, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+      <%= form.text_field :pen_name, autocomplete: "off", aria: { describedby: "pen_name_hint" }, class: "field mt-2" %>
       <p id="pen_name_hint" class="mt-1 text-sm text-gray-500">The name shown on your projects. Without one, it's your name. Readers never see your email address.</p>
     </div>
 
     <div class="my-5">
       <%= form.label :email_address %>
-      <%= form.email_field :email_address, required: true, autocomplete: "username", class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+      <%= form.email_field :email_address, required: true, autocomplete: "username", class: "field mt-2" %>
     </div>
 
     <div class="my-5">
       <%= form.label :password %>
-      <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 15, maxlength: 72, aria: { describedby: "password_hint" }, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+      <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 15, maxlength: 72, aria: { describedby: "password_hint" }, class: "field mt-2" %>
       <p id="password_hint" class="mt-1 text-sm text-gray-500">At least 15 characters. A few words together work well. Passwords found in known data breaches aren't accepted.</p>
     </div>
 
     <div class="my-5">
       <%= form.label :password_confirmation, "Confirm password" %>
-      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, class: "field mt-2" %>
     </div>
 
     <div class="my-5 flex items-center gap-2">
@@ -40,7 +40,7 @@
 
     <div class="col-span-6 sm:flex sm:items-center sm:gap-4">
       <div class="inline">
-        <%= form.submit "Sign up", class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
+        <%= form.submit "Sign up", class: "btn btn-primary w-full sm:w-auto text-center" %>
       </div>
 
       <div class="mt-4 text-sm text-gray-500 sm:mt-0">

@@ -19,7 +19,7 @@
       <div class="<%= dom_id(comment, :body) %> group-has-[details[open]]/comment:hidden"><%= render "comments/body", comment: comment %></div>
       <%# The writer sees the votes; a reader sees their own buttons. Broadcasts have no viewer, and a new comment has no votes yet. %>
       <% if for_writer %>
-        <div class="<%= dom_id(comment, :votes) %>"><%= render "comments/votes", comment: comment %></div>
+        <div class="<%= dom_id(comment, :votes) %> text-xs"><%= render "comments/votes", comment: comment %></div>
       <% else %>
         <% viewer = local_assigns[:viewer] %>
         <div class="<%= dom_id(comment, :vote) %>" data-vote-buttons><%= render "comments/vote", comment: comment, vote: viewer && comment.votes.find { |vote| vote.readership_id == viewer.id }, posting: local_assigns[:posting] %></div>

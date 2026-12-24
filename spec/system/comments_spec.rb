@@ -132,6 +132,17 @@ RSpec.describe "Commenting on a passage", type: :system do
     expect(highlights["comment-1"]).to eq([ selected ])
   end
 
+  it "has the same text as Chapter#text, whatever a chapter's formatting, so support sees the right passage" do
+    chapter = drafts(:first).chapters.create!(position: 3, viewable: true, title: "Third", body_html: <<~HTML)
+      <h2>Salt &amp; oil</h2><p>The&nbsp;<em>keeper</em><sup><a href="#fn1" id="fnref1">1</a></sup> climbed.<br>“Up.”</p>
+      <blockquote><p>One</p><ul><li>two <strong>three</strong></li></ul></blockquote><pre>
+      kept   spaces</pre><table><tr><td>a</td><td>b</td></tr></table><hr><p>Un<b>closed<p>end
+    HTML
+    sign_in_as users(:two)
+    open chapter
+    expect(page.evaluate_script("document.querySelector('article').textContent").strip).to eq(chapter.text.strip)
+  end
+
   it "shows a new comment to everyone on the chapter without reloading, with the right name for each" do
     Capybara.using_session(:writer) do
       sign_in_as users(:one)

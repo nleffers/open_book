@@ -14,7 +14,10 @@ class Support::UsersController < Support::BaseController
   def show
     @user = User.find(params[:id])
     @access_requests = @user.access_requests.includes(:support_user).reverse
-    if @user.support_can_see?
+    @active_request = @user.access_requests.active.last
+    @pending_request = @user.access_requests.pending.last
+
+    if @active_request
       @projects = @user.projects.order(:title)
       @series = @user.series.order(:title)
     end

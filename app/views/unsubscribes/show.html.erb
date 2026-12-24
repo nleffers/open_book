@@ -5,7 +5,7 @@
 
   <% if @readership.emails? %>
     <p class="mt-8">Stop emails about new drafts and chapters of <%= @readership.project.title %>?</p>
-    <%= button_to "Turn off these emails", unsubscribe_path(params[:token]), method: :patch, class: "mt-4 rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+    <%= button_to "Turn off these emails", unsubscribe_path(params[:token]), method: :patch, class: "btn btn-primary mt-4" %>
   <% else %>
     <p class="mt-8">You won't get emails about new drafts and chapters of <%= @readership.project.title %>. You can turn them back on from the project's page.</p>
   <% end %>

@@ -83,6 +83,7 @@ RSpec.describe "Projects", type: :request do
       expect { post projects_path, params: { project: { title: "", description: "", series_id: "" } } }.not_to change(Project, :count)
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Title can&#39;t be blank")
+      expect(Nokogiri::HTML5(response.body).css("#project_series_id option").map(&:text)).to eq([ "Not in a series", "The Salt Road" ])
     end
 
     it "can't be given to another writer" do

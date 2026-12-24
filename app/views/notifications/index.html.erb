@@ -9,8 +9,8 @@
         <li class="py-3 border-b border-gray-100 flex flex-wrap items-center gap-2">
           <span class="font-semibold"><%= invitation.message %></span>
           <span class="text-sm text-gray-500"><%= time_ago_in_words(invitation.updated_at) %> ago</span>
-          <%= button_to "Accept", invitation_acceptance_path(invitation.generate_token_for(:acceptance)), aria: { label: "Accept the invite to read #{invitation.project.title}" }, class: "rounded-md px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium cursor-pointer" %>
-          <%= button_to "Decline", project_invitation_path(invitation.project, invitation), method: :delete, aria: { label: "Decline the invite to read #{invitation.project.title}" }, class: "rounded-md px-3 py-1 bg-gray-100 hover:bg-gray-200 text-sm font-medium cursor-pointer" %>
+          <%= button_to "Accept", invitation_acceptance_path(invitation.generate_token_for(:acceptance)), aria: { label: "Accept the invite to read #{invitation.project.title}" }, class: "btn btn-primary btn-sm" %>
+          <%= button_to "Decline", project_invitation_path(invitation.project, invitation), method: :delete, aria: { label: "Decline the invite to read #{invitation.project.title}" }, class: "btn btn-secondary btn-sm" %>
         </li>
       <% end %>
     </ul>
