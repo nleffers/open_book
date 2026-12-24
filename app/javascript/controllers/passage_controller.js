@@ -1,12 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Highlights the passages that have comments, and shows a passage's comments in a box when someone hovers over it
-// (or taps it on a phone), or selects some text to comment on.
+// (or taps it on a phone), or selects some text to comment on. With the keyboard, each passage has a button that only
+// screen readers can see, and words_controller.js selects text.
 //
 // A passage is a start and end position, counted in characters of the chapter's text. Comments on exactly the same
 // words share a passage, and so a box.
 export default class extends Controller {
-  static targets = [ "text", "comment", "box", "list", "full", "form", "startOffset", "endOffset", "body" ]
+  static targets = [ "text", "passages", "status", "comment", "box", "list", "full", "form", "startOffset", "endOffset", "body" ]
   // viewer is the reader's readership id, and empty for the writer.
   static values = { maxOverlapping: Number, viewer: String }
 
@@ -18,6 +19,8 @@ export default class extends Controller {
   // Stimulus connects targets before it calls connect(), so everything they need is made here.
   initialize() {
     this.passages = new Map()
+    // Turbo's copy of the page, for the Back button, has the buttons in it already.
+    this.passagesTarget.replaceChildren()
     this.supported = "highlights" in CSS
     if (!this.supported) return
 
@@ -64,9 +67,11 @@ export default class extends Controller {
 
       this.passages.set(key, passage)
       this.paint()
+      this.addButton(passage)
     }
 
     passage.comments.push(element)
+    this.nameButton(passage)
     if (this.open === passage) this.addToList(element, { scroll: true })
   }
 
@@ -76,9 +81,11 @@ export default class extends Controller {
     if (!passage) return
 
     passage.comments = passage.comments.filter((comment) => comment !== element)
+    this.nameButton(passage)
     if (passage.comments.length === 0) {
       this.passages.delete(key)
       this.paint()
+      this.removeButton(passage)
       // Its comments were all deleted, so there's nothing left to show, unless someone is typing a new one.
       if (this.open === passage && !this.bodyTarget.value) this.close()
     }
@@ -90,9 +97,8 @@ export default class extends Controller {
 
     this.layers.forEach((layer) => layer.clear())
     const layerEnds = this.layers.map(() => -1)
-    const passages = [ ...this.passages.values() ].sort((a, b) => a.start - b.start || b.end - a.end)
 
-    for (const passage of passages) {
+    for (const passage of this.passagesInOrder) {
       let index = layerEnds.findIndex((end) => end <= passage.start)
       if (index === -1) index = layerEnds.length - 1
       layerEnds[index] = passage.end
@@ -100,10 +106,64 @@ export default class extends Controller {
     }
   }
 
+  get passagesInOrder() {
+    return [ ...this.passages.values() ].sort((a, b) => a.start - b.start || b.end - a.end)
+  }
+
+  // The keyboard's way to a passage: a list of buttons, in the order of the text
+
+  addButton(passage) {
+    passage.button = document.createElement("button")
+    passage.button.type = "button"
+    passage.button.dataset.action = "focus->passage#point blur->passage#stopPointing click->passage#read"
+
+    const passages = this.passagesInOrder
+    const next = passages[passages.indexOf(passage) + 1]
+    const item = document.createElement("li")
+    item.append(passage.button)
+    this.passagesTarget.insertBefore(item, next ? next.button.parentElement : null)
+  }
+
+  nameButton({ button, range, comments }) {
+    const words = range.toString().replace(/\s+/g, " ")
+    button.textContent = `“${words.length > 80 ? `${words.slice(0, 80)}…` : words}”, ${comments.length} ${comments.length === 1 ? "comment" : "comments"}`
+  }
+
+  removeButton({ button }) {
+    const focused = button === document.activeElement
+    button.parentElement.remove()
+    if (focused) this.textTarget.focus({ preventScroll: true })
+  }
+
+  passageOf(button) {
+    return this.passagesInOrder.find((passage) => passage.button === button)
+  }
+
+  // The button can't be seen, so its passage shows where the keyboard is.
+  point({ currentTarget }) {
+    const { range } = this.passageOf(currentTarget)
+    const { top, bottom } = range.getBoundingClientRect()
+    if (top < 0 || bottom > innerHeight) scrollBy({ top: top - innerHeight / 3 })
+    if (this.supported) {
+      this.active.clear()
+      this.active.add(range)
+    }
+  }
+
+  stopPointing() {
+    if (!this.open && this.supported) this.active.clear()
+  }
+
+  read({ currentTarget }) {
+    this.show(this.passageOf(currentTarget), { pinned: true })
+    this.returnTo = currentTarget
+    this.boxTarget.focus({ preventScroll: true })
+  }
+
   // Hovering and tapping
 
   hover(event) {
-    if (this.editing) return
+    if (this.editing || this.slidUnderPointer(event)) return
     const passage = this.passageAt(event.clientX, event.clientY)
 
     if (passage) {
@@ -112,6 +172,11 @@ export default class extends Controller {
     } else if (this.open && !this.pinned && !this.pointerOnOpenPassage(event)) {
       this.closeSoon()
     }
+  }
+
+  // The keyboard scrolled the page, and the pointer hasn't moved.
+  slidUnderPointer({ isTrusted, movementX, movementY }) {
+    return isTrusted && movementX === 0 && movementY === 0
   }
 
   // Phones have no hover, so a tap does the same. A tap that ends a selection is left to select().
@@ -144,7 +209,16 @@ export default class extends Controller {
 
   select() {
     clearTimeout(this.selectTimer)
+    // Someone is still choosing words with the keyboard, and presses Enter when they're done.
+    if (this.textTarget.hasAttribute("data-choosing")) return
+
     this.selectTimer = setTimeout(() => this.selected(), this.constructor.SELECT_DELAY)
+  }
+
+  chosen() {
+    this.selected()
+    this.returnTo = this.textTarget
+    if (this.formTarget.hidden) this.boxTarget.focus({ preventScroll: true })
   }
 
   selected() {
@@ -192,6 +266,7 @@ export default class extends Controller {
     clearTimeout(this.closeTimer)
     this.open = passage
     this.pinned = pinned
+    this.returnTo = null
 
     this.listTarget.replaceChildren()
     passage.comments.forEach((comment) => this.addToList(comment))
@@ -220,7 +295,10 @@ export default class extends Controller {
     const own = copy.dataset.readershipId === this.viewerValue
     copy.querySelector(own ? "[data-vote-buttons]" : "[data-own-buttons]")?.remove()
     this.listTarget.append(copy)
-    if (scroll) this.listTarget.scrollTop = this.listTarget.scrollHeight
+    if (scroll) {
+      this.listTarget.scrollTop = this.listTarget.scrollHeight
+      this.statusTarget.textContent = `New comment from ${copy.querySelector("strong").textContent}`
+    }
   }
 
   // Above the passage or below it, whichever side has more room in the window, and kept inside the page's width. It only
@@ -271,16 +349,63 @@ export default class extends Controller {
 
   close() {
     clearTimeout(this.closeTimer)
+    const { returnTo } = this
+    const focusWasHere = document.activeElement === document.body || this.boxTarget.contains(document.activeElement)
     this.open = null
     this.pinned = false
+    this.returnTo = null
     this.boxTarget.hidden = true
+    this.statusTarget.textContent = ""
     if (this.supported) this.active.clear()
+
+    // Back to where the keyboard opened it from. The passage's button is gone if its comments are.
+    if (returnTo && focusWasHere) (returnTo.isConnected ? returnTo : this.textTarget).focus({ preventScroll: true })
+  }
+
+  // Tabbing out of the box closes it, so it doesn't cover what comes next.
+  leave({ key }) {
+    if (key !== "Tab") return
+
+    setTimeout(() => {
+      if (!this.open || this.boxTarget.contains(document.activeElement)) return
+      this.returnTo = null
+      this.close()
+    })
+  }
+
+  // Sending a form in the box replaces the button that was pressed. For someone using the keyboard, it goes to what took its
+  // place, or they'd be back at the top of the page.
+
+  sending({ detail: { formSubmission: { submitter } } }) {
+    this.sent = this.returnTo && { submitter, comment: submitter.closest("li"), label: submitter.closest("details") ? "Edit" : submitter.textContent }
+  }
+
+  keepFocus({ detail }) {
+    const { render } = detail
+    detail.render = async (stream) => {
+      await render(stream)
+      if (!this.sent || this.sent.submitter.isConnected) return
+
+      const { comment, label } = this.sent
+      this.sent = null
+      if (this.open) this.focusOn(comment, label)
+    }
+  }
+
+  focusOn(comment, label) {
+    if (!comment) return this.bodyTarget.focus()
+
+    const same = [ ...comment.querySelectorAll("button, summary") ].find((button) => button.textContent.trim() === label)
+    // A deleted comment has no buttons, only the note.
+    if (!same) comment.tabIndex = -1
+    ;(same || comment).focus()
   }
 
   // A click anywhere but the box or the open passage closes it.
   closeIfOutside(event) {
     if (!this.open || this.boxTarget.contains(event.target)) return
     if (this.pointerOnOpenPassage(event)) return
+    this.returnTo = null
     this.close()
   }
 
