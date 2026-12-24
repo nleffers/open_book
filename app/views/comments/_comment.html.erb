@@ -1,7 +1,7 @@
 <%# Also rendered for live updates, where nobody is signed in, so who's looking comes in as for_writer, and the page passes the reader as viewer.
     On Open Mic, posting is passed, for where the buttons go. %>
-<li id="<%= dom_id(comment) %>" class="<%= dom_id(comment) %> py-2 border-t border-gray-100 first:border-t-0" data-passage-target="comment" data-start-offset="<%= comment.start_offset %>" data-end-offset="<%= comment.end_offset %>" data-readership-id="<%= comment.readership_id %>">
-  <p class="text-gray-600">
+<li id="<%= dom_id(comment) %>" class="<%= dom_id(comment) %> py-2 border-t border-line first:border-t-0" data-passage-target="comment" data-start-offset="<%= comment.start_offset %>" data-end-offset="<%= comment.end_offset %>" data-readership-id="<%= comment.readership_id %>">
+  <p class="text-soft">
     <% if comment.readership %>
       <strong><%= comment.readership.pseudonym %></strong>
       <%# A reader from Open Mic is only their pseudonym, even to the writer. %>

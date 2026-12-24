@@ -1,7 +1,5 @@
-<%# Puts a reader off copying what's inside, and marks the page as theirs. It can't stop someone who's determined to. %>
+<%# Puts a reader off copying what's inside. It can't stop someone who's determined to. %>
 <div class="print:hidden" data-controller="no-copy" data-action="copy@document->no-copy#cancel contextmenu->no-copy#cancel">
   <%= yield %>
-
-  <%= render "chapters/watermark", mark: pseudonym %>
 </div>
 <p class="mt-8 hidden print:block">This chapter can't be printed.</p>

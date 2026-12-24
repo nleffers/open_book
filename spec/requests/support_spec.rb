@@ -119,7 +119,7 @@ RSpec.describe "Support", type: :request do
       allow_support
       sign_in_as support
       get chapter_path
-      expect(html.css("[aria-hidden=true] span").first.text).to eq("Support")
+      expect(html.at_css(".sheet > [aria-hidden=true] text").text).to eq("Support")
       expect(html.at_css("[data-controller=no-copy]")).to be_nil
       expect(html.css("#comments li > p:first-child").map { _1.text.squish }).to eq([
         "Quiet Heron (two@example.com) on “lamp”", "#{open_mic.pseudonym} (four@example.com, from Open Mic) on “The”"

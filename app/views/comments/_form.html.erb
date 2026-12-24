@@ -1,7 +1,7 @@
 <div id="comment_form">
   <%= form_with model: comment, url: url, class: "p-3", data: { passage_target: "form" } do |form| %>
     <% if comment.errors.any? %>
-      <p class="mb-2 text-red-600"><%= comment.errors.full_messages.to_sentence %></p>
+      <p class="mb-2 text-danger"><%= comment.errors.full_messages.to_sentence %></p>
     <% end %>
     <%= form.hidden_field :start_offset, data: { passage_target: "startOffset" } %>
     <%= form.hidden_field :end_offset, data: { passage_target: "endOffset" } %>

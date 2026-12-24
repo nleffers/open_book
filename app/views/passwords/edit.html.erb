@@ -1,12 +1,12 @@
-<div class="mx-auto md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">Update your password</h1>
+<div class="mx-auto max-w-2xl">
+  <h1>Update your password</h1>
 
   <%= render "shared/errors", record: @user, action: "your password from being changed" %>
 
   <%= form_with url: password_path(params[:token]), method: :put, class: "contents" do |form| %>
     <div class="my-5">
       <%= form.password_field :password, required: true, autocomplete: "new-password", placeholder: "Enter new password", minlength: 15, maxlength: 72, aria: { describedby: "password_hint" }, class: "field mt-2" %>
-      <p id="password_hint" class="mt-1 text-sm text-gray-500">At least 15 characters. A few words together work well. Passwords found in known data breaches aren't accepted.</p>
+      <p id="password_hint" class="mt-1 text-sm text-soft">At least 15 characters. A few words together work well. Passwords found in known data breaches aren't accepted.</p>
     </div>
 
     <div class="my-5">

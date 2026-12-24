@@ -1,21 +1,21 @@
 <% content_for :title, "Profile" %>
 
-<div class="mx-auto md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">Profile</h1>
+<div class="mx-auto max-w-2xl">
+  <h1>Profile</h1>
 
   <dl class="mt-8 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
-    <dt class="text-gray-600">Name</dt><dd><%= @user.name %></dd>
-    <dt class="text-gray-600">Pen name</dt><dd><%= @user.pen_name || "None" %></dd>
-    <dt class="text-gray-600">Email address</dt><dd><%= @user.email_address %></dd>
+    <dt class="text-soft">Name</dt><dd><%= @user.name %></dd>
+    <dt class="text-soft">Pen name</dt><dd><%= @user.pen_name || "None" %></dd>
+    <dt class="text-soft">Email address</dt><dd><%= @user.email_address %></dd>
   </dl>
   <% if @user.unconfirmed_email_address %>
-    <p class="mt-2 text-gray-600">To change it to <strong><%= @user.unconfirmed_email_address %></strong>, open the link we sent there.</p>
+    <p class="mt-2 text-soft">To change it to <strong><%= @user.unconfirmed_email_address %></strong>, open the link we sent there.</p>
   <% end %>
-  <p class="mt-4"><%= link_to "Edit profile", edit_profile_path, class: "text-gray-700 underline hover:no-underline" %></p>
+  <p class="mt-4"><%= link_to "Edit profile", edit_profile_path, class: "link" %></p>
 
   <section class="mt-8">
-    <h2 class="font-bold text-2xl">Notifications</h2>
-    <p class="mt-2 text-gray-600">About new drafts and chapters in the projects you read. You can also turn emails off for one project, on its page.</p>
+    <h2>Notifications</h2>
+    <p class="mt-2 text-soft">About new drafts and chapters in the projects you read. You can also turn emails off for one project, on its page.</p>
     <%= form_with model: @user, url: profile_path, class: "mt-4" do |form| %>
       <div class="flex items-center gap-2">
         <%= form.check_box :email_notifications, class: "h-4 w-4" %>

@@ -5,6 +5,6 @@
   <% { true => "Agree", false => "Disagree" }.each do |agree, label| %>
     <% chosen = vote&.agree == agree %>
     <%= button_to label, url, method: (chosen ? :delete : :patch), params: (chosen ? {} : { vote: { agree: agree } }), aria: { pressed: chosen },
-          class: "rounded-md border border-gray-300 px-2 py-0.5 text-xs cursor-pointer aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white" %>
+          class: "rounded-md border border-line px-2 py-0.5 text-xs cursor-pointer aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent" %>
   <% end %>
 </div>

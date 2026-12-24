@@ -1,64 +1,66 @@
 <% content_for :title, "#{@project.title}, draft #{@draft.number}" %>
 <%= render "readerships/live", readership: @readership if @readership %>
 
-<p><%= link_to @project.title, @project, class: "text-gray-700 underline hover:no-underline" %></p>
-<h1 class="font-bold text-4xl">Draft <%= @draft.number %></h1>
+<div class="mx-auto max-w-3xl">
+  <p><%= link_to @project.title, @project, class: "link" %></p>
+  <h1>Draft <%= @draft.number %></h1>
 
-<%# The writer's notes, for readers. In v1 they stand in for showing what changed between drafts. %>
-<% if @draft.notes.present? %>
-  <section class="mt-6">
-    <h2 class="font-bold text-xl">Notes</h2>
-    <p class="mt-2 text-gray-700 whitespace-pre-line"><%= @draft.notes %></p>
-  </section>
-<% end %>
-<% if @project.writer == Current.user && flash[:notify_readers] %>
-  <%# After saving made more chapters viewable. %>
-  <div class="mt-6 p-4 rounded-md bg-blue-50 flex flex-wrap items-center gap-4">
-    <p>Readers can see more of this draft now. Tell them?</p>
-    <%= button_to "Notify readers", project_draft_notifications_path(@project, @draft.number), params: { new_draft: flash[:notify_readers] == "new_draft" },
-          class: "btn btn-primary py-2" %>
-  </div>
-<% end %>
-<% if @project.writer == Current.user %>
-  <p class="mt-4"><%= link_to "Edit notes", edit_project_draft_path(@project, @draft.number), class: "text-gray-700 underline hover:no-underline" %></p>
-<% end %>
+  <%# The writer's notes, for readers. In v1 they stand in for showing what changed between drafts. %>
+  <% if @draft.notes.present? %>
+    <section class="mt-6">
+      <h2>Notes</h2>
+      <p class="mt-2 whitespace-pre-line"><%= @draft.notes %></p>
+    </section>
+  <% end %>
+  <% if @project.writer == Current.user && flash[:notify_readers] %>
+    <%# After saving made more chapters viewable. %>
+    <div class="mt-6 p-4 rounded-md bg-notice text-on-notice flex flex-wrap items-center gap-4">
+      <p>Readers can see more of this draft now. Tell them?</p>
+      <%= button_to "Notify readers", project_draft_notifications_path(@project, @draft.number), params: { new_draft: flash[:notify_readers] == "new_draft" },
+            class: "btn btn-primary py-2" %>
+    </div>
+  <% end %>
+  <% if @project.writer == Current.user %>
+    <p class="mt-4"><%= link_to "Edit notes", edit_project_draft_path(@project, @draft.number), class: "link" %></p>
+  <% end %>
 
-<% if @project.writer == Current.user && @chapters.any? %>
-  <%= form_with scope: :draft, url: project_draft_viewable_chapters_path(@project, @draft.number), method: :patch, class: "mt-8", data: { controller: "select-all" } do |form| %>
-    <p class="text-gray-600">Readers can see the chapters you tick.</p>
-    <%# Sent even when nothing is ticked, so every chapter can be hidden. %>
-    <%= hidden_field_tag "draft[viewable_chapter_ids][]", "", id: nil %>
-    <p class="mt-4 flex items-center gap-2">
-      <%= check_box_tag "select_all", nil, false, name: nil, class: "h-4 w-4", data: { select_all_target: "all", action: "select-all#toggle" } %>
-      <%= label_tag "select_all", "Select all", class: "font-medium" %>
-    </p>
-    <ul class="mt-2">
+  <% if @project.writer == Current.user && @chapters.any? %>
+    <%= form_with scope: :draft, url: project_draft_viewable_chapters_path(@project, @draft.number), method: :patch, class: "panel mt-8", data: { controller: "select-all" } do |form| %>
+      <p class="text-soft">Readers can see the chapters you tick.</p>
+      <%# Sent even when nothing is ticked, so every chapter can be hidden. %>
+      <%= hidden_field_tag "draft[viewable_chapter_ids][]", "", id: nil %>
+      <p class="mt-4 flex items-center gap-2">
+        <%= check_box_tag "select_all", nil, false, name: nil, class: "h-4 w-4", data: { select_all_target: "all", action: "select-all#toggle" } %>
+        <%= label_tag "select_all", "Select all", class: "font-medium" %>
+      </p>
+      <ul class="mt-2 divide-y divide-line border-y border-line">
+        <% @chapters.each do |chapter| %>
+          <li class="py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <%= check_box_tag "draft[viewable_chapter_ids][]", chapter.id, chapter.viewable, id: "viewable_#{chapter.id}", aria: { label: "Readers can see #{chapter.display_title}" }, class: "h-4 w-4", data: { select_all_target: "checkbox", action: "select-all#update" } %>
+            <%= link_to chapter.display_title, project_draft_chapter_path(@project, @draft.number, chapter.position), class: "link" %>
+            <% if chapter.posting %>
+              <%= link_to "On Open Mic", edit_project_draft_chapter_posting_path(@project, @draft.number, chapter.position), aria: { label: "#{chapter.display_title} is on Open Mic. Edit or remove it" }, class: "link ml-auto text-sm text-accent font-semibold" %>
+            <% else %>
+              <%= link_to "Share on Open Mic", new_project_draft_chapter_posting_path(@project, @draft.number, chapter.position), aria: { label: "Share #{chapter.display_title} on Open Mic" }, class: "link ml-auto text-sm text-soft" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+      <%= form.submit "Save", class: "btn btn-primary mt-4" %>
+    <% end %>
+  <% elsif @chapters.any? %>
+    <%# Opening a chapter marks it as read, and Turbo would open it as soon as the pointer is over its link. %>
+    <ul class="panel mt-8 py-2 divide-y divide-line" data-turbo-prefetch="false">
       <% @chapters.each do |chapter| %>
-        <li class="py-1 flex items-center gap-2">
-          <%= check_box_tag "draft[viewable_chapter_ids][]", chapter.id, chapter.viewable, id: "viewable_#{chapter.id}", aria: { label: "Readers can see #{chapter.display_title}" }, class: "h-4 w-4", data: { select_all_target: "checkbox", action: "select-all#update" } %>
-          <%= link_to chapter.display_title, project_draft_chapter_path(@project, @draft.number, chapter.position), class: "underline hover:no-underline" %>
-          <% if chapter.posting %>
-            <%= link_to "On Open Mic", edit_project_draft_chapter_posting_path(@project, @draft.number, chapter.position), aria: { label: "#{chapter.display_title} is on Open Mic. Edit or remove it" }, class: "ml-2 text-sm text-blue-600 underline hover:no-underline" %>
-          <% else %>
-            <%= link_to "Share on Open Mic", new_project_draft_chapter_posting_path(@project, @draft.number, chapter.position), aria: { label: "Share #{chapter.display_title} on Open Mic" }, class: "ml-2 text-sm text-gray-500 underline hover:no-underline" %>
+        <li class="py-2.5">
+          <%= link_to chapter.display_title, project_draft_chapter_path(@project, @draft.number, chapter.position), class: "link" %>
+          <% if chapter.id.in?(@read_chapter_ids) %>
+            <span class="ml-2 text-sm text-soft">Read</span>
           <% end %>
         </li>
       <% end %>
     </ul>
-    <%= form.submit "Save", class: "btn btn-primary mt-4" %>
+  <% else %>
+    <p class="mt-8 text-soft">This draft has no chapters yet.</p>
   <% end %>
-<% elsif @chapters.any? %>
-  <%# Opening a chapter marks it as read, and Turbo would open it as soon as the pointer is over its link. %>
-  <ul class="mt-8" data-turbo-prefetch="false">
-    <% @chapters.each do |chapter| %>
-      <li class="py-1">
-        <%= link_to chapter.display_title, project_draft_chapter_path(@project, @draft.number, chapter.position), class: "underline hover:no-underline" %>
-        <% if chapter.id.in?(@read_chapter_ids) %>
-          <span class="ml-2 text-sm text-gray-500">Read</span>
-        <% end %>
-      </li>
-    <% end %>
-  </ul>
-<% else %>
-  <p class="mt-8 text-gray-600">This draft has no chapters yet.</p>
-<% end %>
+</div>

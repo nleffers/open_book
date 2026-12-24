@@ -251,6 +251,53 @@ RSpec.describe "Commenting on a passage", type: :system do
     end
   end
 
+  describe "where the box opens" do
+    let(:long) { opening.draft.chapters.create!(position: 3, body_html: "<p>Rain.</p>" * 40 + "<p>The gull waited.</p>" + "<p>Rain.</p>" * 40, viewable: true) }
+
+    before do
+      start = long.text.index("gull")
+      long.comments.create!(readership: nil, body: "Which gull?", start_offset: start, end_offset: start + 4)
+      sign_in_as users(:two)
+      open long
+      expect(page).to have_css("article")
+    end
+
+    # Scrolls so the passage is this far down the window, opens its box, and returns the top and bottom of each.
+    def box_and_passage(down:)
+      page.execute_script(<<~JS, down)
+        ((down) => {
+          #{FIND_TEXT}
+          scrollBy({ top: findText("gull", "gull").getBoundingClientRect().top - innerHeight * down, behavior: "instant" })
+        })(arguments[0])
+      JS
+      hover_over "gull"
+      expect(page).to have_box_open
+      page.evaluate_script(<<~JS)
+        (() => {
+          #{FIND_TEXT}
+          return [ document.querySelector("[role=dialog]"), findText("gull", "gull") ].map((it) => it.getBoundingClientRect()).map(({ top, bottom }) => ({ top, bottom }))
+        })()
+      JS
+    end
+
+    it "opens below a passage near the top of the window" do
+      box, passage = box_and_passage(down: 0.1)
+      expect(box["top"]).to be_within(1).of(passage["bottom"] + 4)
+    end
+
+    it "opens above a passage near the bottom of the window, and grows upwards when a comment arrives" do
+      box, passage = box_and_passage(down: 0.9)
+      expect(box["bottom"]).to be_within(1).of(passage["top"] - 4)
+
+      comment = long.comments.first
+      long.comments.create!(readership: nil, body: "The one on the lamp", start_offset: comment.start_offset, end_offset: comment.end_offset)
+      expect(self.box).to have_text("The one on the lamp")
+      taller, passage = box_and_passage(down: 0.9)
+      expect(taller["bottom"]).to be_within(1).of(passage["top"] - 4)
+      expect(taller["top"]).to be < box["top"]
+    end
+  end
+
   describe "agreeing and disagreeing" do
     before { comment_on 4, 8, "Wait and see", readership: nil }
 

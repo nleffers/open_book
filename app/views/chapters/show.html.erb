@@ -2,38 +2,39 @@
 <%= render "readerships/live", readership: @readership if @readership %>
 <%= turbo_stream_from @chapter, (@readership ? :readers : :writer), channel: CommentsChannel %>
 <%# Opening a chapter marks it as read, and Turbo would open it as soon as the pointer is over its link. %>
-<div class="mx-auto max-w-prose text-lg" data-turbo-prefetch="false">
-  <p class="text-base">
-    <%= link_to @project.title, @project, class: "text-gray-700 underline hover:no-underline" %>,
-    <%= link_to "draft #{@draft.number}", project_draft_path(@project, @draft.number), class: "text-gray-700 underline hover:no-underline" %>
-  </p>
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-x-8" data-turbo-prefetch="false">
+  <%# To the right of the sheet, staying in view while it scrolls. Where there's no room beside it, this goes above it. %>
+  <aside aria-label="Project" class="mb-6 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-2 lg:mb-0 lg:self-start lg:rounded-md lg:border lg:border-line lg:bg-panel lg:p-6">
+    <p class="font-serif font-medium text-2xl leading-tight text-balance wrap-anywhere"><%= link_to @project.title, @project, class: "link" %></p>
+    <p class="mt-2 font-serif text-lg leading-snug wrap-anywhere">by <%= @project.writer.pen_name_or_name %></p>
+    <p class="mt-2 lg:mt-5 lg:border-t lg:border-line lg:pt-4"><%= link_to "Draft #{@draft.number}", project_draft_path(@project, @draft.number), class: "link" %></p>
+  </aside>
 
   <% if @chapters.many? %>
-    <nav aria-label="Chapters" class="mt-4">
-      <ol class="flex flex-wrap gap-1 text-sm">
-        <% @chapters.each do |chapter| %>
-          <li>
-            <%= link_to chapter.position, project_draft_chapter_path(@project, @draft.number, chapter.position), title: chapter.display_title, aria: { label: chapter.display_title, current: ("page" if chapter == @chapter) }, class: "block min-w-8 px-2 py-1 rounded-md text-center bg-gray-100 hover:bg-gray-200 aria-[current=page]:bg-blue-600 aria-[current=page]:text-white" %>
-          </li>
-        <% end %>
-      </ol>
+    <nav aria-label="Chapters" class="mb-6 lg:col-start-1 lg:row-start-1">
+      <%= render "chapters/numbers", chapters: @chapters, current: @chapter, draft: @draft %>
     </nav>
   <% end %>
 
-  <h1 class="mt-8 font-bold text-4xl"><%= @chapter.display_title %></h1>
+  <div class="sheet lg:col-start-1 lg:row-start-2">
+    <h1><%= @chapter.display_title %></h1>
 
-  <%= render "comments/passages", chapter: @chapter, comments: @comments, readership: @readership,
-        url: project_draft_chapter_comments_path(@project, @draft.number, @chapter.position) %>
+    <%= render "comments/passages", chapter: @chapter, comments: @comments, readership: @readership,
+          url: project_draft_chapter_comments_path(@project, @draft.number, @chapter.position) %>
+    <%= render "chapters/watermark", mark: @readership.pseudonym if @readership %>
+  </div>
 
-  <% if @previous || @next %>
-    <nav aria-label="Previous and next chapter" class="my-12 flex justify-between gap-8 text-base">
-      <span>
-        <% if @previous %>
-          <%= link_to "← #{@previous.display_title}", project_draft_chapter_path(@project, @draft.number, @previous.position), rel: "prev", class: "underline hover:no-underline" %>
-        <% end %>
-      </span>
+  <% if @chapters.many? %>
+    <%# One row, or on a phone the numbers with the previous and next chapters under them. \u00A0 keeps each arrow on its title's line. %>
+    <nav aria-label="Chapters, below the text" class="mt-6 grid grid-cols-2 items-center gap-x-6 gap-y-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:col-start-1 lg:row-start-3">
+      <% if @previous %>
+        <%= link_to "←\u00A0#{@previous.display_title}", project_draft_chapter_path(@project, @draft.number, @previous.position), rel: "prev", class: "link col-start-1 row-start-2 justify-self-start wrap-anywhere md:row-start-1" %>
+      <% end %>
+      <div class="col-span-2 row-start-1 md:col-span-1 md:col-start-2">
+        <%= render "chapters/numbers", chapters: @chapters, current: @chapter, draft: @draft %>
+      </div>
       <% if @next %>
-        <%= link_to "#{@next.display_title} →", project_draft_chapter_path(@project, @draft.number, @next.position), rel: "next", class: "text-right underline hover:no-underline" %>
+        <%= link_to "#{@next.display_title}\u00A0→", project_draft_chapter_path(@project, @draft.number, @next.position), rel: "next", class: "link col-start-2 row-start-2 justify-self-end text-right wrap-anywhere md:col-start-3 md:row-start-1" %>
       <% end %>
     </nav>
   <% end %>

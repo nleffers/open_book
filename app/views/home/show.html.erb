@@ -1,28 +1,32 @@
 <% content_for :title, "Open Book" %>
 
-<h1 class="font-bold text-4xl">Your projects</h1>
+<h1>Your projects</h1>
 
 <section class="mt-8">
-  <h2 class="font-bold text-2xl">Writing</h2>
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h2>Writing</h2>
+    <%= link_to "New project", new_project_path, class: "btn btn-primary" %>
+  </div>
   <%= render "projects", projects: @writing, none: "You haven't written any projects yet." %>
-  <p class="mt-4"><%= link_to "New project", new_project_path, class: "btn btn-primary" %></p>
 </section>
 
-<section class="mt-8">
-  <h2 class="font-bold text-2xl">Series</h2>
+<section class="mt-12">
+  <h2>Reading</h2>
+  <%= render "projects", projects: @reading, none: "Nobody has shared a project with you yet." %>
+</section>
+
+<section class="mt-12">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h2>Series</h2>
+    <%= link_to "New series", new_series_path, class: "btn btn-secondary" %>
+  </div>
   <% if @series.any? %>
-    <ul class="mt-2">
+    <ul class="panel mt-5 py-2 divide-y divide-line">
       <% @series.each do |series| %>
-        <li class="py-1"><%= link_to series.title, series, class: "underline hover:no-underline" %></li>
+        <li class="py-3"><%= link_to series.title, series, class: "link font-serif text-lg" %></li>
       <% end %>
     </ul>
   <% else %>
-    <p class="mt-2 text-gray-600">A series connects books that belong together, such as a novel and its sequel.</p>
+    <p class="mt-4 text-soft">A series connects books that belong together, such as a novel and its sequel.</p>
   <% end %>
-  <p class="mt-4"><%= link_to "New series", new_series_path, class: "btn btn-secondary" %></p>
-</section>
-
-<section class="mt-8">
-  <h2 class="font-bold text-2xl">Reading</h2>
-  <%= render "projects", projects: @reading, none: "Nobody has shared a project with you yet." %>
 </section>

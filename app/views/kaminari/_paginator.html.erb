@@ -1,6 +1,6 @@
 <%# Kaminari's page links (from rails g kaminari:views default), styled like the chapter numbers on a chapter's page. %>
 <%= paginator.render do -%>
-  <nav class="mt-8 flex flex-wrap gap-1 text-sm" aria-label="Pages">
+  <nav class="mt-8 flex flex-wrap justify-center gap-1 text-sm" aria-label="Pages">
     <%= first_page_tag unless current_page.first? %>
     <%= prev_page_tag unless current_page.first? %>
     <% each_page do |page| -%>

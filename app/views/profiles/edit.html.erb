@@ -1,8 +1,8 @@
 <% content_for :title, "Edit profile" %>
 
-<div class="mx-auto md:w-2/3 w-full">
-  <p><%= link_to "Profile", profile_path, class: "text-gray-700 underline hover:no-underline" %></p>
-  <h1 class="font-bold text-4xl">Edit profile</h1>
+<div class="mx-auto max-w-2xl">
+  <p><%= link_to "Profile", profile_path, class: "link" %></p>
+  <h1>Edit profile</h1>
 
   <%= render "shared/errors", record: @user, action: action_name == "destroy" ? "your account from being deleted" : "your profile from being saved" %>
 
@@ -15,28 +15,28 @@
     <div class="my-5">
       <%= form.label :pen_name, "Pen name (optional)" %>
       <%= form.text_field :pen_name, autocomplete: "off", aria: { describedby: "pen_name_hint" }, class: "field mt-2" %>
-      <p id="pen_name_hint" class="mt-1 text-sm text-gray-500">The name shown on your projects. Without one, it's your name. Readers never see your email address.</p>
+      <p id="pen_name_hint" class="mt-1 text-sm text-soft">The name shown on your projects. Without one, it's your name. Readers never see your email address.</p>
     </div>
 
     <%= form.submit "Save name", class: "btn btn-primary" %>
   <% end %>
 
   <section class="mt-12">
-    <h2 class="font-bold text-2xl">Email address and password</h2>
-    <p class="mt-2 text-gray-600">Your email address is <%= @user.email_address %>. Change either one, or both.</p>
+    <h2>Email address and password</h2>
+    <p class="mt-2 text-soft">Your email address is <%= @user.email_address %>. Change either one, or both.</p>
 
     <%= form_with model: @user, url: profile_path do |form| %>
       <div class="my-5">
         <%= form.label :unconfirmed_email_address, "New email address" %>
         <%# Starts empty even if an address is waiting, so changing only the password cancels it instead of sending it a new link. %>
         <%= form.email_field :unconfirmed_email_address, value: params.dig(:user, :unconfirmed_email_address), autocomplete: "email", aria: { describedby: "email_hint" }, class: "field mt-2" %>
-        <p id="email_hint" class="mt-1 text-sm text-gray-500">Leave it empty to keep the one you have. We'll send a new one a link, and your address changes once you've confirmed it from there.</p>
+        <p id="email_hint" class="mt-1 text-sm text-soft">Leave it empty to keep the one you have. We'll send a new one a link, and your address changes once you've confirmed it from there.</p>
       </div>
 
       <div class="my-5">
         <%= form.label :password, "New password" %>
         <%= form.password_field :password, autocomplete: "new-password", minlength: 15, maxlength: 72, aria: { describedby: "password_hint" }, class: "field mt-2" %>
-        <p id="password_hint" class="mt-1 text-sm text-gray-500">At least 15 characters. A few words together work well. Passwords found in known data breaches aren't accepted. Changing it signs you out everywhere else.</p>
+        <p id="password_hint" class="mt-1 text-sm text-soft">At least 15 characters. A few words together work well. Passwords found in known data breaches aren't accepted. Changing it signs you out everywhere else.</p>
       </div>
 
       <div class="my-5">
@@ -54,8 +54,8 @@
   </section>
 
   <section class="mt-12">
-    <h2 class="font-bold text-2xl">Delete account</h2>
-    <ul class="mt-2 list-disc ml-6 text-gray-600">
+    <h2>Delete account</h2>
+    <ul class="mt-2 list-disc ml-6 text-soft">
       <li>Your series, projects, drafts and chapters are deleted, along with every comment on them. Your readers lose access.</li>
       <li>Your comments on other people's projects stay, under your pseudonym. Nothing links them to you any more.</li>
       <li>This can't be undone.</li>

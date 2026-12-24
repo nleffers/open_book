@@ -1,26 +1,26 @@
 <%# Only for the writer: it shows who is behind each pseudonym. %>
-<section id="readers" class="mt-8">
-  <h2 class="font-bold text-2xl">Readers</h2>
+<section id="readers" class="panel">
+  <h2>Readers</h2>
 
   <% if readerships.any? %>
-    <ul class="mt-2">
+    <ul class="mt-2 divide-y divide-line">
       <% readerships.each do |readership| %>
-        <li class="py-1 flex items-center gap-4">
-          <span><%= readership.user.email_address %>, as <strong><%= readership.pseudonym %></strong></span>
+        <li class="py-3 flex items-center justify-between gap-4">
+          <span class="min-w-0 wrap-anywhere"><%= readership.user.email_address %>, as <strong><%= readership.pseudonym %></strong></span>
           <%= button_to "Remove", project_readership_path(project, readership), method: :delete, class: "btn btn-secondary btn-sm" %>
         </li>
       <% end %>
     </ul>
   <% elsif invitations.none? %>
-    <p class="mt-2 text-gray-600">Nobody else can see this project yet.</p>
+    <p class="mt-2 text-soft">Nobody else can see this project yet.</p>
   <% end %>
 
   <% if invitations.any? %>
-    <h3 class="mt-4 font-bold">Invited</h3>
-    <ul class="mt-2">
+    <h3 class="mt-4">Invited</h3>
+    <ul class="mt-2 divide-y divide-line">
       <% invitations.each do |invitation| %>
-        <li class="py-1 flex items-center gap-4">
-          <span><%= invitation.email_address %>, sent <%= time_ago_in_words(invitation.updated_at) %> ago<%= " (expired)" if invitation.updated_at < Invitation::LIFETIME.ago %></span>
+        <li class="py-3 flex items-center justify-between gap-4">
+          <span class="min-w-0 wrap-anywhere"><%= invitation.email_address %>, sent <%= time_ago_in_words(invitation.updated_at) %> ago<%= " (expired)" if invitation.updated_at < Invitation::LIFETIME.ago %></span>
           <%= button_to "Cancel", project_invitation_path(project, invitation), method: :delete, aria: { label: "Cancel the invite to #{invitation.email_address}" }, class: "btn btn-secondary btn-sm" %>
         </li>
       <% end %>

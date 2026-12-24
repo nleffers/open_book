@@ -1,15 +1,104 @@
 @import "tailwindcss";
+@import "./fonts.css";
 @plugin "@tailwindcss/typography";
+
+/* Colors are named for what they're for, so a dark mode only has to change them here. */
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Literata", Georgia, serif;
+
+  --radius-sm: 0.4375rem;
+  --radius-md: 0.625rem;
+
+  /* The page, a panel on it, and what sits on a panel, such as text boxes and menus. */
+  --color-page: #e7dfd5;
+  --color-panel: #f1ece3;
+  --color-raised: #f7f3ec;
+  --color-line: #cfc6b6;
+
+  --color-ink: #37312b;
+  --color-soft: #665c50;
+
+  --color-accent: #46583f;
+  --color-accent-hover: #3a4a34;
+  --color-on-accent: #f4f1e8;
+  --color-quiet: #dbd3c4;
+  --color-quiet-hover: #cfc6b4;
+  --color-danger: #8c3b32;
+  --color-danger-hover: #75302a;
+
+  /* Messages: something worked, something's wrong, and support's access. */
+  --color-notice: #dbe0cb;
+  --color-on-notice: #35472d;
+  --color-alert: #efd8d0;
+  --color-on-alert: #7a2d25;
+  --color-warning: #efdfb8;
+  --color-on-warning: #5c4310;
+
+  --color-shelf: #c4b79f;
+  --color-shelf-edge: #ac9e84;
+}
 
 /* What Pandoc calls small capitals in a manuscript. */
 @utility smallcaps {
   font-variant-caps: small-caps;
 }
 
-/* Buttons and text boxes. Utilities on the same element still win, such as `btn btn-primary mt-4 py-2`. */
+/* A manuscript's text, in our colors: `prose prose-lg prose-book`. */
+@utility prose-book {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-lead: var(--color-ink);
+  --tw-prose-links: var(--color-ink);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-counters: var(--color-soft);
+  --tw-prose-bullets: var(--color-soft);
+  --tw-prose-hr: var(--color-line);
+  --tw-prose-quotes: var(--color-ink);
+  --tw-prose-quote-borders: var(--color-line);
+  --tw-prose-captions: var(--color-soft);
+  --tw-prose-code: var(--color-ink);
+  --tw-prose-th-borders: var(--color-soft);
+  --tw-prose-td-borders: var(--color-line);
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-medium text-balance;
+  }
+
+  h1 {
+    @apply text-4xl leading-tight;
+  }
+
+  h2 {
+    @apply text-2xl;
+  }
+
+  h3 {
+    @apply text-lg;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  [type="checkbox"],
+  [type="radio"] {
+    @apply accent-accent;
+  }
+}
+
+/* Utilities on the same element still win, such as `btn btn-primary mt-4 py-2`. */
 @layer components {
   .btn {
-    @apply inline-block rounded-md px-3.5 py-2.5 font-medium cursor-pointer;
+    @apply inline-block rounded-md px-4 py-2.5 font-semibold cursor-pointer;
   }
 
   .btn-sm {
@@ -17,19 +106,126 @@
   }
 
   .btn-primary {
-    @apply bg-blue-600 hover:bg-blue-500 text-white;
+    @apply bg-accent hover:bg-accent-hover text-on-accent;
   }
 
   .btn-secondary {
-    @apply bg-gray-100 hover:bg-gray-200;
+    @apply bg-quiet hover:bg-quiet-hover;
   }
 
   .btn-danger {
-    @apply bg-red-600 hover:bg-red-500 text-white;
+    @apply bg-danger hover:bg-danger-hover text-on-accent;
   }
 
   .field {
-    @apply block w-full rounded-md border border-gray-400 px-3 py-2 shadow-sm focus:outline-blue-600;
+    @apply block w-full rounded-md border border-soft bg-raised px-3 py-2 placeholder:text-soft;
+  }
+
+  .link {
+    @apply underline decoration-soft underline-offset-3 hover:no-underline;
+  }
+
+  .panel {
+    @apply rounded-md border border-line bg-panel px-6 py-5;
+  }
+
+  /* The sheet a chapter is on. Its watermark is placed inside it. */
+  .sheet {
+    @apply relative rounded-md border border-line bg-panel p-6 sm:p-10 md:p-14;
+  }
+
+  /* The numbers for chapters and for pages of a list. */
+  .page-number {
+    @apply block min-w-8 rounded-sm sm:min-w-9 bg-quiet px-2 py-1 text-center not-aria-[current=page]:hover:bg-quiet-hover aria-[current=page]:bg-accent aria-[current=page]:text-on-accent;
+  }
+
+  /* Projects as books on a shelf, spines out. The shelf scrolls sideways when there are more than fit. bookshelf_controller.js
+     marks the book pulled out, and the ones that move over for it. The space after the last book is for that. */
+  .bookshelf {
+    @apply relative flex gap-x-1 overflow-x-auto overscroll-x-contain px-3.5 pt-2 pb-6 motion-safe:scroll-smooth;
+    /* The shelf itself, under the books. It stays where it is while they scroll. */
+    background: linear-gradient(var(--color-shelf) 8px, var(--color-shelf-edge) 8px) 0 15.5rem / 100% 10px no-repeat;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-shelf-edge) transparent;
+
+    @media (hover: hover) {
+      @apply pr-32;
+    }
+  }
+
+  .book {
+    @apply relative h-60 w-14 shrink-0 motion-safe:transition-transform motion-safe:duration-200;
+
+    /* The whole book moves, not only its jacket, or the place it was would still answer to the pointer. */
+    &[data-moved] {
+      @apply translate-x-30;
+    }
+  }
+
+  .book-jacket {
+    @apply absolute top-0 left-0 block h-60 w-14 overflow-hidden rounded-xs text-on-accent motion-safe:transition-all motion-safe:duration-200;
+    /* A spine curves away at both edges. */
+    box-shadow:
+      inset 5px 0 5px -3px rgb(0 0 0 / 0.3),
+      inset -5px 0 5px -3px rgb(0 0 0 / 0.3);
+
+    [data-open] > & {
+      @apply z-1 w-44 -translate-y-1 rounded-r-md;
+      /* The groove beside the spine, and the shadow on the wall. */
+      box-shadow:
+        inset 9px 0 0 rgb(0 0 0 / 0.13),
+        inset 10px 0 0 rgb(255 255 255 / 0.1),
+        2px 2px 8px -1px rgb(55 45 30 / 0.45);
+    }
+  }
+
+  /* Written across the book's height, then turned to read from top to bottom. */
+  .book-spine {
+    @apply absolute top-0 left-14 flex h-14 w-60 origin-top-left rotate-90 items-center px-4 font-serif font-medium leading-tight motion-safe:transition-opacity motion-safe:duration-200;
+
+    [data-open] & {
+      @apply opacity-0;
+    }
+  }
+
+  .book-front {
+    @apply absolute inset-y-0 left-0 flex w-44 flex-col py-5 pr-4 pl-6 opacity-0 motion-safe:transition-opacity motion-safe:duration-200;
+
+    [data-open] & {
+      @apply opacity-100;
+    }
+  }
+
+  .book-jacket-0 {
+    background-color: #5b6b4e;
+  }
+
+  .book-jacket-1 {
+    background-color: #7a5a45;
+  }
+
+  .book-jacket-2 {
+    background-color: #4d6470;
+  }
+
+  .book-jacket-3 {
+    background-color: #7b6233;
+  }
+
+  .book-jacket-4 {
+    background-color: #6b4a60;
+  }
+
+  .book-jacket-5 {
+    background-color: #8a4a3f;
+  }
+
+  .book-jacket-6 {
+    background-color: #33665f;
+  }
+
+  .book-jacket-7 {
+    background-color: #4a4543;
   }
 }
 
@@ -38,10 +234,10 @@
 ::highlight(comment-1),
 ::highlight(comment-2),
 ::highlight(comment-3) {
-  background-color: rgb(250 204 21 / 0.22);
+  background-color: rgb(210 160 70 / 0.24);
 }
 
 /* The passage whose box is open: clearly darker than three overlapping. */
 ::highlight(comment-active) {
-  background-color: rgb(217 119 6 / 0.45);
+  background-color: rgb(190 120 40 / 0.55);
 }

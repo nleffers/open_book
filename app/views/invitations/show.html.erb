@@ -1,8 +1,8 @@
 <% content_for :title, "Invitation to read #{@invitation.project.title}" %>
 
-<div class="mx-auto md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl"><%= @invitation.project.title %></h1>
-  <p class="mt-1 text-gray-600">by <%= @invitation.project.writer.pen_name_or_name %></p>
+<div class="mx-auto max-w-2xl">
+  <h1><%= @invitation.project.title %></h1>
+  <p class="mt-1 text-soft">by <%= @invitation.project.writer.pen_name_or_name %></p>
 
   <p class="mt-8">You're invited to read this on Open Book. You'll be shown to other readers by a name made up for this project, never your email address.</p>
 
