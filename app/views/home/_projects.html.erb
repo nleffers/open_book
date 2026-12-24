@@ -1,9 +1,22 @@
+<%# Projects as books on a shelf, spines out. A book's color comes from its id, so it keeps it when others come and go. %>
 <% if projects.any? %>
-  <ul class="mt-2">
+  <ul class="bookshelf mt-5" data-controller="bookshelf" data-action="pointerleave->bookshelf#close turbo:before-cache@document->bookshelf#close">
     <% projects.each do |project| %>
-      <li class="py-1"><%= link_to project.title, project, class: "underline hover:no-underline" %></li>
+      <li class="book" data-bookshelf-target="book"
+          data-action="pointerenter->bookshelf#open pointerleave->bookshelf#leave focusin->bookshelf#open focusout->bookshelf#close">
+        <%= link_to project, class: "book-jacket book-jacket-#{project.id % 8}" do %>
+          <span class="book-spine" aria-hidden="true"><span class="line-clamp-2 wrap-anywhere"><%= project.title %></span></span>
+          <span class="book-front" data-bookshelf-target="front">
+            <span class="font-serif font-medium shrink-0 text-xl leading-tight line-clamp-4 wrap-anywhere"><%= project.title %></span>
+            <% if project.description.present? %>
+              <span class="mt-2 shrink-0 text-xs line-clamp-3 wrap-anywhere"><%= project.description %></span>
+            <% end %>
+            <span class="mt-auto pt-2 text-sm truncate"><%= project.writer.pen_name_or_name %></span>
+          </span>
+        <% end %>
+      </li>
     <% end %>
   </ul>
 <% else %>
-  <p class="mt-2 text-gray-600"><%= none %></p>
+  <p class="mt-4 text-soft"><%= none %></p>
 <% end %>

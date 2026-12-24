@@ -223,15 +223,24 @@ export default class extends Controller {
     if (scroll) this.listTarget.scrollTop = this.listTarget.scrollHeight
   }
 
-  // Just below the passage's last line, kept inside the page's width.
+  // Above the passage or below it, whichever side has more room in the window, and kept inside the page's width. It only
+  // goes above if there's room on the page for a full list of comments, because nobody could scroll up past the page's top.
   place(range) {
     const rects = range.getClientRects()
-    const last = rects[rects.length - 1] || range.getBoundingClientRect()
+    const first = rects[0] || range.getBoundingClientRect()
+    const last = rects[rects.length - 1] || first
     const area = this.element.getBoundingClientRect()
-    const width = this.boxTarget.offsetWidth
+    const { offsetWidth: width, offsetHeight: height, style } = this.boxTarget
+    const tallest = height - this.listTarget.offsetHeight + parseFloat(getComputedStyle(this.listTarget).maxHeight)
 
-    this.boxTarget.style.top = `${last.bottom - area.top + 4}px`
-    this.boxTarget.style.left = `${Math.max(0, Math.min(last.left - area.left, area.width - width))}px`
+    const moreRoomAbove = first.top > window.innerHeight - last.bottom
+    const above = moreRoomAbove && first.top + window.scrollY > tallest
+    const line = above ? first : last
+
+    // Held by its bottom edge when it's above, so it grows upwards, not over the passage.
+    style.top = above ? "auto" : `${last.bottom - area.top + 4}px`
+    style.bottom = above ? `${area.bottom - first.top + 4}px` : "auto"
+    style.left = `${Math.max(0, Math.min(line.left - area.left, area.width - width))}px`
   }
 
   // Brings a comment's edit form into view when it opens, down to its Save button, with the cursor in it.

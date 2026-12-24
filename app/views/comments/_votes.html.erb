@@ -4,7 +4,7 @@
 <% agreed, disagreed = comment.votes.sort_by(&:created_at).partition(&:agree) %>
 <% { "agree" => agreed, "disagree" => disagreed }.each do |label, votes| %>
   <% if votes.any? %>
-    <p class="mt-1 text-gray-600">
+    <p class="mt-1 text-soft">
       <strong><%= votes.size %> <%= label %>:</strong>
       <%= votes.map { |vote|
             reader = vote.readership

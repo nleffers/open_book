@@ -47,9 +47,32 @@ RSpec.describe "Chapters", type: :request do
       page = Nokogiri::HTML5(response.body)
       expect(page.at_css("a[rel=prev]")["href"]).to end_with("/chapters/0")
       expect(page.at_css("a[rel=next]")["href"]).to end_with("/chapters/4")
-      expect(page.css("nav[aria-label=Chapters] a").map(&:text)).to eq(%w[ 0 1 4 ])
-      expect(page.at_css("a[aria-current=page]").text).to eq("1")
+      [ "Chapters", "Chapters, below the text" ].each do |label|
+        numbers = page.css("nav[aria-label='#{label}'] ol a")
+        expect(numbers.map(&:text)).to eq(%w[ 0 1 4 ])
+        expect(numbers.find { |link| link["aria-current"] == "page" }.text).to eq("1")
+      end
       expect(response.body).not_to include("The Storm")
+    end
+
+    it "shortens a long draft's numbers to the first, the last and the ones near this chapter" do
+      (3..12).each { |position| draft.chapters.create!(position:, body_html: "", viewable: true) }
+      numbers = ->(position) do
+        status_for(users(:one), position)
+        Nokogiri::HTML5(response.body).css("nav[aria-label=Chapters] li").map { |item| item.text.strip }
+      end
+      expect(numbers.(6)).to eq(%w[ 1 … 4 5 6 7 8 … 12 ])
+      expect(numbers.(1)).to eq(%w[ 1 2 3 … 12 ])
+      # "…" never stands for just one chapter.
+      expect(numbers.(5)).to eq(%w[ 1 2 3 4 5 6 7 … 12 ])
+    end
+
+    it "names the project, its writer and the draft, and links to the project and the draft" do
+      users(:one).update!(pen_name: "A. Keeper")
+      status_for(users(:two), 1)
+      project = Nokogiri::HTML5(response.body).at_css("aside")
+      expect(project.css("p").map(&:text)).to eq([ "The Lighthouse", "by A. Keeper", "Draft 1" ])
+      expect(project.css("a").map { |link| link["href"] }).to eq([ project_path(projects(:novel)), project_draft_path(projects(:novel), 1) ])
     end
 
     it "has a reader's pseudonym across it, and isn't printed" do

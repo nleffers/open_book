@@ -52,24 +52,25 @@ RSpec.describe "Open Mic", type: :request do
   describe "reading one" do
     let!(:posting) { share(storm) }
 
-    it "gives a reader new to the project a reader record and pseudonym, shown in the copy guard's watermark" do
+    it "gives a reader new to the project a reader record and pseudonym, shown in the watermark" do
       sign_in_as users(:four)
       expect { get posting_path(posting) }.to change(Readership, :count).by(1)
       readership = Readership.last
       expect(readership).to have_attributes(project: novel, user: users(:four), open_mic: true)
-      expect(html.at_css("[data-controller=no-copy]").text).to include(readership.pseudonym)
+      expect(html.at_css(".sheet > [aria-hidden=true]").text).to include(readership.pseudonym)
       expect(html.at_css("[data-passage-viewer-value]")["data-passage-viewer-value"]).to eq(readership.id.to_s)
       expect { get posting_path(posting) }.not_to change(Readership, :count)
     end
 
-    it "uses an invited reader's own pseudonym, and gives the writer none and no copy guard" do
+    it "uses an invited reader's own pseudonym, and gives the writer none, and no copy guard or watermark" do
       sign_in_as users(:two)
       expect { get posting_path(posting) }.not_to change(Readership, :count)
-      expect(html.at_css("[data-controller=no-copy]").text).to include("Quiet Heron")
+      expect(html.at_css(".sheet > [aria-hidden=true]").text).to include("Quiet Heron")
 
       sign_in_as users(:one)
       expect { get posting_path(posting) }.not_to change(Readership, :count)
       expect(html.at_css("[data-controller=no-copy]")).to be_nil
+      expect(html.at_css(".sheet > [aria-hidden=true]")).to be_nil
     end
 
     it "lets anyone signed in read the chapter and its comments, including ones from when it was only private" do

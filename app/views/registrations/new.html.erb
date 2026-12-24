@@ -1,7 +1,7 @@
 <% content_for :title, "Sign up" %>
 
-<div class="mx-auto md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">Sign up</h1>
+<div class="mx-auto max-w-2xl">
+  <h1>Sign up</h1>
 
   <%= render "shared/errors", record: @user, action: "this account from being created" %>
 
@@ -14,7 +14,7 @@
     <div class="my-5">
       <%= form.label :pen_name, "Pen name (optional)" %>
       <%= form.text_field :pen_name, autocomplete: "off", aria: { describedby: "pen_name_hint" }, class: "field mt-2" %>
-      <p id="pen_name_hint" class="mt-1 text-sm text-gray-500">The name shown on your projects. Without one, it's your name. Readers never see your email address.</p>
+      <p id="pen_name_hint" class="mt-1 text-sm text-soft">The name shown on your projects. Without one, it's your name. Readers never see your email address.</p>
     </div>
 
     <div class="my-5">
@@ -25,7 +25,7 @@
     <div class="my-5">
       <%= form.label :password %>
       <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 15, maxlength: 72, aria: { describedby: "password_hint" }, class: "field mt-2" %>
-      <p id="password_hint" class="mt-1 text-sm text-gray-500">At least 15 characters. A few words together work well. Passwords found in known data breaches aren't accepted.</p>
+      <p id="password_hint" class="mt-1 text-sm text-soft">At least 15 characters. A few words together work well. Passwords found in known data breaches aren't accepted.</p>
     </div>
 
     <div class="my-5">
@@ -43,8 +43,8 @@
         <%= form.submit "Sign up", class: "btn btn-primary w-full sm:w-auto text-center" %>
       </div>
 
-      <div class="mt-4 text-sm text-gray-500 sm:mt-0">
-        Already have an account? <%= link_to "Sign in", new_session_path, class: "text-gray-700 underline hover:no-underline" %>
+      <div class="mt-4 text-sm text-soft sm:mt-0">
+        Already have an account? <%= link_to "Sign in", new_session_path, class: "link" %>
       </div>
     </div>
   <% end %>

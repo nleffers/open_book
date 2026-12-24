@@ -1,18 +1,21 @@
 <% content_for :title, [ @posting.title, @chapter.display_title, @project.title ].compact.join(", ") %>
 <%# Readers on Open Mic get its stream, for vote buttons that come back here. %>
 <%= turbo_stream_from @chapter, (@for_writer ? :writer : :open_mic), channel: CommentsChannel %>
-<div class="mx-auto max-w-prose text-lg">
-  <p class="text-base"><%= link_to "Open Mic", postings_path, class: "text-gray-700 underline hover:no-underline" %></p>
+<div class="mx-auto max-w-3xl">
+  <p><%= link_to "Open Mic", postings_path, class: "link" %></p>
 
-  <% if @posting.title %>
-    <h1 class="mt-8 font-bold text-4xl"><%= @posting.title %></h1>
-    <p class="mt-2 text-gray-600"><%= @project.title %>, by <%= @posting.byline %></p>
-    <h2 class="mt-8 font-bold text-2xl"><%= @chapter.display_title %></h2>
-  <% else %>
-    <p class="mt-8 text-gray-600"><%= @project.title %>, by <%= @posting.byline %></p>
-    <h1 class="mt-2 font-bold text-4xl"><%= @chapter.display_title %></h1>
-  <% end %>
+  <div class="sheet mt-6">
+    <% if @posting.title %>
+      <h1><%= @posting.title %></h1>
+      <p class="mt-2 text-soft"><%= @project.title %>, by <%= @posting.byline %></p>
+      <h2 class="mt-8"><%= @chapter.display_title %></h2>
+    <% else %>
+      <p class="text-soft"><%= @project.title %>, by <%= @posting.byline %></p>
+      <h1 class="mt-2"><%= @chapter.display_title %></h1>
+    <% end %>
 
-  <%= render "comments/passages", chapter: @chapter, comments: @comments, readership: @readership, posting: @posting,
-        url: posting_comments_path(@posting) %>
+    <%= render "comments/passages", chapter: @chapter, comments: @comments, readership: @readership, posting: @posting,
+          url: posting_comments_path(@posting) %>
+    <%= render "chapters/watermark", mark: @readership.pseudonym if @readership %>
+  </div>
 </div>

@@ -1,20 +1,20 @@
 <% content_for :title, "Open Mic" %>
 
-<div class="mx-auto md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">Open Mic</h1>
-  <p class="mt-2 text-gray-600">Writing shared with everyone on Open Book, newest first.</p>
+<div class="mx-auto max-w-2xl">
+  <h1>Open Mic</h1>
+  <p class="mt-2 text-soft">Writing shared with everyone on Open Book, newest first.</p>
 
   <% if @postings.any? %>
     <%# Opening one gives the reader a pseudonym, and Turbo would open it as soon as the pointer is over its link. %>
-    <ul class="mt-8" data-turbo-prefetch="false">
+    <ul class="panel mt-8 p-0 divide-y divide-line overflow-hidden" data-turbo-prefetch="false">
       <% @postings.each do |posting| %>
-        <li class="border-b border-gray-100">
-          <%= link_to posting_path(posting), class: "block py-3 hover:bg-gray-50" do %>
+        <li>
+          <%= link_to posting_path(posting), class: "block px-6 py-4 -outline-offset-2 hover:bg-raised" do %>
             <% if posting.title %>
               <span class="block font-semibold"><%= posting.title %></span>
             <% end %>
             <span class="block"><%= posting.project.title %></span>
-            <span class="block text-sm text-gray-600">by <%= posting.byline %></span>
+            <span class="block text-sm text-soft">by <%= posting.byline %></span>
           <% end %>
         </li>
       <% end %>
@@ -22,6 +22,6 @@
 
     <%= paginate @postings %>
   <% else %>
-    <p class="mt-8 text-gray-600">Nothing has been shared yet.</p>
+    <p class="mt-8 text-soft">Nothing has been shared yet.</p>
   <% end %>
 </div>

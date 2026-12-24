@@ -1,7 +1,7 @@
 <% content_for :title, "Emails about #{@readership.project.title}" %>
 
-<div class="mx-auto md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl"><%= @readership.project.title %></h1>
+<div class="mx-auto max-w-2xl">
+  <h1><%= @readership.project.title %></h1>
 
   <% if @readership.emails? %>
     <p class="mt-8">Stop emails about new drafts and chapters of <%= @readership.project.title %>?</p>

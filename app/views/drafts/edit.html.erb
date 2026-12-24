@@ -1,9 +1,9 @@
 <% content_for :title, "Notes on draft #{@draft.number}, #{@project.title}" %>
 
-<div class="mx-auto md:w-2/3 w-full">
-  <p><%= link_to "#{@project.title}, draft #{@draft.number}", project_draft_path(@project, @draft.number), class: "text-gray-700 underline hover:no-underline" %></p>
-  <h1 class="font-bold text-4xl">Notes on draft <%= @draft.number %></h1>
-  <p class="mt-2 text-gray-600">Your readers see these at the top of the draft. Leave the box empty to show nothing.</p>
+<div class="mx-auto max-w-2xl">
+  <p><%= link_to "#{@project.title}, draft #{@draft.number}", project_draft_path(@project, @draft.number), class: "link" %></p>
+  <h1>Notes on draft <%= @draft.number %></h1>
+  <p class="mt-2 text-soft">Your readers see these at the top of the draft. Leave the box empty to show nothing.</p>
 
   <%= form_with model: @draft, url: project_draft_path(@project, @draft.number) do |form| %>
     <div class="my-5">

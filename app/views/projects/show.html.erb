@@ -1,65 +1,68 @@
 <% content_for :title, @project.title %>
 <%= render "readerships/live", readership: @readership if @readership %>
 
-<h1 class="font-bold text-4xl"><%= @project.title %></h1>
-<p class="mt-1 text-gray-600">by <%= @project.writer.pen_name_or_name %></p>
+<h1><%= @project.title %></h1>
+<p class="mt-1 text-soft">by <%= @project.writer.pen_name_or_name %></p>
 
 <% if @project.description.present? %>
-  <p class="mt-4 text-gray-700"><%= @project.description %></p>
+  <p class="mt-4"><%= @project.description %></p>
 <% end %>
 
 <% if @project.writer == Current.user %>
   <% if @project.series %>
-    <p class="mt-4 text-gray-600">In the series <%= link_to @project.series.title, @project.series, class: "underline hover:no-underline" %></p>
+    <p class="mt-4 text-soft">In the series <%= link_to @project.series.title, @project.series, class: "link" %></p>
   <% end %>
-  <p class="mt-4"><%= link_to "Edit project", edit_project_path(@project), class: "text-gray-700 underline hover:no-underline" %></p>
+  <p class="mt-4"><%= link_to "Edit project", edit_project_path(@project), class: "link" %></p>
 <% end %>
 
 <% if @readership %>
-  <p class="mt-4 text-gray-600">You're reading this as <strong><%= @readership.pseudonym %></strong>.</p>
+  <p class="mt-4 text-soft">You're reading this as <strong><%= @readership.pseudonym %></strong>.</p>
   <% if Current.user.email_notifications? %>
-    <%= form_with model: [ @project, @readership ], class: "mt-2 flex items-center gap-2 text-gray-600" do |form| %>
+    <%= form_with model: [ @project, @readership ], class: "mt-2 flex items-center gap-2 text-soft" do |form| %>
       <%= form.check_box :emails, class: "h-4 w-4" %>
       <%= form.label :emails, "Email me when there are new drafts and chapters" %>
       <%= form.submit "Save", class: "btn btn-secondary px-3 py-1 ml-2" %>
     <% end %>
   <% else %>
-    <p class="mt-2 text-gray-600">You've turned off notification emails in <%= link_to "your profile", profile_path, class: "underline hover:no-underline" %>.</p>
+    <p class="mt-2 text-soft">You've turned off notification emails in <%= link_to "your profile", profile_path, class: "link" %>.</p>
   <% end %>
 <% end %>
 
-<section class="mt-8">
-  <h2 class="font-bold text-2xl">Drafts</h2>
-  <% if @drafts.any? %>
-    <ul class="mt-2">
-      <% @drafts.each do |draft| %>
-        <li class="py-1"><%= link_to "Draft #{draft.number}", project_draft_path(@project, draft.number), class: "underline hover:no-underline" %></li>
-      <% end %>
-    </ul>
-  <% else %>
-    <p class="mt-2 text-gray-600">There's nothing to read yet.</p>
-  <% end %>
-
-  <% if @project.writer == Current.user %>
-    <% @uploads.each do |upload| %>
-      <p class="mt-2"><%= link_to(upload.choosing? ? "Choose what to import from your upload" : "An upload is being converted", project_upload_path(@project, upload), class: "underline hover:no-underline") %></p>
+<%# Side by side where there's room for two, and one alone takes the whole width. %>
+<div class="mt-9 flex flex-wrap items-start gap-6 *:min-w-0 *:grow *:basis-80">
+  <section class="panel">
+    <h2>Drafts</h2>
+    <% if @drafts.any? %>
+      <ul class="mt-2 divide-y divide-line">
+        <% @drafts.each do |draft| %>
+          <li class="py-3"><%= link_to "Draft #{draft.number}", project_draft_path(@project, draft.number), class: "link font-serif text-lg" %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-2 text-soft">There's nothing to read yet.</p>
     <% end %>
-    <p class="mt-4"><%= link_to "Upload a manuscript", new_project_upload_path(@project), class: "btn btn-primary" %></p>
-  <% end %>
-</section>
 
-<% if @series_books&.many? %>
-  <section class="mt-8">
-    <h2 class="font-bold text-2xl">In this series</h2>
-    <ul class="mt-2">
-      <% @series_books.each do |book| %>
-        <li class="py-1"><%= link_to_unless book == @project, book.title, book, class: "underline hover:no-underline" %></li>
+    <% if @project.writer == Current.user %>
+      <% @uploads.each do |upload| %>
+        <p class="mt-2"><%= link_to(upload.choosing? ? "Choose what to import from your upload" : "An upload is being converted", project_upload_path(@project, upload), class: "link") %></p>
       <% end %>
-    </ul>
+      <p class="mt-4"><%= link_to "Upload a manuscript", new_project_upload_path(@project), class: "btn btn-primary" %></p>
+    <% end %>
   </section>
-<% end %>
 
-<%= render "readers", project: @project, readerships: @readerships, invitations: @invitations if @readerships %>
+  <% if @series_books&.many? %>
+    <section class="panel">
+      <h2>In this series</h2>
+      <ul class="mt-2 divide-y divide-line">
+        <% @series_books.each do |book| %>
+          <li class="py-3 font-serif text-lg"><%= link_to_unless book == @project, book.title, book, class: "link" %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <%= render "readers", project: @project, readerships: @readerships, invitations: @invitations if @readerships %>
+</div>
 
 <% if @readership %>
   <%= button_to "Leave project", project_readership_path(@project, @readership), method: :delete,

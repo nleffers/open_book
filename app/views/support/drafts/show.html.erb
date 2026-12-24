@@ -1,21 +1,21 @@
 <% content_for :title, "Draft #{@draft.number}, #{@project.title}" %>
 
-<div class="mx-auto md:w-2/3 w-full">
-  <p><%= link_to @project.title, support_user_project_path(@user, @project), class: "text-gray-700 underline hover:no-underline" %></p>
-  <h1 class="font-bold text-4xl">Draft <%= @draft.number %></h1>
+<div class="mx-auto max-w-2xl">
+  <p><%= link_to @project.title, support_user_project_path(@user, @project), class: "link" %></p>
+  <h1>Draft <%= @draft.number %></h1>
 
   <% if @draft.notes.present? %>
     <section class="mt-6">
-      <h2 class="font-bold">Notes</h2>
-      <p class="mt-2 text-gray-700 whitespace-pre-line"><%= @draft.notes %></p>
+      <h2>Notes</h2>
+      <p class="mt-2 whitespace-pre-line"><%= @draft.notes %></p>
     </section>
   <% end %>
 
   <ul class="mt-8">
     <% @chapters.each do |chapter| %>
       <li class="py-1">
-        <%= link_to chapter.display_title, support_user_project_draft_chapter_path(@user, @project, @draft.number, chapter.position), class: "underline hover:no-underline" %>
-        <span class="text-sm text-gray-600"><%= chapter.viewable ? "readers can see it" : "readers can't see it" %><%= ", on Open Mic" if chapter.posting %></span>
+        <%= link_to chapter.display_title, support_user_project_draft_chapter_path(@user, @project, @draft.number, chapter.position), class: "link" %>
+        <span class="text-sm text-soft"><%= chapter.viewable ? "readers can see it" : "readers can't see it" %><%= ", on Open Mic" if chapter.posting %></span>
       </li>
     <% end %>
   </ul>

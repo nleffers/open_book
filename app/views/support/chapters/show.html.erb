@@ -1,23 +1,25 @@
 <% content_for :title, "#{@chapter.display_title}, #{@project.title}" %>
 
-<div class="mx-auto max-w-prose text-lg">
-  <p class="text-base">
-    <%= link_to @project.title, support_user_project_path(@user, @project), class: "text-gray-700 underline hover:no-underline" %>,
-    <%= link_to "draft #{@draft.number}", support_user_project_draft_path(@user, @project, @draft.number), class: "text-gray-700 underline hover:no-underline" %>
+<div class="mx-auto max-w-3xl">
+  <p>
+    <%= link_to @project.title, support_user_project_path(@user, @project), class: "link" %>,
+    <%= link_to "draft #{@draft.number}", support_user_project_draft_path(@user, @project, @draft.number), class: "link" %>
   </p>
-  <h1 class="mt-8 font-bold text-4xl"><%= @chapter.display_title %></h1>
+  <div class="sheet mt-6">
+    <h1><%= @chapter.display_title %></h1>
 
-  <%# Support gets no copy guard, only a watermark, in case a screenshot of it gets out. %>
-  <article class="mt-8 prose prose-lg font-serif"><%= sanitize(@chapter.body_html, scrubber: ManuscriptHtml::Scrubber.new) %></article>
-  <%= render "chapters/watermark", mark: "Support" %>
+    <%# Support gets no copy guard, only a watermark, in case a screenshot of it gets out. %>
+    <article class="mt-8 prose prose-lg prose-book max-w-none font-serif"><%= sanitize(@chapter.body_html, scrubber: ManuscriptHtml::Scrubber.new) %></article>
+    <%= render "chapters/watermark", mark: "Support" %>
+  </div>
 
-  <section class="mt-12 text-base" id="comments">
-    <h2 class="font-bold text-2xl">Comments</h2>
+  <section class="mt-12" id="comments">
+    <h2>Comments</h2>
     <% if @comments.any? %>
       <ul class="mt-2">
         <% @comments.each do |comment| %>
-          <li class="py-3 border-t border-gray-100">
-            <p class="text-gray-600">
+          <li class="py-3 border-t border-line">
+            <p class="text-soft">
               <% if comment.readership %>
                 <strong><%= comment.readership.pseudonym %></strong>
                 (<%= comment.readership.user&.email_address || "a deleted account" %><%= ", from Open Mic" if comment.readership.open_mic %>)
@@ -32,7 +34,7 @@
         <% end %>
       </ul>
     <% else %>
-      <p class="mt-2 text-gray-600">None.</p>
+      <p class="mt-2 text-soft">None.</p>
     <% end %>
   </section>
 </div>

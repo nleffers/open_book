@@ -1,5 +1,5 @@
 <%# A chapter's text and the comments on it, for the chapter's own page and Open Mic's, which passes its posting. The writer
-    has no readership. A reader gets the copy guard and watermark. %>
+    has no readership. A reader gets the copy guard. %>
 <% posting = local_assigns[:posting] %>
 <%# Comments stay hidden until someone hovers over (or taps) a highlighted passage, or selects some text. %>
 <div class="relative" data-controller="passage" data-passage-max-overlapping-value="<%= Comment::MAX_OVERLAPPING_PASSAGES %>" data-passage-viewer-value="<%= readership&.id %>"
@@ -7,21 +7,21 @@
   <%# It's cleaned when it's saved too. Doing it again here means this page is safe by itself. %>
   <% text = tag.article(
     sanitize(chapter.body_html, scrubber: ManuscriptHtml::Scrubber.new),
-    class: "mt-8 prose prose-lg font-serif",
+    class: "mt-8 prose prose-lg prose-book max-w-none font-serif",
     data: { passage_target: "text", action: "mousemove->passage#hover mouseleave->passage#closeSoon click->passage#tap" }
   ) %>
-  <%= readership ? render("chapters/protected", pseudonym: readership.pseudonym) { text } : text %>
+  <%= readership ? render("chapters/protected") { text } : text %>
 
   <%# Every comment on the chapter, for the box to show the ones on a passage. New ones are added here live. %>
   <ul id="comments" hidden>
     <%= render comments, for_writer: readership.nil?, viewer: readership, posting: posting %>
   </ul>
 
-  <div class="absolute z-10 w-80 max-w-full flex flex-col rounded-md border border-gray-300 bg-white shadow-lg text-sm" role="dialog" aria-label="Comments"
+  <div class="absolute z-10 w-80 max-w-full flex flex-col rounded-md border border-line bg-raised shadow-lg text-sm" role="dialog" aria-label="Comments"
     data-passage-target="box" data-action="mouseenter->passage#keepOpen mouseleave->passage#closeSoon" hidden>
-    <ol class="max-h-64 overflow-y-auto px-3 border-b border-gray-200 empty:hidden" data-passage-target="list"></ol>
+    <ol class="max-h-64 overflow-y-auto px-3 border-b border-line empty:hidden" data-passage-target="list"></ol>
 
-    <p class="p-3 text-gray-600" data-passage-target="full" hidden>
+    <p class="p-3 text-soft" data-passage-target="full" hidden>
       Too many comments overlap here. Hover over a highlighted passage to add to its comments.
     </p>
 

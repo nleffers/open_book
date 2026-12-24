@@ -1,5 +1,5 @@
 <% if page.current? %>
-  <span class="block min-w-8 px-2 py-1 rounded-md text-center bg-blue-600 text-white" aria-current="page"><%= page %></span>
+  <span class="page-number" aria-current="page"><%= page %></span>
 <% else %>
-  <%= link_to page, url, rel: page.rel, aria: { label: "Page #{page}" }, class: "block min-w-8 px-2 py-1 rounded-md text-center bg-gray-100 hover:bg-gray-200" %>
+  <%= link_to page, url, rel: page.rel, aria: { label: "Page #{page}" }, class: "page-number" %>
 <% end %>

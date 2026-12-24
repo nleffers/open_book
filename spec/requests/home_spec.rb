@@ -33,6 +33,13 @@ RSpec.describe "Pages that need sign-in", type: :request do
     expect(response.body).not_to include("The Salt Road")
   end
 
+  it "puts each project's title, description and writer's pen name on its cover" do
+    users(:one).update!(pen_name: "A. Keeper")
+    sign_in_as users(:two)
+    get root_path
+    expect(Nokogiri::HTML5(response.body).css(".book-front").map { |front| front.css("span").map(&:text) }).to eq([ [ "The Lighthouse", "A keeper finds a letter addressed to her.", "A. Keeper" ] ])
+  end
+
   it "doesn't list a project you've been removed from" do
     sign_in_as users(:three)
     get root_path

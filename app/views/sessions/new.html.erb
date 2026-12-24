@@ -1,5 +1,5 @@
-<div class="mx-auto md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">Sign in</h1>
+<div class="mx-auto max-w-2xl">
+  <h1>Sign in</h1>
 
   <%= form_with url: session_url, class: "contents" do |form| %>
     <div class="my-5">
@@ -15,18 +15,18 @@
         <%= form.submit "Sign in", class: "btn btn-primary w-full sm:w-auto text-center" %>
       </div>
 
-      <div class="mt-4 text-sm text-gray-500 sm:mt-0">
-        <%= link_to "Forgot password?", new_password_path, class: "text-gray-700 underline hover:no-underline" %>
+      <div class="mt-4 text-sm text-soft sm:mt-0">
+        <%= link_to "Forgot password?", new_password_path, class: "link" %>
         <span class="mx-1">·</span>
-        <%= link_to "Sign up", new_registration_path, class: "text-gray-700 underline hover:no-underline" %>
+        <%= link_to "Sign up", new_registration_path, class: "link" %>
       </div>
     </div>
   <% end %>
 
   <% if User.demo_writer %>
     <%# Open Book is invite-only, so a new account has nothing in it. The demo shows a writer's account that does. %>
-    <div class="mt-10 pt-6 border-t border-gray-200">
-      <p class="text-gray-600">Have a look around a writer's account first, without signing up. It can't be changed.</p>
+    <div class="mt-10 pt-6 border-t border-line">
+      <p class="text-soft">Have a look around a writer's account first, without signing up. It can't be changed.</p>
       <%= button_to "Try the demo", demo_session_path, class: "btn btn-secondary mt-3" %>
     </div>
   <% end %>

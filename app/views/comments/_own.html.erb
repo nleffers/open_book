@@ -3,10 +3,10 @@
 <% url = posting ? posting_comment_path(posting, comment) : project_draft_chapter_comment_path(comment.chapter.draft.project, comment.chapter.draft.number, comment.chapter.position, comment) %>
 <div class="mt-1 flex flex-wrap items-start gap-2 text-xs">
   <%= tag.details class: "open:w-full", open: comment.errors.any?, data: { action: "toggle->passage#edit" } do %>
-    <summary class="inline-block rounded-md border border-gray-300 px-2 py-0.5 cursor-pointer">Edit</summary>
+    <summary class="inline-block rounded-md border border-line px-2 py-0.5 cursor-pointer">Edit</summary>
     <%= form_with model: comment, url: url, class: "mt-2 text-sm" do |form| %>
       <% if comment.errors.any? %>
-        <p class="mb-2 text-red-600"><%= comment.errors.full_messages.to_sentence %></p>
+        <p class="mb-2 text-danger"><%= comment.errors.full_messages.to_sentence %></p>
       <% end %>
       <%# There's one of these for each comment, so the field is inside its label instead of sharing an id with the others. %>
       <label>
@@ -17,5 +17,5 @@
     <% end %>
   <% end %>
   <%= button_to "Delete", url, method: :delete, form: { data: { turbo_confirm: "Delete this comment? This can't be undone." } },
-        class: "rounded-md border border-gray-300 px-2 py-0.5 text-red-700 cursor-pointer" %>
+        class: "rounded-md border border-line px-2 py-0.5 text-danger cursor-pointer" %>
 </div>

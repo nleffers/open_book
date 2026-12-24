@@ -1,17 +1,17 @@
 <% content_for :title, "Ticket from #{@ticket.email_address}" %>
 
-<div class="mx-auto md:w-2/3 w-full">
-  <p><%= link_to "Tickets", support_tickets_path, class: "text-gray-700 underline hover:no-underline" %></p>
-  <h1 class="font-bold text-4xl">Ticket from <%= @ticket.email_address %></h1>
-  <p class="mt-2 text-gray-600">
+<div class="mx-auto max-w-2xl">
+  <p><%= link_to "Tickets", support_tickets_path, class: "link" %></p>
+  <h1>Ticket from <%= @ticket.email_address %></h1>
+  <p class="mt-2 text-soft">
     Sent <%= time_ago_in_words(@ticket.created_at) %> ago<%= @ticket.user ? ", signed in" : ", not signed in" %>.
-    <% if @ticket.user %><%= link_to "See the account", support_user_path(@ticket.user), class: "text-gray-700 underline hover:no-underline" %><% end %>
+    <% if @ticket.user %><%= link_to "See the account", support_user_path(@ticket.user), class: "link" %><% end %>
   </p>
 
   <p class="mt-8 whitespace-pre-line"><%= @ticket.body %></p>
 
   <% if @ticket.closed? %>
-    <p class="mt-8 text-gray-600">Closed <%= time_ago_in_words(@ticket.closed_at) %> ago.</p>
+    <p class="mt-8 text-soft">Closed <%= time_ago_in_words(@ticket.closed_at) %> ago.</p>
   <% else %>
     <%= button_to "Close", support_ticket_closure_path(@ticket), class: "btn btn-secondary mt-8" %>
   <% end %>
