@@ -144,6 +144,13 @@ RSpec.describe "Accessibility", type: :system do
       expect_accessible project_path(novel)
       expect_accessible project_draft_path(novel, 1)
       expect_accessible project_draft_chapter_path(novel, 1, 1)
+      # Axe opens a tab of its own, which would end full screen and close this. On an iPhone it only fills the window.
+      page.execute_script("document.documentElement.requestFullscreen = undefined")
+      click_button "Full screen"
+      expect(page).to have_css("dialog")
+      expect_accessible
+      find("dialog [aria-label=Close]").click
+      expect(page).to have_no_css("dialog")
       open_box
       find("[role=dialog] summary", text: "Edit").click
       expect(page).to have_css("[role=dialog] li textarea:focus")
