@@ -21,6 +21,7 @@ and what the choice costs. They're written right after the work they describe.
 | [0012](0012-comment-anchoring.md) | Comment anchoring | Accepted |
 | [0013](0013-hotwire-importmap-tailwind.md) | Turbo, Stimulus, importmap and Tailwind | Accepted |
 | [0014](0014-confirming-email-addresses.md) | Confirming a new email address | Accepted |
+| [0015](0015-accessibility-standard.md) | Accessibility standard | Accepted |
 
 ## Format
 

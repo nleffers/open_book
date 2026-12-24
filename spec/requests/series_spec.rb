@@ -57,9 +57,9 @@ RSpec.describe "Series", type: :request do
   it "only offers moves that are possible" do
     sign_in_as users(:one)
     get series_path(saga)
-    expect(response.body).to include("Move The Lighthouse down", "Move The Harbour up")
-    expect(response.body).not_to include("Move The Lighthouse up")
-    expect(response.body).not_to include("Move The Harbour down")
+    expect(response.body).to include("Move down: The Lighthouse", "Move up: The Harbour")
+    expect(response.body).not_to include("Move up: The Lighthouse")
+    expect(response.body).not_to include("Move down: The Harbour")
   end
 
   it "isn't found by anyone but its writer, even a reader of its books" do

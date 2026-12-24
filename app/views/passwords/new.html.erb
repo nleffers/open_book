@@ -1,9 +1,12 @@
+<% content_for :title, "Forgot your password?" %>
+
 <div class="mx-auto max-w-2xl">
   <h1>Forgot your password?</h1>
 
   <%= form_with url: passwords_path, class: "contents" do |form| %>
     <div class="my-5">
-      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "Enter your email address", value: params[:email_address], class: "field mt-2" %>
+      <%= form.label :email_address %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "field mt-2" %>
     </div>
 
     <div class="inline">

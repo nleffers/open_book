@@ -9,10 +9,10 @@
     <ol class="panel mt-8 py-2 divide-y divide-line">
       <% books.each.with_index(1) do |book, number| %>
         <li class="py-3 flex flex-wrap items-center gap-2">
-          <span class="grow font-serif text-lg"><%= number %>. <%= link_to book.title, book, class: "link" %></span>
+          <span class="grow min-w-0 font-serif text-lg"><%= number %>. <%= link_to book.title, book, class: "link" %></span>
           <% { "up" => book != books.first, "down" => book != books.last }.each do |direction, possible| %>
             <% if possible %>
-              <%= button_to "Move #{direction}", series_position_path(@series), method: :patch, params: { project_id: book.id, direction: }, aria: { label: "Move #{book.title} #{direction}" }, class: "btn btn-secondary btn-sm" %>
+              <%= button_to "Move #{direction}", series_position_path(@series), method: :patch, params: { project_id: book.id, direction: }, aria: { label: "Move #{direction}: #{book.title}" }, class: "btn btn-secondary btn-sm" %>
             <% end %>
           <% end %>
         </li>

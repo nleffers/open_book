@@ -80,7 +80,7 @@
   }
 
   body {
-    @apply bg-page text-ink;
+    @apply bg-page text-ink wrap-break-word;
   }
 
   h1,
@@ -126,7 +126,7 @@
   }
 
   .btn-secondary {
-    @apply bg-quiet hover:bg-quiet-hover;
+    @apply bg-quiet hover:bg-quiet-hover text-ink;
   }
 
   .btn-danger {

@@ -7,7 +7,7 @@
       <% readerships.each do |readership| %>
         <li class="py-3 flex items-center justify-between gap-4">
           <span class="min-w-0 wrap-anywhere"><%= readership.user.email_address %>, as <strong><%= readership.pseudonym %></strong></span>
-          <%= button_to "Remove", project_readership_path(project, readership), method: :delete, class: "btn btn-secondary btn-sm" %>
+          <%= button_to "Remove", project_readership_path(project, readership), method: :delete, aria: { label: "Remove #{readership.user.email_address}" }, class: "btn btn-secondary btn-sm" %>
         </li>
       <% end %>
     </ul>

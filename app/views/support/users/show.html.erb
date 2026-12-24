@@ -4,7 +4,7 @@
   <p><%= link_to "Users", support_users_path, class: "link" %></p>
   <h1><%= @user.email_address %></h1>
 
-  <dl class="mt-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
+  <dl class="mt-4 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-1">
     <dt class="text-soft">Name</dt><dd><%= @user.name %></dd>
     <dt class="text-soft">Pen name</dt><dd><%= @user.pen_name || "None" %></dd>
     <dt class="text-soft">Signed up</dt><dd><%= time_ago_in_words(@user.created_at) %> ago</dd>

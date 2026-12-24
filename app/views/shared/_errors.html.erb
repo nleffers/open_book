@@ -1,6 +1,7 @@
-<%# The reasons a form was refused. Pass the record and what it was for, e.g. "this account from being created". %>
+<%# The reasons a form was refused. Pass the record and what it was for, e.g. "this account from being created".
+    autofocus puts the keyboard here, so a screen reader reads it out. %>
 <% if record.errors.any? %>
-  <div id="error_explanation" class="bg-alert text-on-alert px-3 py-2 font-medium rounded-lg mt-5">
+  <div id="error_explanation" tabindex="-1" autofocus class="bg-alert text-on-alert px-3 py-2 font-medium rounded-lg mt-5">
     <h2 class="font-sans text-base"><%= pluralize(record.errors.count, "error") %> stopped <%= action %>:</h2>
     <ul class="list-disc ml-6">
       <% record.errors.full_messages.each do |message| %>
