@@ -45,8 +45,8 @@ but the signatures never expire, so a reader who's been removed could otherwise 
 
 - **Any page change that has to reach other people goes through a broadcast,** and has to be rendered
   without knowing who's looking.
-- **A page that's already open keeps receiving comments** after its reader is removed or the chapter is
-  hidden, until it's reloaded. The check happens when subscribing. A removed reader should be taken off
-  straight away: that's #61.
+- **A page that's already open keeps receiving comments** after the chapter is hidden, until it's
+  reloaded. The check happens when subscribing. When the writer removes a reader, a broadcast replaces
+  their open pages, which ends their streams too (#61).
 - **Browser specs run in headless Chrome.** Capybara 3.40.0 can't reset Chrome 158 or later, so the
   Gemfile takes Capybara from GitHub at the commit that fixes it, until a release includes it.

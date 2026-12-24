@@ -1,4 +1,5 @@
 <% content_for :title, @project.title %>
+<%= render "readerships/live", readership: @readership if @readership %>
 
 <h1 class="font-bold text-4xl"><%= @project.title %></h1>
 <p class="mt-1 text-gray-600">by <%= @project.writer.pen_name_or_name %></p>

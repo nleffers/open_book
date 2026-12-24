@@ -27,6 +27,12 @@ class Readership < ApplicationRecord
     update!(removed_at: Time.current)
   end
 
+  # Takes a removed reader off any of the project's pages they have open. Everything under the header is replaced, and with it
+  # the page's other live updates.
+  def broadcast_removal
+    broadcast_update_to self, targets: "main", partial: "readerships/removed"
+  end
+
   # Emails can be turned off for this project, or for every project in the user's profile.
   def wants_emails?
     emails? && user.present? && user.email_notifications?

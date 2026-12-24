@@ -15,6 +15,7 @@ class ReadershipsController < ApplicationController
     readership.remove!
 
     if writer
+      readership.broadcast_removal
       redirect_to project, notice: "Removed #{readership.user.email_address}.", status: :see_other
     else
       redirect_to root_path, notice: "You've left #{project.title}.", status: :see_other

@@ -1,4 +1,5 @@
 <% content_for :title, "#{@chapter.display_title}, #{@project.title}" %>
+<%= render "readerships/live", readership: @readership if @readership %>
 <%= turbo_stream_from @chapter, (@readership ? :readers : :writer), channel: CommentsChannel %><%# Opening a chapter marks it as read, and Turbo would open it as soon as the pointer is over its link. %>
 <div class="mx-auto max-w-prose text-lg" data-turbo-prefetch="false">
   <p class="text-base">

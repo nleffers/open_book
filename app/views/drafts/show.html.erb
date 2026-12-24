@@ -1,4 +1,5 @@
 <% content_for :title, "#{@project.title}, draft #{@draft.number}" %>
+<%= render "readerships/live", readership: @readership if @readership %>
 
 <p><%= link_to @project.title, @project, class: "text-gray-700 underline hover:no-underline" %></p>
 <h1 class="font-bold text-4xl">Draft <%= @draft.number %></h1>
