@@ -52,8 +52,20 @@ RSpec.describe "Reading full screen", type: :system do
 
   def page_number = page.evaluate_script("(() => { const reader = document.querySelector('.reader-window'); return reader.scrollLeft / reader.clientWidth })()")
 
-  def swipe(distance)
-    cdp "Input.synthesizeScrollGesture", x: 200, y: 400, xDistance: distance, yDistance: 0, gestureSourceType: "touch", speed: 1500, preventFling: false
+  # A finger going most of the way across.
+  def swipe(from, to)
+    finger = Selenium::WebDriver::Interactions.pointer(:touch, name: "finger")
+    page.driver.browser.action(devices: [ finger ], duration: 150)
+      .move_to_location(from, 400).pointer_down.move_to_location(to, 400).pointer_up.perform
+  end
+
+  def next_page = swipe(340, 60)
+  def previous_page = swipe(60, 340)
+
+  def expect_page(number)
+    eventually { page_number == number }
+  rescue Capybara::ExpectationNotMet
+    expect(page_number).to eq(number)
   end
 
   def eventually(&) = page.document.synchronize { yield or raise Capybara::ExpectationNotMet, "never happened" }
@@ -167,14 +179,14 @@ RSpec.describe "Reading full screen", type: :system do
     it "is in pages to swipe through, with the other chapters after the last" do
       open_as users(:two)
       click_button "Full screen"
-      expect(page).to have_css("dialog")
-      expect(page_number).to eq(0)
-      swipe(-300)
-      eventually { page_number == 1 }
-      swipe(-300)
-      eventually { page_number == 2 }
-      swipe(300)
-      eventually { page_number == 1 }
+      eventually { full_screen? }
+      expect_page 0
+      next_page
+      expect_page 1
+      next_page
+      expect_page 2
+      previous_page
+      expect_page 1
 
       # Every line is inside its page.
       sides = page.evaluate_script(<<~JS)
@@ -187,7 +199,7 @@ RSpec.describe "Reading full screen", type: :system do
       expect(sides).to eq(0)
 
       page.execute_script("document.querySelector('.reader-window').scrollLeft = 1e6")
-      eventually { page_number == page.evaluate_script("document.querySelectorAll('.reader-page').length - 1") }
+      expect_page page.evaluate_script("document.querySelectorAll('.reader-page').length - 1")
       reader.click_link "4. Part 4"
       expect(page).to have_css("dialog h1", text: "4. Part 4")
       expect(page_number).to eq(0)
@@ -196,13 +208,17 @@ RSpec.describe "Reading full screen", type: :system do
     it "keeps someone's place when the phone is turned, and turned back" do
       open_as users(:two)
       click_button "Full screen"
-      3.times { |number| swipe(-300) && eventually { page_number == number + 1 } }
+      eventually { full_screen? }
+      (1..3).each do |number|
+        next_page
+        expect_page number
+      end
       paragraph = first_paragraph(".reader-window").to_i
       use_phone width: 760, height: 390
       eventually { page.evaluate_script("document.querySelector('.reader-window').clientWidth") == 760 }
       eventually { (page_number % 1).zero? && first_paragraph(".reader-window").to_i.between?(paragraph - 2, paragraph + 2) }
       use_phone
-      eventually { page_number == 3 }
+      expect_page 3
       reader.find("[aria-label=Close]").click
       eventually { first_paragraph("article").to_i.between?(paragraph - 1, paragraph + 1) }
     end

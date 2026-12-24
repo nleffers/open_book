@@ -3,7 +3,7 @@
     A reader gets the copy guard and their watermark here too. It's never printed, so the writer's printer gets the page itself. %>
 <%= tag.dialog class: "reader print:hidden", aria: { labelledby: "reader_title" },
       data: { reader_target: "dialog", controller: ("no-copy" if readership), action: "close->reader#closed #{"copy->no-copy#cancel contextmenu->no-copy#cancel" if readership}" } do %>
-  <button type="button" class="absolute top-2 right-2 z-1 rounded-md border border-line bg-raised p-2 cursor-pointer hover:bg-quiet" aria-label="Close" data-action="reader#close">
+  <button type="button" class="absolute top-2 right-2 pointer-fine:right-6 z-1 rounded-md border border-line bg-raised p-2 cursor-pointer hover:bg-quiet" aria-label="Close" data-action="reader#close">
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5" aria-hidden="true">
       <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
     </svg>

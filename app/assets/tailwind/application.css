@@ -161,6 +161,8 @@
 
   .reader-window {
     @apply relative h-full overflow-y-auto overscroll-contain;
+    /* Room for the scrollbar on both sides, or the sheet would be off to the left of its watermark. */
+    scrollbar-gutter: stable both-edges;
 
     @media (pointer: coarse) {
       overflow: auto hidden;
