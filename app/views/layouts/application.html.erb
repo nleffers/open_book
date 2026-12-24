@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <title><%= content_for(:title) || "Open Book" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -27,6 +27,8 @@
 
   <%# On the body, because Turbo replaces it with each page's own, but keeps the first page's html tag. %>
   <%= tag.body data: { text_size: authenticated? ? Current.user.text_size : "normal" } do %>
+    <%# Only seen when someone tabs to it. %>
+    <a href="#main" class="btn btn-primary sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-5 focus:z-20 focus:px-4 focus:py-2.5">Skip to content</a>
     <%# Keeps the bell's count up to date. %>
     <%= turbo_stream_from Current.user, :notifications, data: { page: request.request_id } if authenticated? %>
     <header>
@@ -52,15 +54,15 @@
       </nav>
     </header>
 
-    <main class="mx-auto max-w-5xl px-5 pt-12 pb-24">
+    <main id="main" tabindex="-1" class="outline-none mx-auto max-w-5xl px-5 pt-12 pb-24">
       <%= render "access_requests/banner", user: Current.user if authenticated? && !Current.user.support? %>
 
       <% if alert = flash[:alert] %>
-        <p class="py-2 px-3 bg-alert mb-5 text-on-alert font-medium rounded-lg inline-block" id="alert"><%= alert %></p>
+        <p class="py-2 px-3 bg-alert mb-5 text-on-alert font-medium rounded-lg inline-block" id="alert" role="alert"><%= alert %></p>
       <% end %>
 
       <% if notice = flash[:notice] %>
-        <p class="py-2 px-3 bg-notice mb-5 text-on-notice font-medium rounded-lg inline-block" id="notice"><%= notice %></p>
+        <p class="py-2 px-3 bg-notice mb-5 text-on-notice font-medium rounded-lg inline-block" id="notice" role="status"><%= notice %></p>
       <% end %>
 
       <%= yield %>

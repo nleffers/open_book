@@ -1,4 +1,6 @@
 <% content_for :title, "#{@project.title}, upload" %>
+<%# Reloading changes only what's different, so a screen reader stays where it is and hears the status only when it changes. %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
 <div class="mx-auto max-w-2xl">
   <p><%= link_to @project.title, @project, class: "link" %></p>
@@ -23,7 +25,7 @@
       </div>
     <% end %>
   <% elsif @upload.unfinished? %>
-    <div class="mt-8" role="status" data-controller="refresh">
+    <div class="mt-8" role="status" data-controller="refresh" data-action="turbo:render@document->refresh#schedule">
       <p><%= @upload.waiting? ? "Waiting to be converted…" : "Converting…" %></p>
       <p class="mt-2 text-soft">This page updates by itself.</p>
     </div>

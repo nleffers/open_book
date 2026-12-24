@@ -1,2 +1,5 @@
-<p>You no longer have access to <strong><%= readership.project.title %></strong>.</p>
+<%# It takes the place of the page someone is on, so it's announced. %>
+<div role="alert">
+  <h1 class="font-sans text-base font-normal">You no longer have access to <strong><%= readership.project.title %></strong>.</h1>
+</div>
 <p class="mt-4"><%= link_to "Home", root_path, class: "link" %></p>

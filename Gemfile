@@ -75,6 +75,9 @@ group :test do
   gem "capybara", github: "teamcapybara/capybara", ref: "2171fc39b83c8711bd7d9db84785e729f4c5f466"
   gem "selenium-webdriver"
 
+  # Checks pages for accessibility problems [https://github.com/dequelabs/axe-core-gems]
+  gem "axe-core-rspec", "~> 4.14"
+
   # Stops specs from making real HTTP requests, and stubs the ones they expect [https://github.com/bblimke/webmock]
   gem "webmock", "~> 5.1"
 end

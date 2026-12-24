@@ -3,7 +3,7 @@
 <div class="mx-auto max-w-2xl">
   <h1>Profile</h1>
 
-  <dl class="mt-8 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
+  <dl class="mt-8 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-1">
     <dt class="text-soft">Name</dt><dd><%= @user.name %></dd>
     <dt class="text-soft">Pen name</dt><dd><%= @user.pen_name || "None" %></dd>
     <dt class="text-soft">Email address</dt><dd><%= @user.email_address %></dd>
