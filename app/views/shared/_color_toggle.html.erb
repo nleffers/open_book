@@ -1,0 +1,8 @@
+<%# "Dark mode" while the page is light, and "Light mode" while it's dark. When it's up to the device, only the browser knows which
+    that is, so both are here and .color-toggle in application.css shows one. %>
+<div class="color-toggle" data-controller="color-toggle" data-scheme="<%= Current.user.color_scheme %>">
+  <% { "dark" => "Dark mode", "light" => "Light mode" }.each do |scheme, name| %>
+    <%= button_to name, profile_path, method: :patch, params: { user: { color_scheme: scheme } },
+          form: { data: { to: scheme, action: "color-toggle#save", color_toggle_target: "form" } }, class: "w-full px-4 py-2 text-left hover:bg-quiet cursor-pointer" %>
+  <% end %>
+</div>
