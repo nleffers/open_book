@@ -84,6 +84,17 @@ RSpec.describe "The bookshelf on the home page", type: :system do
     end
   end
 
+  it "opens the book someone tabs to, even if another slides under a pointer that's resting there" do
+    left, top = evaluate_script("(({ left, top }) => [ left, top ])(document.querySelector('.book').getBoundingClientRect())")
+    # Where the second book goes when the first one opens.
+    page.driver.browser.execute_cdp("Input.dispatchMouseEvent", type: "mouseMoved", x: left + 200, y: top + 100)
+    execute_script("window.slidUnder = false; document.querySelector('.book:last-child').addEventListener('pointerenter', () => { window.slidUnder = true })")
+
+    find_link("New project").send_keys(:tab)
+    page.document.synchronize { evaluate_script("window.slidUnder") or raise Capybara::ExpectationNotMet }
+    expect(page).to have_css(".book[data-open]", text: "The Harbour", count: 1)
+  end
+
   it "pulls a book out for the keyboard, and still opens another with one click" do
     find_link("New project").send_keys(:tab)
     expect(page).to have_css(".book[data-open]", text: "The Harbour")

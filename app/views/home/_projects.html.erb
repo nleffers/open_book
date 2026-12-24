@@ -3,7 +3,7 @@
   <ul class="bookshelf mt-5" data-controller="bookshelf" data-action="pointerleave->bookshelf#close turbo:before-cache@document->bookshelf#close">
     <% projects.each do |project| %>
       <li class="book" data-bookshelf-target="book"
-          data-action="pointerenter->bookshelf#open pointerleave->bookshelf#leave focusin->bookshelf#open focusout->bookshelf#close">
+          data-action="pointermove->bookshelf#open pointerleave->bookshelf#leave focusin->bookshelf#open focusout->bookshelf#close">
         <%= link_to project, class: "book-jacket book-jacket-#{project.id % 8}" do %>
           <span class="book-spine" aria-hidden="true"><span class="line-clamp-2 wrap-anywhere"><%= project.title %></span></span>
           <span class="book-front" data-bookshelf-target="front">
