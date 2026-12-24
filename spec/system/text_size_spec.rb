@@ -39,6 +39,17 @@ RSpec.describe "Text size", type: :system do
     expect(page).to have_text_of("14px")
   end
 
+  it "changes the books on the shelf at once too, without their animation" do
+    expect(page).to have_css(".book-jacket")
+    width = page.evaluate_script(<<~JS)
+      (() => {
+        document.querySelector("header button[aria-label=Large]").click()
+        return getComputedStyle(document.querySelector(".book-jacket")).width
+      })()
+    JS
+    expect(width).to eq("70px")
+  end
+
   it "saves the last one pressed" do
     [ "Large", "Small", "Normal", "Large" ].each { |name| press name }
     expect(page).to have_text_of("20px")
