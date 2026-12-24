@@ -30,7 +30,7 @@ class VotesController < ApplicationController
         @chapter = @draft.chapters.visible_to(Current.user).find_by!(position: params[:chapter_position])
         @readership = Current.user.invited_readerships.find_by!(project: @project)
       end
-      @comment = @chapter.comments.find(params[:comment_id])
+      @comment = @chapter.comments.undeleted.find(params[:comment_id])
     end
 
     # Only to the reader who pressed it. Every copy of the comment on their page has the class, so the open box updates too.

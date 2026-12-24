@@ -1,3 +1,5 @@
+# What a reader or the writer (no readership) says about a passage. Only they can edit it or delete it. A deleted comment is
+# a note with nothing in it, so the ones around it still make sense.
 class Comment < ApplicationRecord
   # Overlapping passages stack their highlights, so each one makes the words darker. This keeps it to three shades.
   MAX_OVERLAPPING_PASSAGES = 3
@@ -6,7 +8,9 @@ class Comment < ApplicationRecord
   belongs_to :readership, optional: true
   has_many :votes, dependent: :delete_all
 
-  validates :body, presence: true
+  scope :undeleted, -> { where(deleted_at: nil) }
+
+  validates :body, presence: true, unless: :deleted?
   validates :start_offset, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :end_offset, numericality: { only_integer: true, greater_than: :start_offset }
   validate :not_too_many_overlapping_passages, on: :create, if: -> { chapter && errors.none? }
@@ -17,13 +21,56 @@ class Comment < ApplicationRecord
     broadcast_append_later_to chapter, :open_mic, target: "comments", locals: { for_writer: false, posting: chapter.posting } if chapter.posting
   end
 
-  # Sends the writer's page the comment's new votes. Every copy of the comment on the page has the class, so the open box
-  # updates too.
+  # Every copy of the comment on a page has these classes, so the open box updates too.
+  after_update_commit do
+    audiences.each do |audience|
+      if deleted?
+        broadcast_update_later_to chapter, audience, targets: class_for(:content), partial: "comments/deleted"
+      else
+        broadcast_update_later_to chapter, audience, targets: class_for(:body), partial: "comments/body"
+      end
+    end
+  end
+
+  # When the whole chapter is going, there's no page left to update.
+  after_destroy_commit unless: :destroyed_by_association do
+    audiences.each { |audience| broadcast_remove_to chapter, audience, targets: class_for }
+  end
+
+  def deleted?
+    deleted_at?
+  end
+
+  def edited?
+    !deleted? && updated_at != created_at
+  end
+
+  # Erases it and leaves a note. Once there are only notes on a passage, they go too, and so does its highlight.
+  def remove!
+    transaction do
+      votes.delete_all
+      update!(body: "", deleted_at: Time.current)
+    end
+
+    passage = chapter.comments.where(start_offset:, end_offset:).to_a
+    passage.each(&:destroy!) if passage.all?(&:deleted?)
+  end
+
+  # Sends the writer's page the comment's new votes.
   def broadcast_votes
-    broadcast_update_later_to chapter, :writer, targets: ".#{ActionView::RecordIdentifier.dom_id(self, :votes)}", partial: "comments/votes"
+    broadcast_update_later_to chapter, :writer, targets: class_for(:votes), partial: "comments/votes"
   end
 
   private
+    # The pages the comment is on.
+    def audiences
+      [ :writer, :readers, (:open_mic if chapter.posting) ].compact
+    end
+
+    def class_for(part = nil)
+      ".#{ActionView::RecordIdentifier.dom_id(self, part)}"
+    end
+
     # A comment on exactly the same words as another joins its passage, so it never adds a shade.
     def not_too_many_overlapping_passages
       passages = chapter.comments.where(start_offset: ...end_offset, end_offset: (start_offset + 1)..)

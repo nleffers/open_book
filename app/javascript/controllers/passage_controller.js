@@ -79,6 +79,8 @@ export default class extends Controller {
     if (passage.comments.length === 0) {
       this.passages.delete(key)
       this.paint()
+      // Its comments were all deleted, so there's nothing left to show, unless someone is typing a new one.
+      if (this.open === passage && !this.bodyTarget.value) this.close()
     }
   }
 
@@ -101,6 +103,7 @@ export default class extends Controller {
   // Hovering and tapping
 
   hover(event) {
+    if (this.editing) return
     const passage = this.passageAt(event.clientX, event.clientY)
 
     if (passage) {
@@ -212,9 +215,10 @@ export default class extends Controller {
     const copy = comment.cloneNode(true)
     copy.removeAttribute("id")
     copy.removeAttribute("data-passage-target")
-    // Readers can't vote on their own comments. A new comment comes in the same broadcast for every reader, so its
-    // buttons are taken off here, for the reader who wrote it.
-    if (this.viewerValue && copy.dataset.readershipId === this.viewerValue) copy.querySelector("[data-vote-buttons]")?.remove()
+    // People can only edit and delete their own comments, and only vote on other people's. A new comment comes in the
+    // same broadcast for everyone, with both sets of buttons, so the wrong ones are taken off here. The server checks too.
+    const own = copy.dataset.readershipId === this.viewerValue
+    copy.querySelector(own ? "[data-vote-buttons]" : "[data-own-buttons]")?.remove()
     this.listTarget.append(copy)
     if (scroll) this.listTarget.scrollTop = this.listTarget.scrollHeight
   }
@@ -230,6 +234,19 @@ export default class extends Controller {
     this.boxTarget.style.left = `${Math.max(0, Math.min(last.left - area.left, area.width - width))}px`
   }
 
+  // Brings a comment's edit form into view when it opens, down to its Save button, with the cursor in it.
+  edit({ currentTarget: details }) {
+    if (!details.open) return
+
+    details.querySelector("textarea").focus()
+    details.scrollIntoView({ block: "nearest" })
+  }
+
+  // Whether a comment's edit form is open. Moving the pointer doesn't change the box then, or the edit would be lost.
+  get editing() {
+    return this.listTarget.querySelector("details[open]") !== null
+  }
+
   keepOpen() {
     clearTimeout(this.closeTimer)
   }
@@ -239,7 +256,7 @@ export default class extends Controller {
 
     clearTimeout(this.closeTimer)
     this.closeTimer = setTimeout(() => {
-      if (!this.boxTarget.contains(document.activeElement)) this.close()
+      if (!this.editing && !this.boxTarget.contains(document.activeElement)) this.close()
     }, this.constructor.CLOSE_DELAY)
   }
 
