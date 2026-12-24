@@ -13,6 +13,47 @@ RSpec.describe "Readers", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 
+  describe "taking a removed reader off the pages they have open" do
+    def broadcasts_to(readership) = ActionCable.server.pubsub.broadcasts(Turbo::StreamsChannel.send(:stream_name_from, readership))
+    # Whether the page that came back listens to this reader's own stream.
+    def listens_to?(readership)
+      Nokogiri::HTML5(response.body).at_css(%(main turbo-cable-stream-source[signed-stream-name="#{Turbo::StreamsChannel.signed_stream_name(readership)}"])).present?
+    end
+
+    before { ActionCable.server.pubsub.clear }
+
+    it "tells that reader's pages, and nobody else's" do
+      other = novel.readerships.create!(user: users(:four))
+      sign_in_as users(:one)
+      delete project_readership_path(novel, readerships(:reader))
+      expect(broadcasts_to(readerships(:reader)).sole).to include('targets=\\"main\\"', "You no longer have access to", "The Lighthouse")
+      expect(broadcasts_to(other)).to be_empty
+    end
+
+    it "says nothing when a reader leaves by themselves" do
+      sign_in_as users(:two)
+      delete project_readership_path(novel, readerships(:reader))
+      expect(broadcasts_to(readerships(:reader))).to be_empty
+    end
+
+    it "has the project, draft and chapter pages listening, for a reader only, and not kept for the Back button" do
+      paths = [ project_path(novel), project_draft_path(novel, 1), project_draft_chapter_path(novel, 1, 1) ]
+      sign_in_as users(:two)
+      paths.each do |path|
+        get path
+        expect(listens_to?(readerships(:reader))).to be(true)
+        expect(response.body).to include('<meta name="turbo-cache-control" content="no-cache">')
+      end
+
+      sign_in_as users(:one)
+      paths.each do |path|
+        get path
+        expect(listens_to?(readerships(:reader))).to be(false)
+        expect(response.body).not_to include("turbo-cache-control")
+      end
+    end
+  end
+
   it "lets a reader leave, and keeps their comments" do
     comment = chapters(:opening).comments.create!(readership: readerships(:reader), body: "Lovely.", start_offset: 0, end_offset: 3)
     readerships(:reader).notifications.create!(draft: drafts(:first), new_draft: true)

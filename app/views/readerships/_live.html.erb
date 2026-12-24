@@ -1,0 +1,4 @@
+<%# On each of a project's pages a reader can open, so removing them can take them off it. Turbo doesn't keep a copy of the
+    page either, or the Back button would bring it back. %>
+<%= turbo_stream_from readership %>
+<% turbo_exempts_page_from_cache %>

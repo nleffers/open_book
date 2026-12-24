@@ -6,6 +6,7 @@ class DraftsController < ApplicationController
     @draft = @project.drafts.visible_to(Current.user).find_by!(number: params[:number])
     @chapters = @draft.chapters.visible_to(Current.user).without_text.includes(:posting)
     @read_chapter_ids = Current.user.chapter_reads.where(chapter: @draft.chapters).pluck(:chapter_id)
+    @readership = Current.user.invited_readerships.find_by(project: @project)
   end
 
   # The writer's notes on it, which can be changed even after readers can see the draft.

@@ -1,0 +1,58 @@
+require "rails_helper"
+
+RSpec.describe "Removing a reader", type: :system do
+  fixtures :users, :series, :projects, :drafts, :chapters, :readerships
+
+  let(:novel) { projects(:novel) }
+
+  def sign_in_as(user)
+    visit new_session_path
+    fill_in "email_address", with: user.email_address
+    fill_in "password", with: "plum-harbour-kettle-8317"
+    click_button "Sign in"
+    expect(page).to have_css("header summary", text: user.name)
+  end
+
+  # Every live connection on the page is up, so nothing sent to it is missed.
+  def expect_live
+    expect(page).to have_css("main turbo-cable-stream-source[connected]", visible: :all)
+    expect(page).to have_no_css("turbo-cable-stream-source:not([connected])", visible: :all)
+  end
+
+  it "takes them off the project, draft and chapter they have open, and Back doesn't bring them back" do
+    sign_in_as users(:two)
+    chapter_tab = current_window
+    others = [ project_path(novel), project_draft_path(novel, 1) ].map do |path|
+      open_new_window.tap { |tab| within_window(tab) { visit(path) && expect_live } }
+    end
+    click_on "The Lighthouse"
+    click_on "Draft 1"
+    click_on "1. The Letter"
+    expect(page).to have_text("The lamp had gone out")
+    expect_live
+
+    Capybara.using_session(:writer) do
+      sign_in_as users(:one)
+      visit project_path(novel)
+      click_on "Remove", match: :first
+      expect(page).to have_text("Removed two@example.com.")
+    end
+
+    [ chapter_tab, *others ].each do |tab|
+      within_window(tab) do
+        expect(page).to have_text("You no longer have access to The Lighthouse.")
+        expect(page).to have_css("header summary", text: users(:two).name)
+        expect(page).to have_no_text("The lamp had gone out")
+        expect(page).to have_no_text("Draft 1")
+        expect(page).to have_no_css("main turbo-cable-stream-source", visible: :all)
+      end
+    end
+
+    page.go_back
+    expect(page).to have_no_text("You no longer have access")
+    expect(page).to have_no_link("1. The Letter")
+
+    visit root_path
+    expect(page).to have_no_link("The Lighthouse")
+  end
+end
