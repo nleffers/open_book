@@ -3,6 +3,8 @@
   <head>
     <title><%= content_for(:title) || "Open Book" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%# Light or dark: what they chose in their profile, or else whichever the device is set to. %>
+    <%= tag.meta name: "color-scheme", content: authenticated? ? Current.user.color_scheme : "light dark" %>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Open Book">
     <meta name="mobile-web-app-capable" content="yes">

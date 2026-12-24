@@ -2,7 +2,8 @@
 @import "./fonts.css";
 @plugin "@tailwindcss/typography";
 
-/* Colors are named for what they're for, so a dark mode only has to change them here. */
+/* Colors are named for what they're for. Each has its light value, then its dark one. The color-scheme tag in the layout says which
+   the browser uses. */
 @theme {
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Literata", Georgia, serif;
@@ -11,32 +12,38 @@
   --radius-md: 0.625rem;
 
   /* The page, a panel on it, and what sits on a panel, such as text boxes and menus. */
-  --color-page: #e7dfd5;
-  --color-panel: #f1ece3;
-  --color-raised: #f7f3ec;
-  --color-line: #cfc6b6;
+  --color-page: light-dark(#e7dfd5, #211c17);
+  --color-panel: light-dark(#f1ece3, #2b251f);
+  --color-raised: light-dark(#f7f3ec, #352e27);
+  --color-line: light-dark(#cfc6b6, #4b4137);
 
-  --color-ink: #37312b;
-  --color-soft: #665c50;
+  --color-ink: light-dark(#37312b, #e4d9c9);
+  --color-soft: light-dark(#665c50, #b3a593);
 
-  --color-accent: #46583f;
-  --color-accent-hover: #3a4a34;
-  --color-on-accent: #f4f1e8;
-  --color-quiet: #dbd3c4;
-  --color-quiet-hover: #cfc6b4;
-  --color-danger: #8c3b32;
-  --color-danger-hover: #75302a;
+  --color-accent: light-dark(#46583f, #a3b58f);
+  --color-accent-hover: light-dark(#3a4a34, #b5c5a2);
+  --color-on-accent: light-dark(#f4f1e8, #211c17);
+  --color-quiet: light-dark(#dbd3c4, #3e362d);
+  --color-quiet-hover: light-dark(#cfc6b4, #4b4237);
+  --color-danger: light-dark(#8c3b32, #dd9384);
+  --color-danger-hover: light-dark(#75302a, #e8a698);
 
   /* Messages: something worked, something's wrong, and support's access. */
-  --color-notice: #dbe0cb;
-  --color-on-notice: #35472d;
-  --color-alert: #efd8d0;
-  --color-on-alert: #7a2d25;
-  --color-warning: #efdfb8;
-  --color-on-warning: #5c4310;
+  --color-notice: light-dark(#dbe0cb, #333c2a);
+  --color-on-notice: light-dark(#35472d, #c5d4b2);
+  --color-alert: light-dark(#efd8d0, #472c26);
+  --color-on-alert: light-dark(#7a2d25, #efb9ac);
+  --color-warning: light-dark(#efdfb8, #463719);
+  --color-on-warning: light-dark(#5c4310, #ecd193);
 
-  --color-shelf: #c4b79f;
-  --color-shelf-edge: #ac9e84;
+  --color-shelf: light-dark(#c4b79f, #66563f);
+  --color-shelf-edge: light-dark(#ac9e84, #463a2a);
+  /* Books are the same in both. */
+  --color-on-book: #f4f1e8;
+
+  /* Words with comments, and the ones whose box is open. */
+  --color-comment: light-dark(rgb(210 160 70 / 0.24), rgb(200 150 75 / 0.14));
+  --color-comment-open: light-dark(rgb(190 120 40 / 0.55), rgb(165 92 30 / 0.7));
 }
 
 /* What Pandoc calls small capitals in a manuscript. */
@@ -163,7 +170,7 @@
   }
 
   .book-jacket {
-    @apply absolute top-0 left-0 block h-60 w-14 overflow-hidden rounded-xs text-on-accent motion-safe:transition-all motion-safe:duration-200;
+    @apply absolute top-0 left-0 block h-60 w-14 overflow-hidden rounded-xs text-on-book motion-safe:transition-all motion-safe:duration-200;
     /* A spine curves away at both edges. */
     box-shadow:
       inset 5px 0 5px -3px rgb(0 0 0 / 0.3),
@@ -230,14 +237,14 @@
 }
 
 /* Passages with comments, coloured by passage_controller.js without changing the page's HTML. Each layer is
-   see-through, so where passages overlap (at most Comment::MAX_OVERLAPPING_PASSAGES), the colour is darker. */
+   see-through, so where passages overlap (at most Comment::MAX_OVERLAPPING_PASSAGES), the colour is stronger. */
 ::highlight(comment-1),
 ::highlight(comment-2),
 ::highlight(comment-3) {
-  background-color: rgb(210 160 70 / 0.24);
+  background-color: var(--color-comment);
 }
 
-/* The passage whose box is open: clearly darker than three overlapping. */
+/* The passage whose box is open: clearly stronger than three overlapping. */
 ::highlight(comment-active) {
-  background-color: rgb(190 120 40 / 0.55);
+  background-color: var(--color-comment-open);
 }

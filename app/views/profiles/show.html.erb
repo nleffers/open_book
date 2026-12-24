@@ -28,4 +28,19 @@
       <%= form.submit "Save", class: "btn btn-primary mt-4" %>
     <% end %>
   </section>
+
+  <section class="mt-8">
+    <h2 id="colors">Colors</h2>
+    <%= form_with model: @user, url: profile_path, class: "mt-4" do |form| %>
+      <div class="space-y-2" role="radiogroup" aria-labelledby="colors">
+        <% { "light dark" => "Same as my device", "light" => "Light", "dark" => "Dark" }.each do |scheme, name| %>
+          <div class="flex items-center gap-2">
+            <%= form.radio_button :color_scheme, scheme, class: "h-4 w-4" %>
+            <%= form.label :color_scheme, name, value: scheme %>
+          </div>
+        <% end %>
+      </div>
+      <%= form.submit "Save colors", class: "btn btn-primary mt-4" %>
+    <% end %>
+  </section>
 </div>
