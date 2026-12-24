@@ -1,5 +1,6 @@
 class ProjectsController < ApplicationController
   before_action :set_own_project, only: %i[ edit update destroy ]
+  before_action :set_series, only: %i[ new create edit update ]
 
   def show
     @project = Project.visible_to(Current.user).find(params[:id])
@@ -50,6 +51,11 @@ class ProjectsController < ApplicationController
     # Only the writer can change a project.
     def set_own_project
       @project = Current.user.projects.find(params[:id])
+    end
+
+    # The ones a project can go in.
+    def set_series
+      @series = Current.user.series.order(:title)
     end
 
     def project_params

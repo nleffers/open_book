@@ -52,6 +52,11 @@ class Chapter < ApplicationRecord
     title.match?(/\A(chapter\s+)?#{position}\z/i) ? title : "#{position}. #{title}"
   end
 
+  # Its words alone, as the browser counts them on the page, so a comment's offsets find its passage.
+  def text
+    Nokogiri::HTML5.fragment(ManuscriptHtml.sanitize(body_html)).text
+  end
+
   private
     def refuse_to_be_deleted_alone
       errors.add(:base, "A chapter can't be deleted on its own, only with its draft")

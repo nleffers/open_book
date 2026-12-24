@@ -10,13 +10,13 @@
     <p class="mt-4">This invite is for <strong><%= @invitation.email_address %></strong>.</p>
     <p class="mt-4">
       <% if @has_account %>
-        <%= link_to "Sign in to accept", new_session_path, class: "inline-block rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium" %>
+        <%= link_to "Sign in to accept", new_session_path, class: "btn btn-primary" %>
       <% else %>
-        <%= link_to "Sign up to accept", new_registration_path(invitation: params[:token]), class: "inline-block rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium" %>
+        <%= link_to "Sign up to accept", new_registration_path(invitation: params[:token]), class: "btn btn-primary" %>
       <% end %>
     </p>
   <% elsif @invitation.for?(Current.user) %>
-    <%= button_to "Accept", invitation_acceptance_path(params[:token]), class: "mt-4 rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+    <%= button_to "Accept", invitation_acceptance_path(params[:token]), class: "btn btn-primary mt-4" %>
   <% else %>
     <p class="mt-4">This invite is for another email address. To accept it, sign out and sign in with that address.</p>
   <% end %>

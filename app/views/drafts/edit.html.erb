@@ -8,9 +8,9 @@
   <%= form_with model: @draft, url: project_draft_path(@project, @draft.number) do |form| %>
     <div class="my-5">
       <%= form.label :notes, "Notes (optional)" %>
-      <%= form.textarea :notes, rows: 10, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+      <%= form.textarea :notes, rows: 10, class: "field mt-2" %>
     </div>
 
-    <%= form.submit "Save notes", class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+    <%= form.submit "Save notes", class: "btn btn-primary" %>
   <% end %>
 </div>

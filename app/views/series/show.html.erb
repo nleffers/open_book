@@ -11,7 +11,7 @@
         <span><%= number %>. <%= link_to book.title, book, class: "underline hover:no-underline" %></span>
         <% { "up" => book != books.first, "down" => book != books.last }.each do |direction, possible| %>
           <% if possible %>
-            <%= button_to "Move #{direction}", series_position_path(@series), method: :patch, params: { project_id: book.id, direction: }, aria: { label: "Move #{book.title} #{direction}" }, class: "rounded-md px-3 py-1 bg-gray-100 hover:bg-gray-200 text-sm font-medium cursor-pointer" %>
+            <%= button_to "Move #{direction}", series_position_path(@series), method: :patch, params: { project_id: book.id, direction: }, aria: { label: "Move #{book.title} #{direction}" }, class: "btn btn-secondary btn-sm" %>
           <% end %>
         <% end %>
       </li>

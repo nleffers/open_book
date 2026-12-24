@@ -48,6 +48,10 @@ RSpec.describe Chapter, type: :model do
     it "can't be missing" do
       expect { create_chapter(body_html: nil) }.to raise_error(ActiveRecord::NotNullViolation)
     end
+
+    it "has its words alone, for finding a comment's passage" do
+      expect(create_chapter(body_html: "<p>Salt &amp; <em>lamp</em></p>\n<p>oil</p>").text).to eq("Salt & lamp\noil")
+    end
   end
 
   it "can change its other fields" do

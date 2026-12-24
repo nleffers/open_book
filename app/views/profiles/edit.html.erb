@@ -9,16 +9,16 @@
   <%= form_with model: @user, url: profile_path do |form| %>
     <div class="my-5">
       <%= form.label :name %>
-      <%= form.text_field :name, required: true, autocomplete: "name", class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+      <%= form.text_field :name, required: true, autocomplete: "name", class: "field mt-2" %>
     </div>
 
     <div class="my-5">
       <%= form.label :pen_name, "Pen name (optional)" %>
-      <%= form.text_field :pen_name, autocomplete: "off", aria: { describedby: "pen_name_hint" }, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+      <%= form.text_field :pen_name, autocomplete: "off", aria: { describedby: "pen_name_hint" }, class: "field mt-2" %>
       <p id="pen_name_hint" class="mt-1 text-sm text-gray-500">The name shown on your projects. Without one, it's your name. Readers never see your email address.</p>
     </div>
 
-    <%= form.submit "Save name", class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+    <%= form.submit "Save name", class: "btn btn-primary" %>
   <% end %>
 
   <section class="mt-12">
@@ -29,27 +29,27 @@
       <div class="my-5">
         <%= form.label :unconfirmed_email_address, "New email address" %>
         <%# Starts empty even if an address is waiting, so changing only the password cancels it instead of sending it a new link. %>
-        <%= form.email_field :unconfirmed_email_address, value: params.dig(:user, :unconfirmed_email_address), autocomplete: "email", aria: { describedby: "email_hint" }, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+        <%= form.email_field :unconfirmed_email_address, value: params.dig(:user, :unconfirmed_email_address), autocomplete: "email", aria: { describedby: "email_hint" }, class: "field mt-2" %>
         <p id="email_hint" class="mt-1 text-sm text-gray-500">Leave it empty to keep the one you have. We'll send a new one a link, and your address changes once you've confirmed it from there.</p>
       </div>
 
       <div class="my-5">
         <%= form.label :password, "New password" %>
-        <%= form.password_field :password, autocomplete: "new-password", minlength: 15, maxlength: 72, aria: { describedby: "password_hint" }, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+        <%= form.password_field :password, autocomplete: "new-password", minlength: 15, maxlength: 72, aria: { describedby: "password_hint" }, class: "field mt-2" %>
         <p id="password_hint" class="mt-1 text-sm text-gray-500">At least 15 characters. A few words together work well. Passwords found in known data breaches aren't accepted. Changing it signs you out everywhere else.</p>
       </div>
 
       <div class="my-5">
         <%= form.label :password_confirmation, "Confirm new password" %>
-        <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+        <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72, class: "field mt-2" %>
       </div>
 
       <div class="my-5">
         <%= form.label :password_challenge, "Current password" %>
-        <%= form.password_field :password_challenge, required: true, autocomplete: "current-password", maxlength: 72, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+        <%= form.password_field :password_challenge, required: true, autocomplete: "current-password", maxlength: 72, class: "field mt-2" %>
       </div>
 
-      <%= form.submit "Save sign-in details", class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+      <%= form.submit "Save sign-in details", class: "btn btn-primary" %>
     <% end %>
   </section>
 
@@ -65,10 +65,10 @@
       <div class="my-5">
         <%# The form above has this field too, so this one needs its own id. %>
         <%= form.label :password_challenge, "Current password", for: "delete_account_password" %>
-        <%= form.password_field :password_challenge, id: "delete_account_password", required: true, autocomplete: "current-password", maxlength: 72, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+        <%= form.password_field :password_challenge, id: "delete_account_password", required: true, autocomplete: "current-password", maxlength: 72, class: "field mt-2" %>
       </div>
 
-      <%= form.submit "Delete account", class: "rounded-md px-3.5 py-2.5 bg-red-600 hover:bg-red-500 text-white font-medium cursor-pointer" %>
+      <%= form.submit "Delete account", class: "btn btn-danger" %>
     <% end %>
   </section>
 </div>

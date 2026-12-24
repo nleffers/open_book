@@ -1,10 +1,17 @@
-<%# The writer's view of a comment's votes: how many each way, and who. Nothing while there are none. A reader from Open Mic is only their pseudonym. %>
+<%# A comment's votes, for the writer and for support: how many each way, and who. Nothing while there are none. To the writer, a
+    reader from Open Mic is only their pseudonym. Support sees everyone's email address. %>
+<% for_support = local_assigns[:for_support] %>
 <% agreed, disagreed = comment.votes.sort_by(&:created_at).partition(&:agree) %>
 <% { "agree" => agreed, "disagree" => disagreed }.each do |label, votes| %>
   <% if votes.any? %>
-    <p class="mt-1 text-xs text-gray-600">
+    <p class="mt-1 text-gray-600">
       <strong><%= votes.size %> <%= label %>:</strong>
-      <%= votes.map { |vote| [ vote.readership.pseudonym, ("(#{vote.readership.user.email_address})" if vote.readership.user && !vote.readership.open_mic) ].compact.join(" ") }.join(", ") %>
+      <%= votes.map { |vote|
+            reader = vote.readership
+            email_address = reader.user&.email_address if for_support || !reader.open_mic
+            email_address ||= "a deleted account" if for_support
+            email_address ? "#{reader.pseudonym} (#{email_address})" : reader.pseudonym
+          }.join(", ") %>
     </p>
   <% end %>
 <% end %>

@@ -126,6 +126,21 @@ RSpec.describe "Support", type: :request do
       ].map { _1.delete("“”") })
     end
 
+    it "shows who voted, with everyone's email address, and says when an account was deleted" do
+      open_mic = novel.readerships.create!(user: users(:four), open_mic: true)
+      gone = novel.readerships.create!(user: users(:three))
+      comment = chapters(:opening).comments.create!(readership: nil, body: "Wait and see", start_offset: 4, end_offset: 8)
+      [ readerships(:reader), open_mic, gone ].each { |readership| comment.votes.create!(readership:, agree: readership != open_mic) }
+      gone.update_columns(user_id: nil)
+
+      allow_support
+      sign_in_as support
+      get chapter_path
+      expect(html.at_css("#comments li").text.squish).to end_with(
+        "2 agree: Quiet Heron (two@example.com), #{gone.pseudonym} (a deleted account) 1 disagree: #{open_mic.pseudonym} (four@example.com)"
+      )
+    end
+
     it "shows that a comment was edited, and only the note for a deleted one" do
       edited = chapters(:opening).comments.create!(readership: readerships(:reader), body: "Why twice?", start_offset: 4, end_offset: 8)
       edited.update!(body: "Why three times?")

@@ -6,6 +6,33 @@
   font-variant-caps: small-caps;
 }
 
+/* Buttons and text boxes. Utilities on the same element still win, such as `btn btn-primary mt-4 py-2`. */
+@layer components {
+  .btn {
+    @apply inline-block rounded-md px-3.5 py-2.5 font-medium cursor-pointer;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1 text-sm;
+  }
+
+  .btn-primary {
+    @apply bg-blue-600 hover:bg-blue-500 text-white;
+  }
+
+  .btn-secondary {
+    @apply bg-gray-100 hover:bg-gray-200;
+  }
+
+  .btn-danger {
+    @apply bg-red-600 hover:bg-red-500 text-white;
+  }
+
+  .field {
+    @apply block w-full rounded-md border border-gray-400 px-3 py-2 shadow-sm focus:outline-blue-600;
+  }
+}
+
 /* Passages with comments, coloured by passage_controller.js without changing the page's HTML. Each layer is
    see-through, so where passages overlap (at most Comment::MAX_OVERLAPPING_PASSAGES), the colour is darker. */
 ::highlight(comment-1),

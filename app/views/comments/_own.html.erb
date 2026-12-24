@@ -11,9 +11,9 @@
       <%# There's one of these for each comment, so the field is inside its label instead of sharing an id with the others. %>
       <label>
         <span class="sr-only">Edit your comment</span>
-        <%= form.textarea :body, id: nil, rows: 3, required: true, class: "block w-full rounded-md border border-gray-400 focus:outline-blue-600 px-2 py-1.5" %>
+        <%= form.textarea :body, id: nil, rows: 3, required: true, class: "field px-2 py-1.5 shadow-none" %>
       </label>
-      <%= form.submit "Save", class: "mt-2 rounded-md px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+      <%= form.submit "Save", class: "btn btn-primary px-3 py-1.5 mt-2" %>
     <% end %>
   <% end %>
   <%= button_to "Delete", url, method: :delete, form: { data: { turbo_confirm: "Delete this comment? This can't be undone." } },
