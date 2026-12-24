@@ -5,7 +5,9 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = [ "book", "front" ]
 
+  // Listens for the pointer moving, not entering: a book that slides under a still pointer hasn't been pointed at.
   open({ currentTarget, target, type, pointerType }) {
+    if (currentTarget.hasAttribute("data-open")) return
     if (pointerType === "touch") return
     if (type === "focusin" && !target.matches(":focus-visible")) return
 

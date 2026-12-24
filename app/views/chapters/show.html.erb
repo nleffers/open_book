@@ -1,6 +1,6 @@
 <% content_for :title, "#{@chapter.display_title}, #{@project.title}" %>
 <%= render "readerships/live", readership: @readership if @readership %>
-<%= turbo_stream_from @chapter, (@readership ? :readers : :writer), channel: CommentsChannel %>
+<%= turbo_stream_from @chapter, (@readership ? :readers : :writer), channel: CommentsChannel, data: { page: request.request_id } %>
 <%# Opening a chapter marks it as read, and Turbo would open it as soon as the pointer is over its link. %>
 <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-x-8" data-turbo-prefetch="false">
   <%# To the right of the sheet, staying in view while it scrolls. Where there's no room beside it, this goes above it. %>
