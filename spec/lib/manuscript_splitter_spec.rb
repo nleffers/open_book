@@ -33,6 +33,17 @@ RSpec.describe ManuscriptSplitter do
     end
   end
 
+  describe "blank lines" do
+    it "keeps them inside a chapter, and not at its start or end" do
+      html = "<p><br></p><p>Chapter 1</p><p><br></p><p>One.</p><p><br></p><p>Later.</p><p><br></p><p>Chapter 2</p><p>Two.</p>"
+      expect(split(html)).to eq([ [ "Chapter 1", "<p>One.</p><p><br></p><p>Later.</p>" ], [ "Chapter 2", "<p>Two.</p>" ] ])
+    end
+
+    it "leaves out empty paragraphs, which don't show" do
+      expect(split("<p>One.</p><p></p><p> </p><p>Two.</p>")).to eq([ [ nil, "<p>One.</p><p>Two.</p>" ] ])
+    end
+  end
+
   describe "typed chapter lines" do
     it "recognizes them" do
       [ "Chapter 1", "CHAPTER IV", "Chapter Twenty-One", "Chapter One: The Storm", "CHAPTER 3. The Spouter-Inn.", "Chapter 2 The Mail", "Chapter 5 – Home", "Epilogue", "PROLOGUE: Before" ].each do |line|

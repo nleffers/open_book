@@ -16,7 +16,7 @@ Rails.application.routes.draw do
     resources :readerships, only: %i[ update destroy ]
     resources :invitations, only: %i[ create destroy ]
     resources :uploads, only: %i[ new create show update ]
-    resources :drafts, only: %i[ show edit update ], param: :number do
+    resources :drafts, only: %i[ new create show edit update ], param: :number do
       # The writer choosing which chapters readers can see.
       resource :viewable_chapters, only: :update
       # The writer telling readers about chapters they can now see.

@@ -125,6 +125,9 @@ RSpec.describe "Accessibility", type: :system do
       find("header summary").click
       expect_accessible
       expect_accessible edit_profile_path
+      expect_accessible new_project_draft_path(novel)
+      refuse "Save as a new draft"
+      expect_accessible
       expect_accessible new_project_upload_path(novel)
       expect_accessible project_upload_path(novel, upload("waiting"))
       expect_accessible project_upload_path(novel, upload("failed", failure: "unreadable"))

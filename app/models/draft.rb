@@ -10,7 +10,13 @@ class Draft < ApplicationRecord
     where(project: user.projects).or(where(project: user.reading, id: Chapter.viewable.select(:draft_id)))
   }
 
+  # What the writer pasted, as HTML, if this draft didn't come from an upload.
+  attr_accessor :manuscript
+
+  validate :manuscript_has_words, if: :manuscript
+
   before_create :take_the_next_number
+  after_create -> { add_chapters(ManuscriptSplitter.new(manuscript).chapters) }, if: :manuscript
 
   def comments
     Comment.where(chapter: chapters)
@@ -48,6 +54,10 @@ class Draft < ApplicationRecord
   end
 
   private
+    def manuscript_has_words
+      errors.add(:base, "There's nothing in the box yet") if Nokogiri::HTML5.fragment(manuscript).text.blank?
+    end
+
     # The numbers the writer gave these chapters, or nil if they can't all be used: some have none, or one is
     # repeated or taken. A prologue at the start and an epilogue at the end don't need one.
     def numbers_in(list)
