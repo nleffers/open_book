@@ -22,6 +22,26 @@ class Draft < ApplicationRecord
     Comment.where(chapter: chapters)
   end
 
+  # The last draft before this one that readers can see something in.
+  def earlier_draft
+    project.drafts.where(number: ...number, id: Chapter.viewable.select(:draft_id)).order(:number).last
+  end
+
+  # What's different for readers since that draft: "New" or "Updated" for the ID of each chapter that is. To them, a
+  # chapter they couldn't see before is new.
+  def whats_new
+    return {} unless earlier = earlier_draft
+
+    seen = earlier.chapters.viewable.ids
+    matches = matches_with(earlier)
+    chapters.ids.index_with { |id|
+      match = matches[id]
+      next "New" unless match && match.earlier_id.in?(seen)
+
+      "Updated" if match.updated
+    }.compact
+  end
+
   # Makes these chapters viewable, and hides the draft's others. Returns the ones readers couldn't see before.
   def make_viewable_only(chapter_ids)
     transaction do
@@ -57,6 +77,14 @@ class Draft < ApplicationRecord
   end
 
   private
+    # Kept, because comparing means reading both drafts in full. A chapter's text never changes, and a draft only
+    # ever gains chapters, so counting them is enough to know when to compare again.
+    def matches_with(earlier)
+      Rails.cache.fetch([ "chapter_matches", earlier.id, earlier.chapters.count, id, chapters.count ]) do
+        ChapterMatcher.new(earlier.chapters, chapters).matches
+      end
+    end
+
     def manuscript_has_words
       errors.add(:base, "There's nothing in the box yet") if Nokogiri::HTML5.fragment(manuscript).text.blank?
     end

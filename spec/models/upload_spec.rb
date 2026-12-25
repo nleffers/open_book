@@ -149,6 +149,13 @@ RSpec.describe Upload do
       expect(novel.drafts.last.chapters.map(&:display_title)).to eq([ "5. Miles", "9. Paul" ])
     end
 
+    it "compares the new draft with the last one, so nobody waits for that later" do
+      upload = create_scrivener_upload([ "Chapter A", [ [ "1", "Text." ] ] ])
+      expect(ChapterMatcher).to receive(:new).once.and_call_original
+      upload.convert("new")
+      expect(upload.reload).to be_converted
+    end
+
     it "only lets them choose once" do
       upload = create_scrivener_upload(*two_drafts)
       upload.convert("new")

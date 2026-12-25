@@ -5,7 +5,7 @@
   <p><%= link_to @project.title, @project, class: "link" %></p>
   <h1>Draft <%= @draft.number %></h1>
 
-  <%# The writer's notes, for readers. In v1 they stand in for showing what changed between drafts. %>
+  <%# The writer's notes, for readers. %>
   <% if @draft.notes.present? %>
     <section class="mt-6">
       <h2>Notes</h2>
@@ -28,6 +28,9 @@
     </p>
   <% end %>
 
+  <% if @chapters.any? { |chapter| @whats_new.key?(chapter.id) } %>
+    <p class="mt-8 -mb-4 text-soft">New and updated since draft <%= @draft.earlier_draft.number %>.</p>
+  <% end %>
   <% if @project.writer == Current.user && @chapters.any? %>
     <%= form_with scope: :draft, url: project_draft_viewable_chapters_path(@project, @draft.number), method: :patch, class: "panel mt-8", data: { controller: "select-all" } do |form| %>
       <p class="text-soft">Readers can see the chapters you tick.</p>
@@ -42,6 +45,9 @@
           <li class="py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <%= check_box_tag "draft[viewable_chapter_ids][]", chapter.id, chapter.viewable, id: "viewable_#{chapter.id}", aria: { label: "Readers can see #{chapter.display_title}" }, class: "h-4 w-4", data: { select_all_target: "checkbox", action: "select-all#update" } %>
             <%= link_to chapter.display_title, project_draft_chapter_path(@project, @draft.number, chapter.position), class: "link min-w-0" %>
+            <% if @whats_new[chapter.id] %>
+              <span class="text-sm text-accent font-semibold"><%= @whats_new[chapter.id] %></span>
+            <% end %>
             <% if chapter.posting %>
               <%= link_to "On Open Mic", edit_project_draft_chapter_posting_path(@project, @draft.number, chapter.position), aria: { label: "#{chapter.display_title} is on Open Mic. Edit or remove it" }, class: "link ml-auto text-sm text-accent font-semibold" %>
             <% else %>
@@ -58,6 +64,9 @@
       <% @chapters.each do |chapter| %>
         <li class="py-2.5">
           <%= link_to chapter.display_title, project_draft_chapter_path(@project, @draft.number, chapter.position), class: "link" %>
+          <% if @whats_new[chapter.id] %>
+            <span class="ml-2 text-sm text-accent font-semibold"><%= @whats_new[chapter.id] %></span>
+          <% end %>
           <% if chapter.id.in?(@read_chapter_ids) %>
             <span class="ml-2 text-sm text-soft">Read</span>
           <% end %>

@@ -92,4 +92,54 @@ RSpec.describe Draft, type: :model do
     draft.add_chapters([ { title: "Prologue", body_html: "" }, { title: "Three", body_html: "" } ])
     expect(draft.chapters.reload.map { |chapter| [ chapter.position, chapter.title ] }).to eq([ [ 0, "Prologue" ], [ 1, "One" ], [ 2, "Two" ], [ 3, "Three" ] ])
   end
+
+  describe "#whats_new" do
+    let(:novel) { projects(:novel) }
+    let(:first) { drafts(:first) }
+    let(:second) { drafts(:second) }
+
+    def labels(draft)
+      draft = described_class.find(draft.id)
+      draft.chapters.map { |chapter| [ chapter.title, draft.whats_new[chapter.id] ] }
+    end
+
+    def add(draft, *list) = draft.add_chapters(list.map { |title, text| { title:, body_html: "<p>#{text}</p>" } })
+
+    it "is nothing in a project's first draft" do
+      expect(first.whats_new).to eq({})
+    end
+
+    it "says which chapters are new and updated, and nothing about the ones that are the same" do
+      chapters(:storm).update!(viewable: true)
+      add second, [ "The Letter", "The lamp had gone out twice that week." ], [ "The Harbour", "Nobody came." ], [ "The Storm", "By noon the stairs were dry." ]
+      expect(labels(second)).to eq([ [ "The Letter", nil ], [ "The Harbour", "New" ], [ "The Storm", "Updated" ] ])
+    end
+
+    it "counts a chapter readers couldn't see before as new" do
+      add second, [ "The Storm", "By morning the stairs were wet." ]
+      expect(labels(second)).to eq([ [ "The Storm", "New" ] ])
+      chapters(:storm).update!(viewable: true)
+      expect(labels(second)).to eq([ [ "The Storm", nil ] ])
+    end
+
+    it "skips a draft readers never saw" do
+      add second, [ "The Letter", "Something else." ]
+      third = novel.drafts.create!
+      add third, [ "The Letter", "The lamp had gone out twice that week." ]
+      expect(third.earlier_draft).to eq(first)
+      expect(labels(third)).to eq([ [ "The Letter", nil ] ])
+
+      second.make_viewable_only(second.chapters.ids)
+      expect(labels(third)).to eq([ [ "The Letter", "Updated" ] ])
+    end
+
+    it "compares two drafts once, until one of them gets another chapter" do
+      allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
+      expect(ChapterMatcher).to receive(:new).twice.and_call_original
+      add second, [ "The Letter", "The lamp had gone out." ]
+      2.times { expect(labels(second)).to eq([ [ "The Letter", "Updated" ] ]) }
+      add second, [ "The Harbour", "Nobody came." ]
+      2.times { expect(labels(second)).to eq([ [ "The Letter", "Updated" ], [ "The Harbour", "New" ] ]) }
+    end
+  end
 end

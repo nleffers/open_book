@@ -19,8 +19,9 @@ writer's account with a project already in it, without signing up. The demo can'
   which chapters readers can see, then tell readers when there's more. Each draft has a page of its readers' comments,
   and writers hear about unread ones in the app and by email.
 - **Readers** select a passage and comment on it, under a pseudonym that's different for each project. They agree or
-  disagree with other readers' comments. They hear about new drafts and chapters in the app and by email. Chapters have
-  a copy guard and a watermark with the reader's pseudonym.
+  disagree with other readers' comments. They hear about new drafts and chapters in the app and by email, and each draft marks
+  the chapters that are new or updated since the last one. Chapters have a copy guard and a watermark with the reader's
+  pseudonym.
 - **Open Mic:** a writer can share a chapter with everyone on Open Book, under their pen name or as Anonymous.
 - **Support** can help with a problem someone reports. To see what's in someone's account, support has to ask, and the
   person allows it for 24 hours.
@@ -109,6 +110,7 @@ Why things are built the way they are:
 - [0013. Turbo, Stimulus, importmap and Tailwind](docs/decisions/0013-hotwire-importmap-tailwind.md)
 - [0014. Confirming a new email address](docs/decisions/0014-confirming-email-addresses.md)
 - [0015. Accessibility standard](docs/decisions/0015-accessibility-standard.md)
+- [0016. Matching chapters between drafts](docs/decisions/0016-matching-chapters.md)
 
 ## More
 

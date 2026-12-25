@@ -29,6 +29,31 @@ RSpec.describe "Drafts", type: :request do
       expect(marks).to eq([ 1, 0 ])
     end
 
+    it "shows the writer and readers what's new, in the list and on the chapter" do
+      drafts(:second).add_chapters([ { title: "The Letter", body_html: "<p>The lamp had gone out.</p>" }, { title: "The Harbour", body_html: "<p>Nobody came.</p>" } ])
+      drafts(:second).make_viewable_only(drafts(:second).chapters.ids)
+
+      [ users(:one), users(:two) ].each do |user|
+        sign_in_as user
+        get project_draft_path(novel, 2)
+        page = Nokogiri::HTML5(response.body)
+        expect(page.css("main").text).to include("New and updated since draft 1.")
+        expect(page.css("main li span").map(&:text)).to eq([ "Updated", "New" ])
+        get project_draft_chapter_path(novel, 2, 1)
+        expect(response.body).to include("Updated since draft 1")
+        get project_draft_path(novel, 1)
+        expect(response.body).not_to include("since draft")
+      end
+    end
+
+    it "doesn't tell a reader that something is new if they can't see it" do
+      drafts(:second).add_chapters([ { title: "The Letter", body_html: chapters(:opening).body_html }, { title: "The Harbour", body_html: "<p>Nobody came.</p>" } ])
+      drafts(:second).make_viewable_only([ drafts(:second).chapters.first.id ])
+      sign_in_as users(:two)
+      get project_draft_path(novel, 2)
+      expect(response.body).not_to include("since draft")
+    end
+
     it "isn't found by a reader when nothing in it is viewable" do
       sign_in_as users(:two)
       get project_draft_path(novel, 2)
