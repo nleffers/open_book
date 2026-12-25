@@ -22,6 +22,12 @@ class ScrivenerProject
   # An even number of backslashes before it is text.
   PARAGRAPH_END = /(?<!\\)((?:\\\\)*)\\\r?\n/n
 
+  # What Scrivener types into a scene's text around the writer's private notes, their footnotes, and text whose
+  # formatting is kept on export. To Pandoc, they're only more text.
+  ANNOTATION = /\\\{\\\\Scrv_annot .*?\\\\text=(.*?)\\\\end_Scrv_annot\\\}/mn
+  FOOTNOTE = /\\\{\\\\Scrv_fn=(.*?)\\\\end_Scrv_fn\\\}/mn
+  PRESERVED = /\\\{\\\\Scrv_ps=(.*?)\\\\end_Scrv_ps\\\}/mn
+
   def initialize(zipped)
     @unread = SIZE_LIMIT
     @zip = Zip::File.open_buffer(StringIO.new(zipped))
@@ -103,15 +109,51 @@ class ScrivenerProject
 
     # A chapter's own text, if it has any, and then its scenes. Empty ones are left out.
     def text_of(item, snapshot)
-      [ item, *children_of(item) ].filter_map { |scene| html_of(scene, snapshot) }.join("<hr>")
+      join_scenes([ item, *children_of(item) ].filter_map { |scene| html_of(scene, snapshot) })
+    end
+
+    # Pandoc numbers each scene's footnotes from 1, and lists them under it. A chapter's are numbered all the way
+    # through, and listed at the end.
+    def join_scenes(scenes)
+      footnotes = []
+      scenes = scenes.map do |html|
+        scene = Nokogiri::HTML5.fragment(html)
+        next html unless list = scene.at_css("section.footnotes")
+
+        add_to_footnote_numbers(scene, footnotes.size)
+        footnotes.concat(list.css("> ol > li").map(&:to_html))
+        list.unlink
+        scene.to_html
+      end
+
+      scenes.join("<hr>") + ("<section><hr><ol>#{footnotes.join}</ol></section>" if footnotes.any?).to_s
+    end
+
+    def add_to_footnote_numbers(scene, count)
+      add = ->(text) { text.sub(/\d+\z/) { |number| number.to_i + count } }
+
+      scene.css("a.footnote-ref sup").each { |number| number.content = add.(number.text) }
+      scene.css("a.footnote-ref, a.footnote-back, section.footnotes > ol > li").each do |node|
+        node["id"] = add.(node["id"]) if node["id"]
+        node["href"] = add.(node["href"]) if node["href"]
+      end
     end
 
     def html_of(scene, snapshot)
       file = snapshot ? snapshot_file(scene, snapshot) : @zip.find_entry("#{@path}Files/Data/#{scene["UUID"]}/content.rtf")
       return unless file
 
-      html = Pandoc.to_html(read(file).gsub(PARAGRAPH_END, "\\1\\par\n"), from: "rtf")
+      html = Pandoc.to_html(for_pandoc(read(file)), from: "rtf")
       html if Nokogiri::HTML5.fragment(html).text.present?
+    end
+
+    # Pandoc leaves out annotations, and \footnote is a real footnote. Each stays a group, so formatting that changes inside
+    # one doesn't carry on after it.
+    def for_pandoc(rtf)
+      rtf.gsub(PARAGRAPH_END, "\\1\\par\n")
+        .gsub(ANNOTATION) { "{\\*\\annotation #{$1}}" }
+        .gsub(FOOTNOTE) { "{\\footnote #{$1}}" }
+        .gsub(PRESERVED) { $1 }
     end
 
     # The name and date of each of a scene's snapshots, newest first. The text is in a file named after the date.

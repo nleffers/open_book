@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-20
-- Issues: #28, #55 (snapshots, added 2026-12-25)
+- Issues: #28, #55 (snapshots, added 2026-12-25), #120 (inline notes, added 2026-12-25)
 
 ## Context
 
@@ -41,6 +41,10 @@ and a gap shows that something is missing.
 
 **Only the outline and the Draft folder's scenes and snapshots are read,** up to 50 MB unpacked, and nothing is
 written to disk. The `rubyzip` gem opens the zip, and Pandoc converts each scene.
+
+**Private notes typed into the text are left out (#120).** Scrivener calls them inline annotations, and can leave them
+out when it exports. Footnotes typed into the text become real footnotes, numbered through each chapter. Comments and
+footnotes in Scrivener's sidebar are in a separate file, which isn't read, so they aren't imported.
 
 **Change to 0009:** a chapter called "Chapter 0" counts as a prologue, for Word files too.
 
