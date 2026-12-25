@@ -31,6 +31,52 @@ RSpec.describe ScrivenerProject do
     end
   end
 
+  # As Scrivener 3 writes them.
+  describe "a scene's inline notes" do
+    def annotation(text) = "\\{\\\\Scrv_annot \\\\color=\\{\\\\R=0.6\\\\G=0.0\\\\B=0.0\\} \\\\text=#{text}\\\\end_Scrv_annot\\}"
+    def footnote(text) = "\\{\\\\Scrv_fn=#{text}\\\\end_Scrv_fn\\}"
+    def html_of(*scenes) = chapters([ "One", scenes.map.with_index { |text, index| [ index.to_s, text ] } ]).first.last
+
+    it "are left out, if they're the writer's private notes" do
+      expect(html_of("The lamp#{annotation(" Too slow?")} went out.")).to eq("<p>The lamp went out.</p>\n")
+      expect(html_of("One.#{annotation("a")} Two.#{annotation("b")} Three.")).to eq("<p>One. Two. Three.</p>\n")
+      expect(html_of("It was#{annotation("First.\\\nSecond.")} dark.\\\n#{annotation("Alone.")}\\\nRain.")).to eq("<p>It was dark.</p>\n<p>Rain.</p>\n")
+    end
+
+    it "don't change the formatting of the text around them" do
+      expect(html_of("{\\i He slept#{annotation("\\i0\\b why?")} badly.}")).to eq("<p><em>He slept badly.</em></p>\n")
+    end
+
+    it "leave out a scene that has nothing else in it" do
+      expect(html_of("Rain.", annotation("Write this one."))).to eq("<p>Rain.</p>\n")
+    end
+
+    it "are left out of snapshots too" do
+      file = scrivener_file([ "One", [ [ "1", "Now." ] ] ], snapshots: { "1" => [ [ "First Draft", "2024-04-08 04:13:57 -0600", "Then#{annotation("Cut?")}." ] ] })
+      expect(described_class.new(file).drafts([ "DRAFT:0" ])).to eq([ [ { title: "One", body_html: "<p>Then.</p>\n" } ] ])
+    end
+
+    it "become footnotes, if that's what they are, numbered through the chapter and listed at its end" do
+      html = html_of("Lamp#{footnote("A {\\i real} one.")}, stairs#{footnote("Two.")}.", "No notes.", "Rain#{footnote("Three.#{annotation("Check.")}")}.")
+      page = Nokogiri::HTML5.fragment(ManuscriptHtml.sanitize(html))
+
+      expect(page.css("p > a > sup").map(&:text)).to eq(%w[ 1 2 3 ])
+      expect(page.css("p > a[id]").map { |link| [ link["id"], link["href"] ] }).to eq([ %w[ fnref1 #fn1 ], %w[ fnref2 #fn2 ], %w[ fnref3 #fn3 ] ])
+      expect(page.css("section").sole.css("li").map { |note| [ note["id"], note.text.strip, note.at_css("a")["href"] ] }).to eq([
+        [ "fn1", "A real one.↩︎", "#fnref1" ], [ "fn2", "Two.↩︎", "#fnref2" ], [ "fn3", "Three.↩︎", "#fnref3" ]
+      ])
+      expect(page.children.last.name).to eq("section")
+    end
+
+    it "keep their text, if it only has its formatting preserved" do
+      expect(html_of("Some \\{\\\\Scrv_ps=kept\\\\end_Scrv_ps\\} words.")).to eq("<p>Some kept words.</p>\n")
+    end
+
+    it "aren't confused with braces and backslashes in the text" do
+      expect(html_of("Type \\{ or \\\\end_Scrv_annot\\} here.")).to eq("<p>Type { or \\end_Scrv_annot} here.</p>\n")
+    end
+  end
+
   describe "folders" do
     let(:items) { [ [ "Draft 1", [ [ "A", [ [ "1", "Old." ] ] ] ] ], [ "Notes", "Text." ], [ "Draft 2", [ [ "B", [ [ "2", "New." ] ] ] ] ] ] }
 
