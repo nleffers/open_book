@@ -45,11 +45,14 @@ class Draft < ApplicationRecord
 
   # Takes a list of titles and text. If the writer numbered the chapters, those are their positions, and the number
   # comes off the title. Otherwise they go after the ones it has, in order, except a prologue, which is chapter 0.
+  # One without any text (nil) isn't in this draft, and leaves a gap in the numbers.
   def add_chapters(list)
     with_lock do
       numbers = numbers_in(list)
       list = list.map { |chapter| { **chapter, title: chapter[:title][Chapter::NUMBERED, :name] || chapter[:title] } } if numbers
-      (numbers || places_after_the_last(list)).zip(list).each { |position, chapter| chapters.create!(position:, **chapter) }
+      (numbers || places_after_the_last(list)).zip(list).each do |position, chapter|
+        chapters.create!(position:, **chapter) if chapter[:body_html]
+      end
     end
   end
 

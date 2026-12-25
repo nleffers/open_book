@@ -18,7 +18,7 @@ class UploadsController < ApplicationController
     end
   end
 
-  # Says how it's going, or asks which folders to import, until the chapters are saved.
+  # Says how it's going, or asks what to import, until the chapters are saved.
   def show
     return @folders = @upload.folders if @upload.choosing?
     return unless @upload.converted?
@@ -28,15 +28,15 @@ class UploadsController < ApplicationController
     redirect_to drafts, notice: "Chapters saved. Readers can't see them until you tick them."
   end
 
-  # The writer chose which folders to import.
+  # The writer chose which folders and snapshots to import.
   def update
-    folder_ids = params.permit(upload: { folder_ids: [] }).dig(:upload, :folder_ids).to_a.compact_blank
+    version_ids = params.permit(upload: { version_ids: [] }).dig(:upload, :version_ids).to_a.compact_blank
 
-    if params[:everything] || folder_ids.any?
-      @upload.choose(params[:everything] ? [] : folder_ids)
+    if version_ids.any?
+      @upload.choose(version_ids)
       redirect_to project_upload_path(@project, @upload)
     else
-      redirect_to project_upload_path(@project, @upload), alert: "Tick at least one folder, or make one draft from everything."
+      redirect_to project_upload_path(@project, @upload), alert: "Tick at least one thing to import."
     end
   end
 

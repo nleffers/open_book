@@ -103,13 +103,13 @@ RSpec.describe Upload do
       upload = create_scrivener_upload(*two_drafts)
       expect { upload.convert("new") }.not_to change(Draft, :count)
       expect(upload.reload).to be_choosing.and be_unfinished
-      expect(upload.folders.map(&:title)).to eq([ "First try", "Second try" ])
+      expect(upload.folders.map(&:title)).to eq([ "My book", "First try", "Second try" ])
     end
 
     it "makes a draft from each folder the writer chooses, in Scrivener's order" do
       upload = create_scrivener_upload(*two_drafts)
       perform_enqueued_jobs
-      perform_enqueued_jobs { upload.reload.choose([ "ID-Second try", "ID-First try" ]) }
+      perform_enqueued_jobs { upload.reload.choose([ "ID-Second try:current", "ID-First try:current" ]) }
       expect(upload.reload).to be_converted
       expect(upload.file).not_to be_attached
       expect(titles_by_draft).to eq([ [ "Chapter A" ], [ "Chapter B" ] ])
@@ -118,14 +118,41 @@ RSpec.describe Upload do
     it "makes one draft from everything if they'd rather" do
       upload = create_scrivener_upload(*two_drafts)
       perform_enqueued_jobs
-      perform_enqueued_jobs { upload.reload.choose([]) }
+      perform_enqueued_jobs { upload.reload.choose([ "DRAFT:current" ]) }
       expect(titles_by_draft).to eq([ [ "Chapter A", "Chapter B" ] ])
+    end
+
+    it "makes a draft from snapshots, numbered before the current text" do
+      snapshots = { "1" => [ [ "First Draft", "2024-04-08 04:13:57 -0600", "Before." ] ] }
+      upload = create_scrivener_upload([ "Chapter A", [ [ "1", "After." ] ] ], [ "Chapter B", [ [ "2", "New." ] ] ], snapshots:)
+      perform_enqueued_jobs
+      expect(upload.reload).to be_choosing
+      perform_enqueued_jobs { upload.choose([ "DRAFT:current", "DRAFT:0" ]) }
+      expect(titles_by_draft).to eq([ [ "Chapter A" ], [ "Chapter A", "Chapter B" ] ])
+      expect(novel.drafts.last(2).first.chapters.first.body_html).to eq("<p>Before.</p>\n")
+    end
+
+    it "leaves a gap in the numbers for each chapter that has no snapshot" do
+      chapters = [ "Prologue", "Miles", "Ryan", "Miles again" ].map { |title| [ title, [ [ "#{title} scene", "Now." ] ] ] }
+      snapshots = [ "Miles", "Miles again" ].to_h { |title| [ "#{title} scene", [ [ "Second Draft", "2024-04-08 04:13:57 -0600", "Then." ] ] ] }
+      upload = create_scrivener_upload(*chapters, snapshots:)
+      upload.convert("new", [ "DRAFT:0" ])
+      expect(novel.drafts.last.chapters.pluck(:position)).to eq([ 1, 3 ])
+      expect(novel.drafts.last.chapters.map(&:display_title)).to eq([ "1. Miles", "3. Miles again" ])
+    end
+
+    it "uses the writer's own numbers, if every chapter has one" do
+      chapters = [ [ "Chapter 5: Miles", [ [ "a", "Now." ] ] ], [ "Chapter 6: Ryan", [ [ "b", "Now." ] ] ], [ "Chapter 9: Paul", [ [ "c", "Now." ] ] ] ]
+      snapshots = [ "a", "c" ].index_with { [ [ "Second Draft", "2024-04-08 04:13:57 -0600", "Then." ] ] }
+      upload = create_scrivener_upload(*chapters, snapshots:)
+      upload.convert("new", [ "DRAFT:0" ])
+      expect(novel.drafts.last.chapters.map(&:display_title)).to eq([ "5. Miles", "9. Paul" ])
     end
 
     it "only lets them choose once" do
       upload = create_scrivener_upload(*two_drafts)
       upload.convert("new")
-      expect { 2.times { upload.choose([]) } }.to have_enqueued_job(ConvertUploadJob).once
+      expect { 2.times { upload.choose([ "DRAFT:current" ]) } }.to have_enqueued_job(ConvertUploadJob).once
     end
 
     it "saves no drafts if one of them fails" do
@@ -134,7 +161,7 @@ RSpec.describe Upload do
         chapters.first[:title] == "Chapter B" ? raise("a bug") : add.call(chapters)
       end
       expect {
-        expect { ConvertUploadJob.perform_now(upload, "new", [ "ID-First try", "ID-Second try" ]) }.to raise_error("a bug")
+        expect { ConvertUploadJob.perform_now(upload, "new", [ "ID-First try:current", "ID-Second try:current" ]) }.to raise_error("a bug")
       }.not_to change(Draft, :count)
       expect(upload.reload).to be_failed
     end

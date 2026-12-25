@@ -98,7 +98,8 @@ RSpec.describe "Uploads", type: :request do
 
   describe "choosing what to import from a Scrivener project" do
     let(:upload) do
-      create_scrivener_upload([ "First try", [ [ "Chapter A", [ [ "1", "Old." ] ] ] ] ], [ "Second try", [ [ "Chapter B", [ [ "2", "New." ] ] ] ] ])
+      create_scrivener_upload([ "First try", [ [ "Chapter A", [ [ "1", "Old." ] ] ] ] ], [ "Second try", [ [ "Chapter B", [ [ "2", "New." ] ] ] ] ],
+        snapshots: { "1" => [ [ "Draft &lt;1>", "2024-04-08 04:13:57 -0600", "Older." ] ] })
     end
 
     before do
@@ -106,35 +107,31 @@ RSpec.describe "Uploads", type: :request do
       sign_in_as users(:one)
     end
 
-    it "lists the folders, then converts the ticked ones" do
+    it "lists the folders and snapshots, then converts the ticked ones" do
       get project_path(novel)
       expect(response.body).to include("Choose what to import from your upload")
       get project_upload_path(novel, upload)
-      expect(response.body).to include("First try", "Second try", "Make one draft from everything")
+      page = Nokogiri::HTML5(response.body)
+      expect(page.css("legend").map(&:text)).to eq([ "Everything in My book", "First try", "Second try" ])
+      expect(page.css("fieldset label").map(&:text)).to eq([ *[ "“Draft <1>” snapshots (1 scene)", "Current text" ] * 2, "Current text" ])
 
       expect {
-        patch project_upload_path(novel, upload), params: { upload: { folder_ids: [ "ID-Second try" ] } }
-      }.to have_enqueued_job(ConvertUploadJob).with(upload, "new", [ "ID-Second try" ])
+        patch project_upload_path(novel, upload), params: { upload: { version_ids: [ "ID-First try:0", "ID-Second try:current" ] } }
+      }.to have_enqueued_job(ConvertUploadJob).with(upload, "new", [ "ID-First try:0", "ID-Second try:current" ])
       expect(response).to redirect_to(project_upload_path(novel, upload))
     end
 
-    it "can make one draft from everything" do
-      expect {
-        patch project_upload_path(novel, upload), params: { everything: "Make one draft from everything" }
-      }.to have_enqueued_job(ConvertUploadJob).with(upload, "new", [])
-    end
-
-    it "needs a folder ticked otherwise" do
-      [ {}, { upload: "x" }, { upload: { folder_ids: [ "" ] } } ].each do |params|
+    it "needs something ticked" do
+      [ {}, { upload: "x" }, { upload: { version_ids: [ "" ] } } ].each do |params|
         expect { patch project_upload_path(novel, upload), params: }.not_to have_enqueued_job(ConvertUploadJob)
       end
       follow_redirect!
-      expect(response.body).to include("Tick at least one folder")
+      expect(response.body).to include("Tick at least one thing to import.")
       expect(upload.reload).to be_choosing
     end
 
     it "goes to the project once the drafts are saved" do
-      upload.convert("new", [ "ID-First try", "ID-Second try" ])
+      upload.convert("new", [ "ID-First try:current", "ID-Second try:current" ])
       get project_upload_path(novel, upload)
       expect(response).to redirect_to(project_path(novel))
       follow_redirect!
@@ -144,7 +141,7 @@ RSpec.describe "Uploads", type: :request do
     it "isn't possible for a reader or a stranger" do
       [ users(:two), users(:four) ].each do |user|
         sign_in_as user
-        patch project_upload_path(novel, upload), params: { everything: "1" }
+        patch project_upload_path(novel, upload), params: { upload: { version_ids: [ "DRAFT:current" ] } }
         expect(response).to have_http_status(:not_found)
       end
       expect(upload.reload).to be_choosing

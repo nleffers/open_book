@@ -51,12 +51,13 @@ class Upload < ApplicationRecord
   end
 
   # Converts the file and saves its chapters. Either every chapter is saved, or none are. If a Scrivener project has
-  # several folders that could be drafts, this stops to let the writer choose, and runs again with their choice.
-  def convert(destination, folder_ids = nil)
+  # several folders or snapshots that could be drafts, this stops to let the writer choose, and runs again with their
+  # choice.
+  def convert(destination, version_ids = nil)
     converting!
-    return choosing! if folder_ids.nil? && folders.any?
+    return choosing! if version_ids.blank? && scrivener? && scrivener_project.choice?
 
-    drafts = drafts_in_file(folder_ids.to_a)
+    drafts = drafts_in_file(version_ids)
     finish(status: :converted) do
       drafts.each do |chapters|
         draft = destination == "current" ? project.drafts.last : project.drafts.create!
@@ -67,15 +68,15 @@ class Upload < ApplicationRecord
     fail_with error.reason
   end
 
-  # The folders in a Scrivener project that the writer can choose between.
+  # The folders in a Scrivener project, with the versions of each that the writer can choose from.
   def folders
-    scrivener? ? ScrivenerProject.new(file.download).folders : []
+    scrivener_project.folders
   end
 
-  # Makes a draft from each of these folders, or one from everything if there are none.
-  def choose(folder_ids)
+  # Makes a draft from each of these versions.
+  def choose(version_ids)
     chosen = with_lock { choosing? && waiting! }
-    ConvertUploadJob.perform_later(self, "new", folder_ids) if chosen
+    ConvertUploadJob.perform_later(self, "new", version_ids) if chosen
   end
 
   def fail_with(reason)
@@ -95,10 +96,14 @@ class Upload < ApplicationRecord
     end
 
     # A list of chapters for each draft to create.
-    def drafts_in_file(folder_ids)
-      return ScrivenerProject.new(file.download).drafts(folder_ids) if scrivener?
+    def drafts_in_file(version_ids)
+      return scrivener_project.drafts(version_ids) if scrivener?
 
       [ ManuscriptSplitter.new(Pandoc.to_html(file.download, from: "docx")).chapters ]
+    end
+
+    def scrivener_project
+      ScrivenerProject.new(file.download)
     end
 
     def file_is_small_enough
