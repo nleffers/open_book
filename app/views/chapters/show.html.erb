@@ -20,6 +20,9 @@
 
   <div class="sheet lg:col-start-1 lg:row-start-2">
     <h1><%= @chapter.display_title %></h1>
+    <% if @whats_new %>
+      <p class="mt-2 text-sm text-accent font-semibold"><%= @whats_new %> since draft <%= @draft.earlier_draft.number %></p>
+    <% end %>
 
     <%= render "comments/passages", chapter: @chapter, comments: @comments, readership: @readership,
           url: project_draft_chapter_comments_path(@project, @draft.number, @chapter.position) %>

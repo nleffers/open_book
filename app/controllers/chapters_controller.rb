@@ -9,6 +9,8 @@ class ChaptersController < ApplicationController
     @previous = @chapters.reverse.find { |chapter| chapter.position < @chapter.position }
     @next = @chapters.find { |chapter| chapter.position > @chapter.position }
 
+    @whats_new = @draft.whats_new[@chapter.id]
+
     # The writer has no readership, so their own visits aren't recorded.
     @readership = Current.user.invited_readerships.find_by(project: @project)
     Current.user.chapter_reads.find_or_create_by!(chapter: @chapter) if @readership

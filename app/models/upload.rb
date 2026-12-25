@@ -64,6 +64,8 @@ class Upload < ApplicationRecord
         draft.add_chapters(chapters)
       end
     end
+    # So the first person to open the draft doesn't wait for it to be compared with the one before.
+    project.drafts.last.whats_new
   rescue Pandoc::Error, ScrivenerProject::Error => error
     fail_with error.reason
   end

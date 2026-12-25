@@ -6,6 +6,7 @@ class DraftsController < ApplicationController
     @project = Project.visible_to(Current.user).find(params[:project_id])
     @draft = @project.drafts.visible_to(Current.user).find_by!(number: params[:number])
     @chapters = @draft.chapters.visible_to(Current.user).without_text.includes(:posting)
+    @whats_new = @draft.whats_new
     @read_chapter_ids = Current.user.chapter_reads.where(chapter: @draft.chapters).pluck(:chapter_id)
     @readership = Current.user.invited_readerships.find_by(project: @project)
     @unread_comments = @draft.comments.unread.count if @project.writer == Current.user

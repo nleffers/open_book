@@ -111,6 +111,9 @@ RSpec.describe "Accessibility", type: :system do
       expect(page).to have_button("Notify readers")
       expect_accessible
       expect_accessible edit_project_draft_path(novel, 1)
+      drafts(:second).add_chapters([ { title: "The Letter", body_html: "<p>The lamp had gone out.</p>" }, { title: "The Harbour", body_html: "<p>Nobody came.</p>" } ])
+      expect_accessible project_draft_path(novel, 2)
+      expect_accessible project_draft_chapter_path(novel, 2, 1)
       expect_accessible new_project_draft_chapter_posting_path(novel, 1, 2)
       expect_accessible edit_project_draft_chapter_posting_path(novel, 1, 1)
       expect_accessible project_draft_chapter_path(novel, 1, 1)
