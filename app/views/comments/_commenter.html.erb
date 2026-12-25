@@ -1,0 +1,9 @@
+<% if comment.readership %>
+  <strong><%= comment.readership.pseudonym %></strong>
+  <%# A reader from Open Mic is only their pseudonym, even to the writer. %>
+  <% if for_writer && comment.readership.user && !comment.readership.open_mic %>
+    (<%= comment.readership.user.email_address %>)
+  <% end %>
+<% else %>
+  <strong>Author</strong>
+<% end %>

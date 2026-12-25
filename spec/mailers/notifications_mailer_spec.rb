@@ -21,6 +21,32 @@ RSpec.describe NotificationsMailer, type: :mailer do
     end
   end
 
+  describe "about unread comments" do
+    let(:mail) { described_class.unread_comments(drafts(:first)) }
+    let!(:comment) { chapters(:opening).comments.create!(readership:, body: "Why twice?", start_offset: 4, end_offset: 8) }
+
+    it "goes to the writer, without the comment, the words it's on or who made it" do
+      expect(mail.to).to eq([ "one@example.com" ])
+      expect(mail.subject).to eq("Unread comments on The Lighthouse, draft 1")
+      [ mail.html_part, mail.text_part ].each do |part|
+        expect(part.decoded).to include("http://example.com/projects/#{projects(:novel).id}/drafts/1/comments", "http://example.com/profile")
+        expect(part.decoded).not_to match(/Why twice|lamp|Quiet Heron|two@example/)
+      end
+    end
+
+    it "isn't sent once they're read, once the writer has turned emails off, or to the demo" do
+      expect(mail.message).not_to be_a(ActionMailer::Base::NullMail)
+      { comment => { read_at: Time.current }, users(:one) => { email_notifications: false } }.each do |record, change|
+        before = record.attributes.slice(*change.keys.map(&:to_s))
+        record.update!(change)
+        expect(described_class.unread_comments(drafts(:first).reload).message).to be_a(ActionMailer::Base::NullMail)
+        record.update!(before)
+      end
+      users(:one).update!(demo: true)
+      expect(described_class.unread_comments(Draft.find(drafts(:first).id)).message).to be_a(ActionMailer::Base::NullMail)
+    end
+  end
+
   describe "isn't sent" do
     def sent? = !mail.message.is_a?(ActionMailer::Base::NullMail)
 

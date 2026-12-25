@@ -2,21 +2,17 @@
     On Open Mic, posting is passed, for where the buttons go. %>
 <li id="<%= dom_id(comment) %>" class="<%= dom_id(comment) %> py-2 border-t border-line first:border-t-0" data-passage-target="comment" data-start-offset="<%= comment.start_offset %>" data-end-offset="<%= comment.end_offset %>" data-readership-id="<%= comment.readership_id %>">
   <p class="text-soft">
-    <% if comment.readership %>
-      <strong><%= comment.readership.pseudonym %></strong>
-      <%# A reader from Open Mic is only their pseudonym, even to the writer. %>
-      <% if for_writer && comment.readership.user && !comment.readership.open_mic %>
-        (<%= comment.readership.user.email_address %>)
-      <% end %>
-    <% else %>
-      <strong>Author</strong>
-    <% end %>
+    <%= render "comments/commenter", comment: comment, for_writer: for_writer %>
     <%= render "comments/time", comment: comment %>
   </p>
   <div class="<%= dom_id(comment, :content) %> group/comment">
     <% if comment.deleted? %>
       <%= render "comments/deleted" %>
     <% else %>
+      <%# Makes its highlight green, for the writer only. passage_controller.js takes it out once the highlight is opened. %>
+      <% if for_writer && comment.unread? %>
+        <span data-passage-target="unread" hidden></span>
+      <% end %>
       <div class="<%= dom_id(comment, :body) %> group-has-[details[open]]/comment:hidden"><%= render "comments/body", comment: comment %></div>
       <%# The writer sees the votes; a reader sees their own buttons. Broadcasts have no viewer, and a new comment has no votes yet. %>
       <% if for_writer %>

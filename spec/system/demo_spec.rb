@@ -15,7 +15,7 @@ RSpec.describe "Trying the demo", type: :system do
     # The highlights appear once the page's script has started, so this waits for them.
     highlighted = page.document.synchronize do
       page.evaluate_script(<<~JS).presence or raise Capybara::ExpectationNotMet
-        Array.from(CSS.highlights.get("comment-1") || [], (range) => range.toString())
+        Array.from(CSS.highlights.get("comment-unread-1") || [], (range) => range.toString())
       JS
     end
     expect(highlighted).to contain_exactly("It is a truth universally acknowledged", "Mr. Bennet made no answer.")

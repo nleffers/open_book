@@ -3,7 +3,9 @@
 <% posting = local_assigns[:posting] %>
 <%# Comments stay hidden until someone hovers over (or taps) a highlighted passage, or selects some text. The list of passages is for the
     keyboard and screen readers, and passage_controller.js fills it in. %>
-<div class="group/chapter relative" data-controller="passage words" data-passage-max-overlapping-value="<%= Comment::MAX_OVERLAPPING_PASSAGES %>" data-passage-viewer-value="<%= readership&.id %>"
+<%# Where the writer's page says which comments have been read. The demo's always stay unread. %>
+<% read_url = project_draft_chapter_read_comments_path(chapter.draft.project, chapter.draft.number, chapter.position) if readership.nil? && !Current.user.demo? %>
+<div class="group/chapter relative" data-controller="passage words" data-passage-read-url-value="<%= read_url %>" data-passage-max-overlapping-value="<%= Comment::MAX_OVERLAPPING_PASSAGES %>" data-passage-viewer-value="<%= readership&.id %>"
   data-action="selectionchange@document->passage#select keydown.esc@document->passage#close mousedown@document->passage#closeIfOutside words:chosen->passage#chosen
     turbo:submit-start->passage#sending turbo:before-stream-render@document->passage#keepFocus">
   <ul class="sr-only" aria-label="Passages with comments" data-passage-target="passages"></ul>

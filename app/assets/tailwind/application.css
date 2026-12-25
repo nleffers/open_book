@@ -41,9 +41,10 @@
   /* Books are the same in both. */
   --color-on-book: #f4f1e8;
 
-  /* Words with comments, and the ones whose box is open. */
+  /* Words with comments, with unread ones, and the ones whose box is open. */
   --color-comment: light-dark(rgb(210 160 70 / 0.24), rgb(200 150 75 / 0.14));
-  --color-comment-open: light-dark(rgb(190 120 40 / 0.55), rgb(165 92 30 / 0.7));
+  --color-comment-unread: light-dark(rgb(110 170 90 / 0.24), rgb(80 160 80 / 0.18));
+  --color-comment-open: light-dark(rgb(190 120 40 / 0.55), rgb(155 84 26 / 0.7));
 }
 
 /* What Pandoc calls small capitals in a manuscript. */
@@ -310,6 +311,14 @@
 ::highlight(comment-3) {
   background-color: var(--color-comment);
   text-decoration: underline dotted 2px var(--color-soft);
+}
+
+/* The same, with comments the writer hasn't read. The line isn't dotted, so the color isn't the only difference. */
+::highlight(comment-unread-1),
+::highlight(comment-unread-2),
+::highlight(comment-unread-3) {
+  background-color: var(--color-comment-unread);
+  text-decoration: underline 2px var(--color-accent);
 }
 
 /* The passage whose box is open, or that the keyboard is on: clearly stronger than three overlapping. */

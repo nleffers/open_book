@@ -7,9 +7,9 @@ import { Controller } from "@hotwired/stimulus"
 // A passage is a start and end position, counted in characters of the chapter's text. Comments on exactly the same
 // words share a passage, and so a box.
 export default class extends Controller {
-  static targets = [ "text", "passages", "status", "comment", "box", "list", "full", "form", "startOffset", "endOffset", "body" ]
-  // viewer is the reader's readership id, and empty for the writer.
-  static values = { maxOverlapping: Number, viewer: String }
+  static targets = [ "text", "passages", "status", "comment", "unread", "box", "list", "full", "form", "startOffset", "endOffset", "body" ]
+  // viewer is the reader's readership id, and empty for the writer. readUrl is only there for the writer.
+  static values = { maxOverlapping: Number, viewer: String, readUrl: String }
 
   // How long the box waits after the pointer leaves, so crossing a gap on the way to it doesn't close it.
   static CLOSE_DELAY = 300
@@ -25,16 +25,23 @@ export default class extends Controller {
     if (!this.supported) return
 
     // Overlapping passages go in different layers. Each layer is a see-through colour, so the overlap is darker.
-    this.layers = Array.from({ length: this.maxOverlappingValue }, () => new Highlight())
+    this.layers = this.makeLayers()
+    this.unreadLayers = this.makeLayers()
     this.active = new Highlight()
     this.active.priority = 1
   }
 
-  connect() {
-    if (!this.supported) return
+  makeLayers() {
+    return Array.from({ length: this.maxOverlappingValue }, () => new Highlight())
+  }
 
-    this.layers.forEach((layer, index) => CSS.highlights.set(`comment-${index + 1}`, layer))
-    CSS.highlights.set("comment-active", this.active)
+  connect() {
+    if (this.supported) {
+      this.layers.forEach((layer, index) => CSS.highlights.set(`comment-${index + 1}`, layer))
+      this.unreadLayers.forEach((layer, index) => CSS.highlights.set(`comment-unread-${index + 1}`, layer))
+      CSS.highlights.set("comment-active", this.active)
+    }
+    this.openLinkedComment()
   }
 
   disconnect() {
@@ -42,7 +49,10 @@ export default class extends Controller {
     clearTimeout(this.selectTimer)
     if (!this.supported) return
 
-    this.layers.forEach((_, index) => CSS.highlights.delete(`comment-${index + 1}`))
+    this.layers.forEach((_, index) => {
+      CSS.highlights.delete(`comment-${index + 1}`)
+      CSS.highlights.delete(`comment-unread-${index + 1}`)
+    })
     CSS.highlights.delete("comment-active")
   }
 
@@ -66,13 +76,16 @@ export default class extends Controller {
       }
 
       this.passages.set(key, passage)
-      this.paint()
       this.addButton(passage)
     }
 
     passage.comments.push(element)
+    this.paint()
     this.nameButton(passage)
-    if (this.open === passage) this.addToList(element, { scroll: true })
+    if (this.open === passage) {
+      this.markRead(passage)
+      this.addToList(element, { scroll: true })
+    }
   }
 
   commentTargetDisconnected(element) {
@@ -91,18 +104,46 @@ export default class extends Controller {
     }
   }
 
+  // Unread comments, for the writer. Each has a marker in it, which goes once it's been read, or deleted.
+
+  unreadIn({ comments }) {
+    return comments.filter((comment) => comment.querySelector("[data-passage-target=unread]"))
+  }
+
+  unreadTargetDisconnected() {
+    this.paint()
+    this.passages.forEach((passage) => this.nameButton(passage))
+  }
+
+  // If it can't be saved, they're unread again the next time the page opens.
+  async markRead(passage) {
+    const unread = this.unreadIn(passage)
+    if (!this.readUrlValue || unread.length === 0) return
+
+    const body = new FormData()
+    unread.forEach((comment) => {
+      body.append("comment_ids[]", comment.id.replace("comment_", ""))
+      comment.querySelector("[data-passage-target=unread]").remove()
+    })
+    // Turbo's copies of earlier pages, for the Back button, still have them unread.
+    window.Turbo.cache.clear()
+    const token = document.querySelector("meta[name=csrf-token]")?.content
+    await fetch(this.readUrlValue, { method: "PATCH", body, headers: { "X-CSRF-Token": token }, keepalive: true }).catch(() => {})
+  }
+
   // Puts each passage in the first layer where it doesn't overlap another. Passages that only touch don't overlap.
   paint() {
     if (!this.supported) return
 
-    this.layers.forEach((layer) => layer.clear())
+    for (const layer of [ ...this.layers, ...this.unreadLayers ]) layer.clear()
     const layerEnds = this.layers.map(() => -1)
 
     for (const passage of this.passagesInOrder) {
       let index = layerEnds.findIndex((end) => end <= passage.start)
       if (index === -1) index = layerEnds.length - 1
       layerEnds[index] = passage.end
-      this.layers[index].add(passage.range)
+      const layers = this.unreadIn(passage).length > 0 ? this.unreadLayers : this.layers
+      layers[index].add(passage.range)
     }
   }
 
@@ -124,9 +165,11 @@ export default class extends Controller {
     this.passagesTarget.insertBefore(item, next ? next.button.parentElement : null)
   }
 
-  nameButton({ button, range, comments }) {
+  nameButton(passage) {
+    const { button, range, comments } = passage
     const words = range.toString().replace(/\s+/g, " ")
-    button.textContent = `“${words.length > 80 ? `${words.slice(0, 80)}…` : words}”, ${comments.length} ${comments.length === 1 ? "comment" : "comments"}`
+    const unread = this.unreadIn(passage).length
+    button.textContent = `“${words.length > 80 ? `${words.slice(0, 80)}…` : words}”, ${comments.length} ${comments.length === 1 ? "comment" : "comments"}${unread > 0 ? `, ${unread} unread` : ""}`
   }
 
   removeButton({ button }) {
@@ -158,6 +201,16 @@ export default class extends Controller {
     this.show(this.passageOf(currentTarget), { pinned: true })
     this.returnTo = currentTarget
     this.boxTarget.focus({ preventScroll: true })
+  }
+
+  // From a link to one comment, which ends in its id, such as #comment_12. Opens its passage's box, as its button does.
+  openLinkedComment() {
+    const comment = this.commentTargets.find(({ id }) => `#${id}` === window.location.hash)
+    const passage = [ ...this.passages.values() ].find(({ comments }) => comments.includes(comment))
+    if (!passage) return
+
+    this.point({ currentTarget: passage.button })
+    this.read({ currentTarget: passage.button })
   }
 
   // Hovering and tapping
@@ -267,6 +320,7 @@ export default class extends Controller {
     this.open = passage
     this.pinned = pinned
     this.returnTo = null
+    this.markRead(passage)
 
     this.listTarget.replaceChildren()
     passage.comments.forEach((comment) => this.addToList(comment))
@@ -290,6 +344,7 @@ export default class extends Controller {
     const copy = comment.cloneNode(true)
     copy.removeAttribute("id")
     copy.removeAttribute("data-passage-target")
+    copy.querySelector("[data-passage-target=unread]")?.remove()
     // People can only edit and delete their own comments, and only vote on other people's. A new comment comes in the
     // same broadcast for everyone, with both sets of buttons, so the wrong ones are taken off here. The server checks too.
     const own = copy.dataset.readershipId === this.viewerValue

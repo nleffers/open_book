@@ -52,6 +52,15 @@ RSpec.describe Chapter, type: :model do
     it "has its words alone, for finding a comment's passage" do
       expect(create_chapter(body_html: "<p>Salt &amp; <em>lamp</em></p>\n<p>oil</p>").text).to eq("Salt & lamp\noil")
     end
+
+    it "finds a comment's passage the way the browser counts, where most emoji are two" do
+      chapter = create_chapter(body_html: "<p>Hi 😀 there, <em>reader</em>.</p>")
+      expect(chapter.passage(0, 2)).to eq("Hi")
+      expect(chapter.passage(6, 11)).to eq("there")
+      expect(chapter.passage(3, 5)).to eq("😀")
+      expect(chapter.passage(4, 11)).to eq("\uFFFD there")
+      expect(chapter.passage(500, 510)).to eq("")
+    end
   end
 
   it "can change its other fields" do

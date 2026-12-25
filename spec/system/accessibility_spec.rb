@@ -103,6 +103,8 @@ RSpec.describe "Accessibility", type: :system do
       refuse "Save project"
       expect_accessible
       expect_accessible edit_project_path(novel)
+      expect_accessible notifications_path
+      expect_accessible project_draft_comments_path(novel, 1)
       expect_accessible project_draft_path(novel, 1)
       find_field("viewable_#{chapters(:storm).id}").check
       click_button "Save"

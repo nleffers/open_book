@@ -15,7 +15,7 @@
 
   <section class="mt-8">
     <h2>Notifications</h2>
-    <p class="mt-2 text-soft">About new drafts and chapters in the projects you read. You can also turn emails off for one project, on its page.</p>
+    <p class="mt-2 text-soft">About new drafts and chapters in the projects you read, and unread comments on your own. You can also turn emails off for one project you read, on its page.</p>
     <%= form_with model: @user, url: profile_path, class: "mt-4" do |form| %>
       <div class="flex items-center gap-2">
         <%= form.check_box :email_notifications, class: "h-4 w-4" %>

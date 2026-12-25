@@ -21,7 +21,11 @@
     </div>
   <% end %>
   <% if @project.writer == Current.user %>
-    <p class="mt-4"><%= link_to "Edit notes", edit_project_draft_path(@project, @draft.number), class: "link" %></p>
+    <%# The comments page marks them read, and Turbo would open it as soon as the pointer is over its link. %>
+    <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2" data-turbo-prefetch="false">
+      <%= link_to "Edit notes", edit_project_draft_path(@project, @draft.number), class: "link" %>
+      <%= link_to @unread_comments.zero? ? "Comments" : "Comments (#{@unread_comments} unread)", project_draft_comments_path(@project, @draft.number), class: "link" %>
+    </p>
   <% end %>
 
   <% if @project.writer == Current.user && @chapters.any? %>
