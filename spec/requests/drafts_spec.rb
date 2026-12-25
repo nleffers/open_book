@@ -44,6 +44,63 @@ RSpec.describe "Drafts", type: :request do
     end
   end
 
+  describe "pasting one" do
+    def paste(html)
+      post project_drafts_path(novel), params: { draft: { manuscript: html } }
+    end
+
+    it "starts a new draft that readers can't see yet" do
+      sign_in_as users(:one)
+      get project_path(novel)
+      expect(response.body).to include(new_project_draft_path(novel))
+      expect { paste "<p>It <em>rained</em>.</p><p><br></p><p class=\"text-center\">She left.</p>" }.to change(novel.drafts, :count).by(1)
+
+      draft = novel.drafts.last
+      expect(response).to redirect_to(project_draft_path(novel, draft.number))
+      expect(draft.chapters.map { |chapter| [ chapter.position, chapter.title, chapter.viewable ] }).to eq([ [ 1, nil, false ] ])
+      expect(draft.chapters.first.body_html).to eq("<p>It <em>rained</em>.</p><p><br></p><p class=\"text-center\">She left.</p>")
+    end
+
+    it "splits it into chapters" do
+      sign_in_as users(:one)
+      paste "<p>Chapter 1: The Letter</p><p>One.</p><p>Chapter 2</p><p>Two.</p>"
+      expect(novel.drafts.last.chapters.map(&:display_title)).to eq([ "1. The Letter", "Chapter 2" ])
+    end
+
+    it "cleans what the browser sends" do
+      sign_in_as users(:one)
+      paste %(<p onclick="alert(1)" class="fixed inset-0">Hi<script>alert(1)</script><img src=x onerror=alert(1)></p>)
+      expect(novel.drafts.last.chapters.first.body_html).to eq("<p>Hi</p>")
+    end
+
+    it "refuses an empty one, without using up a number" do
+      sign_in_as users(:one)
+      [ "", "<p><br></p>", "<p>&nbsp;</p>" ].each do |html|
+        expect { paste html }.not_to change { [ Draft.count, novel.reload.last_draft_number ] }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("There&#39;s nothing in the box yet")
+      end
+    end
+
+    it "keeps the text out of the logs" do
+      filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+      expect(filter.filter(draft: { manuscript: "It rained." })).to eq(draft: { manuscript: "[FILTERED]" })
+    end
+
+    it "is only for the writer" do
+      [ users(:two), users(:four) ].each do |user|
+        sign_in_as user
+        get new_project_draft_path(novel)
+        expect(response).to have_http_status(:not_found)
+        expect { paste "<p>Mine.</p>" }.not_to change(Draft, :count)
+        expect(response).to have_http_status(:not_found)
+      end
+      sign_in_as users(:two)
+      get project_path(novel)
+      expect(response.body).not_to include("Paste a draft")
+    end
+  end
+
   describe "choosing what's viewable" do
     def choose(*chapters)
       patch project_draft_viewable_chapters_path(novel, 1), params: { draft: { viewable_chapter_ids: [ "", *chapters.map(&:id) ] } }

@@ -14,6 +14,8 @@ module ManuscriptHtml
       table caption thead tbody tfoot tr th td figure figcaption
     ]
     ATTRIBUTES = %w[ start type colspan rowspan ]
+    # Small capitals from Pandoc, and the alignment of pasted text.
+    CLASSES = %w[ smallcaps text-center text-right ]
 
     # What Pandoc calls a footnote, and the place in the text it belongs to: fn1 and fnref1.
     FOOTNOTE_ID = /\Afn(ref)?\d+\z/
@@ -43,7 +45,7 @@ module ManuscriptHtml
         kept = {
           "href" => (node["href"] if node.name == "a"),
           "id" => (node["id"] if allowed_id?(node)),
-          "class" => ("smallcaps" if node["class"] == "smallcaps")
+          "class" => (node["class"] if node["class"].in?(CLASSES))
         }
         super
         kept.compact.each { |name, value| node[name] = value }

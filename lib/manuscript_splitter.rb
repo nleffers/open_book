@@ -2,8 +2,9 @@
 # the headings the contents page links to, headings with names like "Chapter 1", the biggest heading used
 # more than once, typed lines like "Chapter 1", a single heading. Otherwise it's all one chapter.
 #
-# The contents page and blank headings are left out. A prologue is a chapter of its own, if it's marked as one.
-# Any other text before the first chapter goes at the start of it.
+# The contents page and blank headings are left out, and so are blank lines at the start or end of a chapter.
+# A prologue is a chapter of its own, if it's marked as one. Any other text before the first chapter goes at
+# the start of it.
 class ManuscriptSplitter
   DIGITS = "one|two|three|four|five|six|seven|eight|nine"
   TEENS = "ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen"
@@ -20,7 +21,7 @@ class ManuscriptSplitter
   def initialize(html)
     document = Nokogiri::HTML5.fragment(html)
     @footnotes = take_footnotes(document)
-    @nodes = document.children.reject { |node| node.text.blank? && node.name != "hr" }
+    @nodes = document.children.reject { |node| node.text.blank? && node.name != "hr" && !blank_line?(node) }
     @links, @nodes = @nodes.partition { |node| contents_line?(node) }
     @nodes = @nodes.reject { |node| contents_title?(node) } if @links.any?
   end
@@ -30,12 +31,19 @@ class ManuscriptSplitter
     front, sections = split
     sections = [ [ nil, [] ] ] if sections.empty?
     sections.first.last.unshift(*front)
-    sections.map { |title, nodes| { title:, body_html: nodes.map(&:to_html).join + footnotes_for(nodes) } }
+    sections.map { |title, nodes| { title:, body_html: trim(nodes).map(&:to_html).join + footnotes_for(nodes) } }
   end
 
   private
     def text_of(node) = node.text.squish
     def level_of(node) = node.name[/\Ah([1-6])\z/, 1]&.to_i
+
+    # A blank line in a pasted manuscript, which can be a scene break. An empty paragraph without a <br> has no height.
+    def blank_line?(node) = node.name == "p" && node.text.blank? && node.at_css("br").present?
+
+    def trim(nodes)
+      nodes.drop_while { |node| blank_line?(node) }.reverse.drop_while { |node| blank_line?(node) }.reverse
+    end
 
     # The text before the first chapter, and then each chapter's title and text.
     def split

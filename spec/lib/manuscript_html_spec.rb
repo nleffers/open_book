@@ -16,6 +16,7 @@ RSpec.describe ManuscriptHtml do
       "<p><em>never</em> <strong>always</strong> <u>under</u> <del>gone</del> <mark>lit</mark></p>",
       "<p>H<sub>2</sub>O, 4<sup>th</sup>, <code>code</code></p>",
       '<p><span class="smallcaps">Small Caps</span></p>',
+      '<p class="text-center">* * *</p><h2 class="text-right">M.</h2>',
       "<p>One line<br>and another</p><hr><blockquote><p>A letter.</p></blockquote>",
       '<ol start="3" type="a"><li>c</li></ol><ul><li>d</li></ul>',
       '<table><thead><tr><th colspan="2">a</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>',

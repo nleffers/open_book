@@ -18,7 +18,7 @@ Anyone can sign up and upload, so any manuscript could hold something harmful.
 - **Everything is sanitized with Rails' own sanitizer,** using our own list of what's allowed
   (`ManuscriptHtml`). Anything not on the list is removed.
 - **Kept:** paragraphs, headings, line and scene breaks, italics, bold, underline, strikethrough,
-  highlights, small caps, superscript and subscript, quotes, lists, tables, code and footnotes.
+  highlights, small caps, superscript and subscript, centered and right-aligned text (#66), quotes, lists, tables, code and footnotes.
 - **Removed:** scripts, styling, images, forms, embedded pages, links to other sites, and every class, ID
   and attribute the list doesn't name. The text inside most removed tags stays.
 - **It runs in the models,** with `normalizes`, whenever an upload's or a chapter's HTML is set. Code that
