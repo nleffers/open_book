@@ -10,8 +10,9 @@ module UploadHelpers
   end
 
   # A zipped Scrivener 3 project. Its Draft folder holds these items: a folder is a title and a list of items, and
-  # a scene is a title and its RTF text, or nil if it has none. An item's ID is "ID-" and its title.
-  def scrivener_file(*items, path: "The Lighthouse.scriv/", outline: nil, extra: {})
+  # a scene is a title and its RTF text, or nil if it has none. An item's ID is "ID-" and its title. Snapshots are
+  # by the scene's title: each is a name, a date and its RTF text.
+  def scrivener_file(*items, path: "The Lighthouse.scriv/", outline: nil, snapshots: {}, extra: {})
     scenes = {}
     outline ||= <<~XML
       <?xml version="1.0" encoding="UTF-8"?>
@@ -21,6 +22,7 @@ module UploadHelpers
       </Binder></ScrivenerProject>
     XML
     files = scenes.to_h { |id, text| [ "#{path}Files/Data/#{id}/content.rtf", "{\\rtf1\\ansi #{text}}" ] }
+    snapshots.each { |title, list| files.merge!(scrivener_snapshots("#{path}Snapshots/ID-#{title}.snapshots/", list)) }
 
     Zip::OutputStream.write_buffer { |zip|
       { **extra, "#{path}The Lighthouse.scrivx" => outline, **files }.each do |name, content|
@@ -30,8 +32,8 @@ module UploadHelpers
     }.string
   end
 
-  def create_scrivener_upload(*items, **options)
-    create_upload(file: scrivener_file(*items), filename: "The Lighthouse.scriv.zip", **options)
+  def create_scrivener_upload(*items, snapshots: {}, **options)
+    create_upload(file: scrivener_file(*items, snapshots:), filename: "The Lighthouse.scriv.zip", **options)
   end
 
   # The smallest Word file Pandoc can read. A blank line starts a new paragraph.
@@ -53,6 +55,13 @@ module UploadHelpers
   end
 
   private
+    # As Scrivener 3.5.2 writes them: a list, and a file for each one, named after its date.
+    def scrivener_snapshots(path, list)
+      index = list.map { |name, date, _| "<Snapshot><Title>#{name}</Title><Date>#{date}</Date></Snapshot>" }.join
+      files = list.to_h { |_, date, text| [ "#{path}#{date.sub(/ (?=[+-]\d+\z)/, "").tr(" :", "-")}.rtf", "{\\rtf1\\ansi #{text}}" ] }
+      { "#{path}index.xml" => %(<?xml version="1.0" encoding="UTF-8"?><Snapshots Version="1.0">#{index}</Snapshots>), **files }
+    end
+
     def scrivener_items(items, scenes)
       items.map { |title, content|
         scenes["ID-#{title}"] = content if content.is_a?(String)

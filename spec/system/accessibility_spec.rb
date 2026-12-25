@@ -131,7 +131,9 @@ RSpec.describe "Accessibility", type: :system do
       expect_accessible new_project_upload_path(novel)
       expect_accessible project_upload_path(novel, upload("waiting"))
       expect_accessible project_upload_path(novel, upload("failed", failure: "unreadable"))
-      allow_any_instance_of(Upload).to receive(:folders).and_return([ Struct.new(:id, :title).new("1", "Draft") ])
+      versions = [ ScrivenerProject::Version.new(id: "1:0", snapshot: "First Draft", scenes: 3), ScrivenerProject::Version.new(id: "1:current", snapshot: nil, scenes: nil) ]
+      folders = [ ScrivenerProject::Folder.new(title: "Manuscript", everything: true, versions:) ]
+      allow_any_instance_of(Upload).to receive(:folders).and_return(folders)
       expect_accessible project_upload_path(novel, upload("choosing"))
     end
 

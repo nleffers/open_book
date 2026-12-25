@@ -7,22 +7,22 @@
   <h1>Your upload</h1>
 
   <% if @upload.choosing? %>
-    <%= form_with model: [ @project, @upload ], class: "mt-8" do |form| %>
-      <fieldset>
-        <legend>This project has more than one folder of chapters. Tick the ones to import. Each becomes its own draft.</legend>
-        <ul class="mt-4">
-          <% @folders.each do |folder| %>
-            <li class="py-1 flex items-center gap-2">
-              <%= check_box_tag "upload[folder_ids][]", folder.id, false, id: "folder_#{folder.id}", class: "h-4 w-4" %>
-              <%= label_tag "folder_#{folder.id}", folder.title %>
-            </li>
-          <% end %>
-        </ul>
-      </fieldset>
-      <div class="mt-4 flex flex-wrap items-center gap-4">
-        <%= form.submit "Import the ticked folders", name: nil, class: "btn btn-primary" %>
-        <%= form.submit "Make one draft from everything", name: "everything", class: "link cursor-pointer" %>
-      </div>
+    <p class="mt-4">This project could be more than one draft. Tick what to import. Each one becomes its own draft.</p>
+    <%= form_with model: [ @project, @upload ] do |form| %>
+      <% @folders.each do |folder| %>
+        <fieldset class="mt-6">
+          <legend class="font-semibold"><%= folder.everything ? "Everything in #{folder.title.presence || "the project"}" : folder.title %></legend>
+          <ul class="mt-1">
+            <% folder.versions.each do |version| %>
+              <li class="py-1 flex items-center gap-2">
+                <%= check_box_tag "upload[version_ids][]", version.id, false, id: "version_#{version.id}", class: "h-4 w-4" %>
+                <%= label_tag "version_#{version.id}", version.snapshot ? "“#{version.snapshot}” snapshots (#{pluralize(version.scenes, "scene")})" : "Current text" %>
+              </li>
+            <% end %>
+          </ul>
+        </fieldset>
+      <% end %>
+      <%= form.submit "Import", name: nil, class: "btn btn-primary mt-6" %>
     <% end %>
   <% elsif @upload.unfinished? %>
     <div class="mt-8" role="status" data-controller="refresh" data-action="turbo:render@document->refresh#schedule">

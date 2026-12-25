@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-20
-- Issue: #28
+- Issues: #28, #55 (snapshots, added 2026-12-25)
 
 ## Context
 
@@ -25,15 +25,22 @@ itself. It's uploaded and converted the same way as a Word file (0007,
 - They stay in Scrivener's order, unless the writer numbered them (0009), with a break between scenes. Empty scenes are left out.
 - A chapter that's only called "Chapter" is shown with its number, such as "Chapter 5".
 
-**The writer chooses when there could be several drafts.** If the Draft folder has more than one folder with
-chapters in it, the app lists them. Each one the writer ticks becomes its own draft, or everything becomes one
-draft. The app can't work this out itself, because "Draft 1" and "Draft 2" look the same to it as folders for two
-points of view. If nobody chooses within about 30 minutes, the file is deleted.
+**The writer chooses when there could be several drafts.** If the Draft folder has more than one folder with chapters
+in it, or any scene in it has a snapshot, the app lists what there is: the current text and each snapshot name, for
+the whole Draft folder and for each of those folders. Each one the writer ticks becomes its own draft. The app can't
+work this out itself, because "Draft 1" and "Draft 2" look the same to it as folders for two points of view. If nobody
+chooses within about 30 minutes, the file is deleted.
+
+**A snapshot name is a draft (#55).** Some writers keep an earlier draft as a snapshot of every scene, all with the same
+name, such as "First Draft". A scene with no snapshot of that name wasn't in that draft, so it's left out.
+If that leaves out a whole chapter, the chapters after it keep the numbers of their places in the folder, so a chapter
+has the same number in every draft. The app can't tell a chapter that isn't written yet from one that was added later,
+and a gap shows that something is missing.
 
 **A Scrivener project always starts new drafts,** because it's a whole book.
 
-**Only the outline and the Draft folder's scenes are read,** up to 50 MB unpacked, and nothing is written to disk.
-The `rubyzip` gem opens the zip, and Pandoc converts each scene.
+**Only the outline and the Draft folder's scenes and snapshots are read,** up to 50 MB unpacked, and nothing is
+written to disk. The `rubyzip` gem opens the zip, and Pandoc converts each scene.
 
 **Change to 0009:** a chapter called "Chapter 0" counts as a prologue, for Word files too.
 
@@ -50,10 +57,11 @@ through. Each project took 5 seconds or less on a laptop.
 
 ## Consequences
 
-- **The whole project is uploaded,** with its research and snapshots, even though the app doesn't read them. A
-  project with a lot of pictures in it can be over the 10 MB limit.
-- **Only the current text is imported, not snapshots.** Readers should critique the latest draft, not old
-  ones. Snapshots still have to be handled (#55).
+- **The whole project is uploaded,** with its research, even though the app doesn't read it. A project with a lot of
+  pictures in it can be over the 10 MB limit.
+- **Every snapshot name is listed,** including ones that aren't drafts, because the app can't tell. A project with any
+  snapshots always asks.
+- **A draft from snapshots has today's titles and order,** because a snapshot only saves a scene's text.
 - **Chapters grouped by point of view stay grouped,** unless every one has its own number. A writer who
   groups them without numbers can't expect the app to work out the order.
 - **The names of folders above the chapters are lost,** such as "Part Two".

@@ -1,5 +1,5 @@
-# Reads a zipped Scrivener 3 project. Only its outline (the .scrivx file) and the text of the scenes in its Draft
-# folder are read, and nothing is written to disk.
+# Reads a zipped Scrivener 3 project. Only its outline (the .scrivx file) and the scenes in its Draft folder, with
+# their snapshots, are read, and nothing is written to disk.
 class ScrivenerProject
   class Error < StandardError
     attr_reader :reason
@@ -10,7 +10,10 @@ class ScrivenerProject
     end
   end
 
-  Folder = Data.define(:id, :title)
+  # A folder that could be a draft, and the versions of it: its snapshots, by name, and its current text. A version's
+  # ID says which one it is without its name, because the job that imports it is stored unencrypted.
+  Folder = Data.define(:title, :everything, :versions)
+  Version = Data.define(:id, :snapshot, :scenes)
 
   # How much is unpacked at most, so a small zip can't fill up the server's memory.
   SIZE_LIMIT = 50.megabytes
@@ -34,34 +37,62 @@ class ScrivenerProject
     raise Error.new("unreadable")
   end
 
-  # The folders that could each be a draft, because they have chapters in them. Empty if there's nothing to
-  # choose between.
+  # The whole Draft folder, and then each folder in it with chapters, if there's more than one.
   def folders
-    items = draft_items
-    items.many? ? items.map { |item| Folder.new(id: item["UUID"], title: title_of(item)) } : []
+    folder_items.map { |item| Folder.new(title: title_of(item), everything: item == @draft_folder, versions: versions_of(item)) }
   end
 
-  # A list of chapters for each of these folders, or one list for the whole Draft folder if there are none.
-  def drafts(folder_ids)
-    return [ chapters_in(@draft_folder) ] if folder_ids.empty?
+  # Whether there's more than one version for the writer to choose from.
+  def choice?
+    folders.flat_map(&:versions).many?
+  end
 
-    draft_items.select { |item| item["UUID"].in?(folder_ids) }.map { |item| chapters_in(item) }
+  # A list of chapters for each of these versions, in the order they're listed. If nobody had to choose, it's the
+  # current text of the whole Draft folder.
+  def drafts(version_ids = nil)
+    return [ chapters_in(@draft_folder) ] unless version_ids
+
+    folder_items.flat_map do |item|
+      versions_of(item).select { |version| version.id.in?(version_ids) }.map { |version| chapters_in(item, version.snapshot) }
+    end
   end
 
   private
     def children_of(item) = item.xpath("./Children/BinderItem")
     def title_of(item) = item.at_xpath("./Title")&.text.to_s.squish
-    def draft_items = children_of(@draft_folder).select { |item| holds_chapters?(item) }
+
+    def folder_items
+      items = children_of(@draft_folder).select { |item| holds_chapters?(item) }
+      [ @draft_folder, *(items if items.many?) ]
+    end
 
     # A folder of scenes is a chapter, so a folder with folders like that in it holds chapters.
     def holds_chapters?(item)
       children_of(item).any? { |child| children_of(child).any? }
     end
 
-    def chapters_in(folder)
-      children_of(folder).flat_map do |item|
-        holds_chapters?(item) ? chapters_in(item) : { title: chapter_title(item), body_html: text_of(item) }
+    # The current text comes last, because it's the newest, and the snapshots are in the order they were taken.
+    def versions_of(folder)
+      snapshots = scenes_in(folder).flat_map { |scene| snapshots_of(scene).uniq(&:first) }.group_by(&:first)
+      named = snapshots.sort_by { |_, taken| taken.map(&:last).min }.map.with_index do |(name, taken), index|
+        Version.new(id: "#{folder["UUID"]}:#{index}", snapshot: name, scenes: taken.size)
       end
+      [ *named, Version.new(id: "#{folder["UUID"]}:current", snapshot: nil, scenes: nil) ]
+    end
+
+    # From the current text, or the snapshots with this name. A chapter without any wasn't in that draft, so it has no
+    # text at all. It's still in the list, so the chapters after it keep their numbers.
+    def chapters_in(folder, snapshot = nil)
+      children_of(folder).flat_map do |item|
+        next chapters_in(item, snapshot) if holds_chapters?(item)
+
+        body_html = text_of(item, snapshot)
+        { title: chapter_title(item), body_html: snapshot ? body_html.presence : body_html }
+      end
+    end
+
+    def scenes_in(folder)
+      children_of(folder).flat_map { |item| holds_chapters?(item) ? scenes_in(item) : [ item, *children_of(item) ] }
     end
 
     # A chapter that's only called "Chapter" counts as having no title, so it's shown with its number.
@@ -71,19 +102,39 @@ class ScrivenerProject
     end
 
     # A chapter's own text, if it has any, and then its scenes. Empty ones are left out.
-    def text_of(item)
-      [ item, *children_of(item) ].filter_map { |scene| html_of(scene) }.join("<hr>")
+    def text_of(item, snapshot)
+      [ item, *children_of(item) ].filter_map { |scene| html_of(scene, snapshot) }.join("<hr>")
     end
 
-    def html_of(scene)
-      file = @zip.find_entry("#{@path}Files/Data/#{scene["UUID"]}/content.rtf")
+    def html_of(scene, snapshot)
+      file = snapshot ? snapshot_file(scene, snapshot) : @zip.find_entry("#{@path}Files/Data/#{scene["UUID"]}/content.rtf")
       return unless file
 
       html = Pandoc.to_html(read(file).gsub(PARAGRAPH_END, "\\1\\par\n"), from: "rtf")
       html if Nokogiri::HTML5.fragment(html).text.present?
-    rescue Zip::Error, Zlib::Error
-      raise Error.new("unreadable")
     end
+
+    # The name and date of each of a scene's snapshots, newest first. The text is in a file named after the date.
+    def snapshots_of(scene)
+      @snapshots ||= {}
+      @snapshots[scene["UUID"]] ||= begin
+        index = @zip.find_entry("#{snapshots_path(scene)}index.xml")
+        list = index ? Nokogiri::XML(read(index)).xpath("//Snapshot") : []
+        list.map { |snapshot| [ title_of(snapshot).presence || "Untitled", snapshot.at_xpath("./Date")&.text.to_s ] }.sort_by(&:last).reverse
+      end
+    end
+
+    # The newest one with this name. "2024-04-08 04:13:57 -0600" is in 2024-04-08-04-13-57-0600.rtf.
+    def snapshot_file(scene, name)
+      _, date = snapshots_of(scene).find { |title, _| title == name }
+      return unless date
+
+      @zip.entries.find do |entry|
+        entry.name.start_with?(snapshots_path(scene)) && entry.name.end_with?(".rtf") && File.basename(entry.name).scan(/\d+/) == date.scan(/\d+/)
+      end
+    end
+
+    def snapshots_path(scene) = "#{@path}Snapshots/#{scene["UUID"]}.snapshots/"
 
     # Counts what's really unpacked, because the sizes a zip gives for its files can be wrong.
     def read(file)
@@ -92,5 +143,7 @@ class ScrivenerProject
       raise Error.new("too_big") if @unread.negative?
 
       content.b
+    rescue Zip::Error, Zlib::Error
+      raise Error.new("unreadable")
     end
 end
