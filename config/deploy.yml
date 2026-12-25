@@ -17,6 +17,10 @@ require_destination: true
 proxy:
   ssl: true
 
+# Seconds a new version gets to start and answer /up before the deploy gives up on it. Kamal's 30 wasn't enough: starting takes
+# 17 to 29 on these servers.
+deploy_timeout: 60
+
 # Where you keep your container images.
 registry:
   server: ghcr.io
