@@ -396,7 +396,7 @@ export default class extends Controller {
     if (!comment) return this.bodyTarget.focus()
 
     const same = [ ...comment.querySelectorAll("button, summary") ].find((button) => button.textContent.trim() === label)
-    // A deleted comment has no buttons, only the note.
+    // A deleted comment only has the note.
     if (!same) comment.tabIndex = -1
     ;(same || comment).focus()
   }

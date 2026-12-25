@@ -1,0 +1,6 @@
+<%# How long ago a comment was made, and exactly when in a tooltip. Everyone gets the same live updates, so it's sent in UTC, and
+    time_ago_controller.js changes it. It's a button so that a tap or the Tab key can open the tooltip too. %>
+<span class="block w-fit text-xs" data-controller="time-ago" data-action="mouseenter->time-ago#show mouseleave->time-ago#leave focusin->time-ago#show focusout->time-ago#hide click->time-ago#show keydown.esc->time-ago#dismiss">
+  <button type="button" class="py-1 pr-1.5 text-soft cursor-help" data-time-ago-target="button"><%= time_tag comment.created_at, comment.created_at.strftime("%b %-d, %Y, %-l:%M %p UTC"), data: { time_ago_target: "time" } %></button>
+  <span class="fixed z-1 rounded-md bg-ink px-2 py-1 whitespace-nowrap text-page" role="tooltip" data-time-ago-target="tooltip" hidden></span>
+</span>

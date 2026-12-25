@@ -152,6 +152,9 @@ RSpec.describe "Accessibility", type: :system do
       find("dialog [aria-label=Close]").click
       expect(page).to have_no_css("dialog")
       open_box
+      find("[role=dialog] time", match: :first).hover
+      expect(page).to have_css("[role=tooltip]")
+      expect_accessible
       find("[role=dialog] summary", text: "Edit").click
       expect(page).to have_css("[role=dialog] li textarea:focus")
       expect_accessible

@@ -111,10 +111,11 @@ RSpec.describe "Support", type: :request do
 
     it "shows a chapter with a Support watermark and no copy guard, and every comment with who wrote it" do
       opening = chapters(:opening)
-      opening.comments.create!(readership: readerships(:reader), body: "Why twice?", start_offset: 4, end_offset: 8)
+      made_at = Time.utc(2026, 7, 4, 23, 49)
+      opening.comments.create!(readership: readerships(:reader), body: "Why twice?", start_offset: 4, end_offset: 8, created_at: made_at)
       Posting.create!(chapter: opening)
       open_mic = Posting.last.readership_for(users(:four))
-      opening.comments.create!(readership: open_mic, body: "Me too", start_offset: 0, end_offset: 3)
+      opening.comments.create!(readership: open_mic, body: "Me too", start_offset: 0, end_offset: 3, created_at: made_at + 13.hours)
 
       allow_support
       sign_in_as support
@@ -122,7 +123,7 @@ RSpec.describe "Support", type: :request do
       expect(html.at_css(".sheet > [aria-hidden=true] text").text).to eq("Support")
       expect(html.at_css("[data-controller=no-copy]")).to be_nil
       expect(html.css("#comments li > p:first-child").map { _1.text.squish }).to eq([
-        "Quiet Heron (two@example.com) on “lamp”", "#{open_mic.pseudonym} (four@example.com, from Open Mic) on “The”"
+        "Quiet Heron (two@example.com) on “lamp” Jul 4, 2026, 11:49 PM UTC", "#{open_mic.pseudonym} (four@example.com, from Open Mic) on “The” Jul 5, 2026, 12:49 PM UTC"
       ].map { _1.delete("“”") })
     end
 
