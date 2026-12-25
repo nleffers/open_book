@@ -28,6 +28,9 @@ RSpec.describe "Commenting on a passage", type: :system do
     opening.comments.create!(readership:, body:, start_offset: from, end_offset: to)
   end
 
+  # A comment's text: who made it, when, and what it says. In the hidden list, it has the tooltip's exact time too.
+  def comment_by(name, body) = /#{Regexp.escape(name).gsub("\\ ", "\\s+")}\s+less than a minute ago\s.*#{Regexp.escape(body)}/m
+
   # Finds some text in the chapter, as a range. Shared by the helpers below.
   FIND_TEXT = <<~JS.freeze
     const findText = (from, to) => {
@@ -157,7 +160,7 @@ RSpec.describe "Commenting on a passage", type: :system do
     expect(box).to have_css("li", text: "Why twice?")
 
     Capybara.using_session(:writer) do
-      expect(page).to have_css("#comments li", visible: :all, text: /Quiet Heron\s+\(two@example\.com\)\s+Why twice\?/)
+      expect(page).to have_css("#comments li", visible: :all, text: comment_by("Quiet Heron (two@example.com)", "Why twice?"))
       expect(highlights["comment-1"]).to eq([ "lamp" ])
       hover_over "lamp"
       expect(box).to have_text("Why twice?")
@@ -185,11 +188,11 @@ RSpec.describe "Commenting on a passage", type: :system do
     fill_in "comment[body]", with: "Fair enough"
     click_on "Comment"
     expect(box).to have_css("li", count: 3)
-    expect(box.all("li").map(&:text)).to match([ /Quiet Heron\s+Why twice\?/, /Author\s+Wait and see/, /Quiet Heron\s+Fair enough/ ])
+    expect(box.all("li").map(&:text)).to match([ comment_by("Quiet Heron", "Why twice?"), comment_by("Author", "Wait and see"), comment_by("Quiet Heron", "Fair enough") ])
 
     Capybara.using_session(:writer) do
       expect(box).to have_css("li", count: 3)
-      expect(box.all("li").last.text).to match(/Quiet Heron\s+\(two@example\.com\)\s+Fair enough/)
+      expect(box.all("li").last.text).to match(comment_by("Quiet Heron (two@example.com)", "Fair enough"))
     end
   end
 
@@ -206,7 +209,7 @@ RSpec.describe "Commenting on a passage", type: :system do
 
       hover_over "lamp"
       expect(page).to have_box_open
-      expect(box.all("li").map(&:text)).to match([ /Quiet Heron\s+Why twice\?/, /Author\s+Wait and see/ ])
+      expect(box.all("li").map(&:text)).to match([ comment_by("Quiet Heron", "Why twice?"), comment_by("Author", "Wait and see") ])
       expect(box).to have_no_text("two@example.com")
       expect(box).to have_field("comment[body]")
       expect(highlights["comment-active"]).to eq([ "lamp" ])
@@ -433,7 +436,7 @@ RSpec.describe "Commenting on a passage", type: :system do
       expect(box).to have_text("Why twice?")
       accept_confirm { click_button "Delete" }
       expect(comment_in_box("Quiet Heron")).to have_text("This comment was deleted by the commenter.")
-      expect(comment_in_box("Quiet Heron")).to have_no_button
+      expect(comment_in_box("Quiet Heron")).to have_no_css("form")
 
       Capybara.using_session(:writer) do
         expect(comment_in_box("Quiet Heron")).to have_text("This comment was deleted by the commenter.")

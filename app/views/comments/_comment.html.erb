@@ -11,6 +11,7 @@
     <% else %>
       <strong>Author</strong>
     <% end %>
+    <%= render "comments/time", comment: comment %>
   </p>
   <div class="<%= dom_id(comment, :content) %> group/comment">
     <% if comment.deleted? %>

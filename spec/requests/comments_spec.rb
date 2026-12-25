@@ -123,7 +123,8 @@ RSpec.describe "Comments", type: :request do
       remove readers
       get project_draft_chapter_path(novel, 1, 1)
       note = Nokogiri::HTML5(response.body).at_css("#comment_#{readers.id}")
-      expect(note.text.squish).to eq("Quiet Heron This comment was deleted by the commenter.")
+      expect(note.at_css("time")["datetime"]).to eq(readers.created_at.iso8601)
+      expect(note.text.squish).to match(/\AQuiet Heron \w{3} \d+, \d{4}, \d+:\d\d [AP]M UTC This comment was deleted by the commenter\.\z/)
       expect(note.css("form")).to be_empty
     end
 
