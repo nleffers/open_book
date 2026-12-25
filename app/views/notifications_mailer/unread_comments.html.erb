@@ -1,0 +1,3 @@
+<p>You have unread comments on <%= @project.title %>, draft <%= @draft.number %>, on Open Book.</p>
+<p><%= link_to "Read them", project_draft_comments_url(@project, @draft.number) %></p>
+<p>You won't get another email about this draft's comments until you've read them all. To stop these emails, <%= link_to "go to your profile", profile_url %>.</p>

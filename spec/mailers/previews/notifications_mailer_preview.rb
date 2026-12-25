@@ -5,4 +5,9 @@ class NotificationsMailerPreview < ActionMailer::Preview
     notification = Notification.first!
     NotificationsMailer.new_chapters(notification.readership, notification.draft, new_draft: notification.new_draft)
   end
+
+  # Uses the first unread comment.
+  def unread_comments
+    NotificationsMailer.unread_comments(Comment.unread.first!.draft)
+  end
 end

@@ -16,6 +16,19 @@
     </ul>
   <% end %>
 
+  <% if @commented_drafts.any? %>
+    <%# One line for each draft, until all its comments are read. Opening the page marks them read. %>
+    <ul class="panel mt-8 py-2 divide-y divide-line" data-turbo-prefetch="false">
+      <% @commented_drafts.each do |draft| %>
+        <% unread = draft.comments.unread %>
+        <li class="py-3">
+          <%= link_to "#{pluralize(unread.count, "unread comment")} on #{draft.project.title}, draft #{draft.number}", project_draft_comments_path(draft.project, draft.number), class: "link font-semibold" %>
+          <span class="ml-2 text-sm text-soft"><%= time_ago_in_words(unread.maximum(:created_at)) %> ago</span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
   <% if @notifications.any? %>
     <%# Opening one marks it read, and Turbo would open it as soon as the pointer is over its link. %>
     <ul class="panel mt-8 py-2 divide-y divide-line" data-turbo-prefetch="false">
@@ -29,7 +42,7 @@
         </li>
       <% end %>
     </ul>
-  <% elsif @invitations.none? %>
+  <% elsif @invitations.none? && @commented_drafts.none? %>
     <p class="mt-8 text-soft">No notifications yet.</p>
   <% end %>
 </div>

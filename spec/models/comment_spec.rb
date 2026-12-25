@@ -66,6 +66,63 @@ RSpec.describe Comment, type: :model do
     expect(comment.reload).to be_edited
   end
 
+  describe "being unread" do
+    it "is only for readers' comments that the writer hasn't seen, and that are still there" do
+      unread = comment_on(4, 8).tap(&:save!)
+      comment_on(4, 8, readership: nil).save!
+      comment_on(4, 8).tap(&:save!).update_columns(read_at: Time.current)
+      comment_on(4, 8).tap(&:save!).remove!
+      expect(described_class.unread).to eq([ unread ])
+      expect(chapter.comments.select(&:unread?)).to eq([ unread ])
+    end
+
+    it "ends when the writer reads it, without calling it edited" do
+      comment = comment_on(4, 8).tap(&:save!)
+      travel 1.minute
+      users(:one).read_comments(chapter.comments)
+      expect(comment.reload).to have_attributes(unread?: false, edited?: false, read_at: be_present)
+    end
+
+    it "never ends in the demo" do
+      comment = comment_on(4, 8).tap(&:save!)
+      users(:one).update!(demo: true)
+      users(:one).read_comments(chapter.comments)
+      expect(comment.reload).to be_unread
+    end
+  end
+
+  describe "telling the writer" do
+    def emails = enqueued_jobs.count { |job| job["arguments"].first(2) == [ "NotificationsMailer", "unread_comments" ] }
+
+    it "sends one email for the first unread comment on a draft, and another only once they've all been read" do
+      comment_on(4, 8).save!
+      expect(emails).to eq(1)
+      comment_on(9, 12).save!
+      chapters(:storm).comments.create!(readership: readerships(:reader), body: "Hm", start_offset: 0, end_offset: 2)
+      expect(emails).to eq(1)
+
+      users(:one).read_comments(chapter.comments)
+      comment_on(4, 8).save!
+      expect(emails).to eq(1)
+
+      users(:one).read_comments(drafts(:first).comments)
+      comment_on(4, 8).save!
+      expect(emails).to eq(2)
+    end
+
+    it "doesn't count the writer's own comments" do
+      expect { comment_on(4, 8, readership: nil).save! }.not_to change { [ emails, users(:one).drafts_with_unread_comments.count ] }
+    end
+
+    it "counts drafts in the bell, not comments, until the writer turns off notifications in the app" do
+      2.times { comment_on(4, 8).save! }
+      expect(users(:one).drafts_with_unread_comments).to eq([ drafts(:first) ])
+      expect(users(:two).drafts_with_unread_comments).to be_empty
+      users(:one).update!(in_app_notifications: false)
+      expect(users(:one).drafts_with_unread_comments).to be_empty
+    end
+  end
+
   describe "#remove!" do
     let(:comment) { comment_on(4, 8, body: "Too harsh").tap(&:save!) }
 

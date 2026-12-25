@@ -1,0 +1,37 @@
+<% content_for :title, "Comments on #{@project.title}, draft #{@draft.number}" %>
+
+<%# Seeing a page of comments marks them read, and Turbo would open the next one as soon as the pointer is over its link. %>
+<div class="mx-auto max-w-3xl" data-turbo-prefetch="false">
+  <p>
+    <%= link_to @project.title, @project, class: "link" %>,
+    <%= link_to "draft #{@draft.number}", project_draft_path(@project, @draft.number), class: "link" %>
+  </p>
+  <h1>Comments</h1>
+
+  <% if @comments.any? %>
+    <ul class="panel mt-8 py-2 divide-y divide-line">
+      <% @comments.each do |comment| %>
+        <li class="py-4">
+          <div class="text-sm text-soft">
+            <%= render "comments/commenter", comment: comment, for_writer: true %>
+            <% if comment.unread? %>
+              <span class="text-accent font-semibold">Unread</span>
+            <% end %>
+            <%= render "comments/time", comment: comment %>
+          </div>
+          <%# The chapter opens this comment's box. See openLinkedComment in passage_controller.js. %>
+          <p class="mt-1">
+            <%= link_to project_draft_chapter_path(@project, @draft.number, comment.chapter.position, anchor: dom_id(comment)), class: "link" do %>
+              <%= comment.chapter.display_title %>: <q class="font-serif italic"><%= truncate(comment.chapter.passage(comment.start_offset, comment.end_offset).squish, length: 200, separator: " ", omission: "…") %></q>
+            <% end %>
+          </p>
+          <%= render "comments/body", comment: comment %>
+        </li>
+      <% end %>
+    </ul>
+
+    <%= paginate @comments %>
+  <% else %>
+    <p class="mt-8 text-soft">No comments from readers yet.</p>
+  <% end %>
+</div>

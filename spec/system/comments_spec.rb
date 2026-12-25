@@ -161,9 +161,9 @@ RSpec.describe "Commenting on a passage", type: :system do
 
     Capybara.using_session(:writer) do
       expect(page).to have_css("#comments li", visible: :all, text: comment_by("Quiet Heron (two@example.com)", "Why twice?"))
-      expect(highlights["comment-1"]).to eq([ "lamp" ])
       hover_over "lamp"
       expect(box).to have_text("Why twice?")
+      expect(highlights["comment-active"]).to eq([ "lamp" ])
     end
   end
 

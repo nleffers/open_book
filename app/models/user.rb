@@ -66,6 +66,21 @@ class User < ApplicationRecord
     demo? ? Invitation.none : Invitation.unexpired.where(email_address:)
   end
 
+  # This writer's drafts with comments they haven't read, for the bell. None if they've turned off notifications in the app.
+  def drafts_with_unread_comments
+    return Draft.none unless in_app_notifications?
+
+    Draft.where(project: projects, id: Chapter.where(id: Comment.unread.select(:chapter_id)).select(:draft_id))
+  end
+
+  # Marks these read. The demo's always stay unread, so everyone who tries it sees them. update_all leaves updated_at alone, or
+  # they'd say "(edited)".
+  def read_comments(comments)
+    return if demo?
+
+    update_bell if comments.unread.update_all(read_at: Time.current).positive?
+  end
+
   # Shows the new count in the header of any page they have open.
   def update_bell
     broadcast_replace_later_to self, :notifications, target: "notification_bell", partial: "notifications/bell", locals: { user: self }

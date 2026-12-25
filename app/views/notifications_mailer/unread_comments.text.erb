@@ -1,0 +1,6 @@
+You have unread comments on <%= @project.title %>, draft <%= @draft.number %>, on Open Book.
+
+Read them: <%= project_draft_comments_url(@project, @draft.number) %>
+
+You won't get another email about this draft's comments until you've read them all.
+To stop these emails, go to your profile: <%= profile_url %>

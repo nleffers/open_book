@@ -52,9 +52,16 @@ class Chapter < ApplicationRecord
     title.match?(/\A(chapter\s+)?#{position}\z/i) ? title : "#{position}. #{title}"
   end
 
-  # Its words alone, as the browser counts them on the page, so a comment's offsets find its passage.
+  # Its words alone, as they are on the page.
   def text
-    Nokogiri::HTML5.fragment(ManuscriptHtml.sanitize(body_html)).text
+    @text ||= Nokogiri::HTML5.fragment(ManuscriptHtml.sanitize(body_html)).text
+  end
+
+  # The words a comment is on. Its offsets come from the browser, which counts in UTF-16: most emoji are two, where Ruby
+  # counts one. Each unit is two bytes. Half an emoji becomes a "\uFFFD".
+  def passage(start_offset, end_offset)
+    words = text.encode("UTF-16LE").byteslice(start_offset * 2, (end_offset - start_offset) * 2) || +""
+    words.force_encoding("UTF-16LE").encode("UTF-8", invalid: :replace)
   end
 
   private

@@ -26,7 +26,7 @@
               <% else %>
                 <strong>Author</strong>
               <% end %>
-              on <q class="italic"><%= @text[comment.start_offset...comment.end_offset] %></q>
+              on <q class="italic"><%= @chapter.passage(comment.start_offset, comment.end_offset) %></q>
               <%= render "comments/time", comment: comment %>
             </p>
             <%= render (comment.deleted? ? "comments/deleted" : "comments/body"), comment: comment %>

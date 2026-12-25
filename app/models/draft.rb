@@ -12,6 +12,10 @@ class Draft < ApplicationRecord
 
   before_create :take_the_next_number
 
+  def comments
+    Comment.where(chapter: chapters)
+  end
+
   # Makes these chapters viewable, and hides the draft's others. Returns the ones readers couldn't see before.
   def make_viewable_only(chapter_ids)
     transaction do

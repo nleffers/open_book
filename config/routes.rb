@@ -21,10 +21,14 @@ Rails.application.routes.draw do
       resource :viewable_chapters, only: :update
       # The writer telling readers about chapters they can now see.
       resources :notifications, only: :create, controller: "draft_notifications"
+      # Every comment readers have made on it, for the writer.
+      resources :comments, only: :index, controller: "draft_comments"
       resources :chapters, only: :show, param: :position do
         resources :comments, only: %i[ create update destroy ] do
           resource :vote, only: %i[ update destroy ]
         end
+        # The writer opening a highlight, which marks its comments read.
+        resource :read_comments, only: :update
         # The writer putting this chapter on Open Mic, or taking it off.
         resource :posting, only: %i[ new create edit update destroy ]
       end
@@ -70,7 +74,7 @@ Rails.application.routes.draw do
     end
   end
 
-  # A reader's notifications, from the bell in the header.
+  # A user's notifications, from the bell in the header.
   resources :notifications, only: %i[ index show ]
   # The link in a notification email that turns them off, such as /unsubscribes/abc123.
   resources :unsubscribes, only: %i[ show update ], param: :token

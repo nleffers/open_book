@@ -11,4 +11,14 @@ class NotificationsMailer < ApplicationMailer
     @unsubscribe_url = unsubscribe_url(readership.generate_token_for(:unsubscribe))
     mail to: readership.user.email_address, subject: @notification.message
   end
+
+  # Sent a moment after a comment. Not sent if by then the writer has read it, or has turned emails off. The demo has no inbox.
+  def unread_comments(draft)
+    writer = draft.project.writer
+    return unless writer.email_notifications? && !writer.demo? && draft.comments.unread.exists?
+
+    @draft = draft
+    @project = draft.project
+    mail to: writer.email_address, subject: "Unread comments on #{@project.title}, draft #{draft.number}"
+  end
 end

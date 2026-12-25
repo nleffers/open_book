@@ -6,9 +6,14 @@ class Comment < ApplicationRecord
 
   belongs_to :chapter
   belongs_to :readership, optional: true
+  has_one :draft, through: :chapter
   has_many :votes, dependent: :delete_all
 
   scope :undeleted, -> { where(deleted_at: nil) }
+  scope :from_readers, -> { undeleted.where.not(readership_id: nil) }
+  # The writer hasn't seen these: not on the draft's comments page, and not by opening their highlight. The writer's own
+  # never count.
+  scope :unread, -> { from_readers.where(read_at: nil) }
 
   validates :body, presence: true, unless: :deleted?
   validates :start_offset, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
@@ -20,6 +25,8 @@ class Comment < ApplicationRecord
     broadcast_append_later_to chapter, :readers, target: "comments", locals: { for_writer: false }
     broadcast_append_later_to chapter, :open_mic, target: "comments", locals: { for_writer: false, posting: chapter.posting } if chapter.posting
   end
+
+  after_create_commit :tell_the_writer, if: :readership
 
   # Every copy of the comment on a page has these classes, so the open box updates too.
   after_update_commit do
@@ -41,6 +48,10 @@ class Comment < ApplicationRecord
     deleted_at?
   end
 
+  def unread?
+    readership_id? && !deleted? && !read_at?
+  end
+
   def edited?
     !deleted? && updated_at != created_at
   end
@@ -54,6 +65,7 @@ class Comment < ApplicationRecord
 
     passage = chapter.comments.where(start_offset:, end_offset:).to_a
     passage.each(&:destroy!) if passage.all?(&:deleted?)
+    draft.project.writer.update_bell if readership
   end
 
   # Sends the writer's page the comment's new votes.
@@ -62,6 +74,13 @@ class Comment < ApplicationRecord
   end
 
   private
+    # The bell shows it at once. The email is only for the first unread one on the draft, and there isn't another until the
+    # writer has read them all.
+    def tell_the_writer
+      draft.project.writer.update_bell
+      NotificationsMailer.unread_comments(draft).deliver_later if draft.comments.unread.minimum(:id) == id
+    end
+
     # The pages the comment is on.
     def audiences
       [ :writer, :readers, (:open_mic if chapter.posting) ].compact
