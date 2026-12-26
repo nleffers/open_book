@@ -31,6 +31,7 @@ them out of the image.
 | Postgres password (`postgres_password`) | The app's database login, and the password the Postgres accessory is created with | In its credentials | In its credentials | `postgres` (local Compose container) | `postgres` (CI's own container) |
 | Image registry token | Pushing and pulling the app's image in `ghcr.io` | A classic token with only `write:packages`, in the Mac's Keychain (below) | Same | — | The deploy jobs use the GitHub Actions token (`packages: write`) |
 | Resend API key (`resend_api_key`) | Sending email, as the SMTP password | In its credentials | In its credentials | — | — |
+| `solid_errors` (`username`, `password`, `email_to`) | Signing in to the page of errors, and where the emails about them go. On staging, `email_to` has to be on `mail_allowlist` too. | In its credentials | In its credentials | — | — |
 | `mail_allowlist` | The only addresses staging may email. Kept here because the repo is public. | In its credentials | — | — | — |
 | Deploy SSH key | Kamal logging in as `deploy` | `~/.ssh/openbook_deploy` (#6) | Same | — | `DEPLOY_SSH_KEY` in each GitHub environment |
 

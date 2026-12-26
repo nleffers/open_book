@@ -81,4 +81,7 @@ Rails.application.configure do
   config.active_record.encryption.primary_key = "development-primary-key"
   config.active_record.encryption.deterministic_key = "development-deterministic-key"
   config.active_record.encryption.key_derivation_salt = "development-key-derivation-salt"
+
+  # Errors are only saved on the servers, so there's no database for them here (#85).
+  config.solid_errors.enabled = false
 end

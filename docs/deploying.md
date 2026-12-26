@@ -154,8 +154,8 @@ Watch out for:
 
 Deploys don't touch accessories. Postgres keeps running, with its data, across app deploys.
 
-- **Databases:** `db:prepare` creates four per environment: `open_book_staging` (primary), plus
-  `_cache`, `_queue` and `_cable`. The `open_book` database is one the Postgres image creates by
+- **Databases:** `db:prepare` creates five per environment: `open_book_staging` (primary), plus
+  `_cache`, `_queue`, `_cable` and `_errors`. The `open_book` database is one the Postgres image creates by
   default, named after its user. It's unused.
 - **The user:** `open_book` is Postgres's superuser, inside that container. That's what lets
   `db:prepare` create the databases.
@@ -166,6 +166,16 @@ Deploys don't touch accessories. Postgres keeps running, with its data, across a
   while that happens. A major upgrade (18 to 19) can't just change the image: the data has to be
   moved to the new version, for example by dumping and restoring it.
 - **Backups are manual,** and come with #30.
+
+## Monitoring
+
+[Decision record 0018](decisions/0018-error-and-uptime-monitoring.md) has the reasons.
+
+- **Errors** are at `/solid_errors` on each site. The username, the password and the address the emails go to are under
+  `solid_errors` in each environment's credentials (`docs/secrets.md`).
+- **To send a test error,** open a console (`bin/kamal console -d staging`) and run
+  `Rails.error.report(RuntimeError.new("Test"), handled: false)`. Then mark it as resolved, or the next test won't send an email.
+- **UptimeRobot** has four HTTP checks, made by hand in its dashboard: `/up` and `/up/database`, on staging and on production.
 
 ## SSH host keys
 

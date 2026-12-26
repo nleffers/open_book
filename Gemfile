@@ -37,6 +37,9 @@ gem "solid_cache"
 gem "solid_queue"
 gem "solid_cable"
 
+# Saves errors in the database, shows them on a page, and emails about new ones [https://github.com/fractaledmind/solid_errors]
+gem "solid_errors", "~> 0.12.0"
+
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 

@@ -87,4 +87,17 @@ Rails.application.configure do
   #
   # Skip DNS rebinding protection for the default health check endpoint.
   # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+
+  # Saves errors in their own database, and emails about one when it's new or comes back after it was marked as resolved (#85).
+  # Without these credentials, nothing is emailed, and there's no page for them (routes.rb).
+  config.solid_errors.connects_to = { database: { writing: :errors } }
+  config.solid_errors.send_emails = true
+  config.solid_errors.email_every_occurrence = false
+  config.solid_errors.email_from = "Open Book <no-reply@open-book-mail.nleffers.dev>"
+  config.solid_errors.email_to = Rails.application.credentials.dig(:solid_errors, :email_to)
+  config.solid_errors.email_subject_prefix = "[Open Book]"
+  config.solid_errors.username = Rails.application.credentials.dig(:solid_errors, :username)
+  config.solid_errors.password = Rails.application.credentials.dig(:solid_errors, :password)
+  # When Postgres refuses a row, the lines after the first quote all of it, such as someone's email address.
+  config.solid_errors.recorded_message = ->(error:, **) { error.is_a?(ActiveRecord::StatementInvalid) ? error.message.lines.first.chomp : error.message }
 end
