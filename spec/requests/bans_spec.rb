@@ -219,7 +219,7 @@ RSpec.describe "Banning someone from a project", type: :request do
       expect(made).to have_attributes(readership: open_mic_reader, reported_comment:)
       expect(users(:four)).to be_banned_from(novel)
       get moderation_reported_comment_path(reported_comment)
-      expect(main.at_css("a[href='#{moderation_ban_path(made)}']").text).to eq("See their ban")
+      expect(main.at_css("a[href='#{moderation_ban_path(made)}']").text).to eq("See project ban")
 
       made.send_appeal("Sorry")
       get moderation_bans_path

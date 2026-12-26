@@ -14,6 +14,9 @@ class Project < ApplicationRecord
   # The projects this user wrote, and the ones they can read.
   scope :visible_to, ->(user) { where(writer: user).or(where(id: user.reading.select(:id))) }
 
+  # Nobody sees the projects of a writer who's banned from the app.
+  scope :not_hidden, -> { where.not(writer: User.banned) }
+
   before_validation :go_to_the_end_of_the_series, if: -> { series_id_changed? && !series_position_changed? }
 
   validates :title, presence: true

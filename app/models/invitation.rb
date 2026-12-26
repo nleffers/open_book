@@ -11,6 +11,9 @@ class Invitation < ApplicationRecord
   # Sending one again changes its updated_at.
   scope :unexpired, -> { where(updated_at: LIFETIME.ago..) }
 
+  # Not to a project that's hidden because its writer is banned.
+  scope :not_hidden, -> { where(project: Project.not_hidden) }
+
   normalizes :email_address, with: ->(email_address) { email_address.strip.downcase }
 
   validates :email_address, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }

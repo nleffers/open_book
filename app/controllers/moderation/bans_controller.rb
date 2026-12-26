@@ -1,11 +1,12 @@
-# Moderators banning the commenter of a reported comment from the project it's on, and the bans they've made.
+# Moderators banning the commenter of a reported comment from the project it's on, and every ban they've made, from the app too
+# (Moderation::AppBansController).
 class Moderation::BansController < Moderation::BaseController
   before_action :set_reported_comment, only: %i[ new create ]
   before_action :set_ban, only: %i[ show destroy ]
 
   # Appeals to answer first.
   def index
-    @bans = Ban.by_moderators.appeals_first.includes(:readership).page(params[:page])
+    @bans = Ban.by_moderators.appeals_first.includes(:readership, :reported_comment).page(params[:page])
   end
 
   def new
@@ -32,7 +33,7 @@ class Moderation::BansController < Moderation::BaseController
   # Lifts it. The record stays.
   def destroy
     @ban.lift!
-    redirect_to moderation_ban_path(@ban), notice: "Lifted the ban on #{@ban.readership.pseudonym}.", status: :see_other
+    redirect_to moderation_ban_path(@ban), notice: "Lifted the ban on #{@ban.pseudonym}.", status: :see_other
   end
 
   private

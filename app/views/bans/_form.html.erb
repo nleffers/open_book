@@ -5,5 +5,5 @@
     <%= form.label :reason, "Why are you banning them? They'll see this." %>
     <%= form.text_area :reason, required: true, rows: 5, class: "field mt-2" %>
   </div>
-  <%= form.submit "Ban #{ban.readership.pseudonym}", class: "btn btn-danger" %>
+  <%= form.submit "Ban #{ban.pseudonym}", class: "btn btn-danger" %>
 <% end %>

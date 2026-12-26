@@ -1,0 +1,13 @@
+<% content_for :title, "Ban #{@ban.pseudonym} from Open Book" %>
+<% projects = @ban.user.projects.count %>
+
+<div class="mx-auto max-w-2xl">
+  <p><%= link_to "Comment by #{@ban.pseudonym}", moderation_reported_comment_path(@reported_comment), class: "link" %></p>
+  <h1>Ban <%= @ban.pseudonym %> from Open Book</h1>
+  <p class="mt-2 text-soft">They're signed out, and can't sign in or sign up again with the same email address. Their comments on other people's projects stay. They're told by email, and can appeal to the moderators once.</p>
+  <% if projects.positive? %>
+    <p class="mt-2 text-soft">They've written <%= pluralize(projects, "project") %>, which nobody will be able to see. If they don't appeal within 30 days, or the appeal is turned down, <%= projects == 1 ? "it's" : "they're" %> deleted for good.</p>
+  <% end %>
+
+  <%= render "bans/form", ban: @ban, url: moderation_reported_comment_app_ban_path(@reported_comment) %>
+</div>

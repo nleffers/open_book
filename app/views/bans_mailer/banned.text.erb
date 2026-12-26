@@ -1,7 +1,15 @@
-You've been banned from <%= @title %> on Open Book by <%= @by %>. You can't read it or comment on it any more, on Open Mic either. The comments you've made stay.
+<% if @ban.from_app? -%>
+You've been banned from Open Book by <%= @by %>. You've been signed out, and can't sign in or sign up again with this email address. The comments you've made on other people's projects stay, under your pseudonyms.
+<% else -%>
+You've been banned from <%= @ban.from %> on Open Book by <%= @by %>. You can't read it or comment on it any more, on Open Mic either. The comments you've made stay.
+<% end -%>
 
 The reason they gave:
 
 <%= @ban.reason %>
 
+<% if @has_projects -%>
+Nobody can see your projects now. They'll be deleted for good after <%= @ban.appeal_until.strftime("%B %-d, %Y") %>, unless you appeal before then.
+
+<% end -%>
 If you think this is a mistake, you can appeal once, until <%= @ban.appeal_until.strftime("%B %-d, %Y") %>: <%= @url %>

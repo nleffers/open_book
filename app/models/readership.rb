@@ -42,7 +42,7 @@ class Readership < ApplicationRecord
 
   # Emails can be turned off for this project, or for every project in the user's profile.
   def wants_emails?
-    emails? && user.present? && user.email_notifications?
+    emails? && user.present? && user.email_notifications? && !user.banned?
   end
 
   def wants_notifications?

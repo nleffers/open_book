@@ -1,7 +1,13 @@
 <% if @ban.current? -%>
-Your appeal against your ban from <%= @title %> on Open Book was turned down by <%= @by %>. The ban stays.
+Your appeal against your ban from <%= @ban.from %><%= " on Open Book" unless @ban.from_app? %> was turned down by <%= @by %>. The ban stays.
+<% if @has_projects -%>
+
+Your projects will be deleted for good after <%= @ban.projects_kept_until.strftime("%B %-d, %Y") %>.
+<% end -%>
 <% elsif @still_banned -%>
-A ban on you from <%= @title %> on Open Book was lifted by <%= @by %>. Another one still applies, so you can't read it yet.
+A ban on you from <%= @ban.from %><%= " on Open Book" unless @ban.from_app? %> was lifted by <%= @by %>. Another one still applies, so you can't read it yet.
+<% elsif @ban.from_app? -%>
+Your ban from Open Book was lifted by <%= @by %>. You can sign in again<%= ", and your readers can see your projects" if @has_projects %>.
 <% else -%>
-Your ban from <%= @title %> on Open Book was lifted by <%= @by %>. You can read any of its chapters that are on Open Mic. If you were invited to read it, you'll need a new invite.
+Your ban from <%= @ban.from %> on Open Book was lifted by <%= @by %>. You can read any of its chapters that are on Open Mic. If you were invited to read it, you'll need a new invite.
 <% end -%>

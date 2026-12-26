@@ -1,20 +1,37 @@
-<% title = @ban.project.title %>
 <% readers = @ban.by_moderator? ? "Open Book's moderators" : "its writer" %>
-<% content_for :title, "Your ban from #{title}" %>
+<% has_projects = @ban.from_app? && @ban.current? && @ban.user&.projects&.exists? %>
+<% content_for :title, "Your ban from #{@ban.from}" %>
 
 <div class="mx-auto max-w-2xl">
-  <h1>Your ban from <%= title %></h1>
-  <p class="mt-2 text-soft">You were banned by <%= @ban.by_moderator? ? "a moderator" : "its writer" %> on <%= @ban.created_at.strftime("%B %-d, %Y") %>. You were <strong><%= @ban.readership.pseudonym %></strong> there.</p>
+  <h1>Your ban from <%= @ban.from %></h1>
+  <p class="mt-2 text-soft">
+    You were banned by <%= @ban.by_moderator? ? "a moderator" : "its writer" %> on <%= @ban.created_at.strftime("%B %-d, %Y") %>.
+    <% unless @ban.from_app? %>You were <strong><%= @ban.pseudonym %></strong> there.<% end %>
+  </p>
 
   <section class="mt-8">
     <h2>The reason they gave</h2>
     <p class="mt-2 whitespace-pre-line wrap-anywhere"><%= @ban.reason %></p>
   </section>
 
+  <% if has_projects %>
+    <section class="mt-8">
+      <h2>Your projects</h2>
+      <p class="mt-2">
+        Nobody can see them now.
+        <% if @ban.projects_kept_until %>
+          They'll be deleted for good after <%= @ban.projects_kept_until.strftime("%B %-d, %Y") %><%= ", unless you appeal before then" if @ban.can_be_appealed? %>.
+        <% else %>
+          Nothing is deleted while your appeal waits.
+        <% end %>
+      </p>
+    </section>
+  <% end %>
+
   <section class="mt-8">
     <h2>Your appeal</h2>
     <% if @ban.can_be_appealed? %>
-      <p class="mt-2 text-soft">You can appeal once, until <%= @ban.appeal_until.strftime("%B %-d, %Y") %>. It goes to <%= readers %>, under your pseudonym, and you'll get the answer by email.</p>
+      <p class="mt-2 text-soft">You can appeal once, until <%= @ban.appeal_until.strftime("%B %-d, %Y") %>. It goes to <%= readers %><%= ", under your pseudonym" unless @ban.from_app? %>, and you'll get the answer by email.</p>
       <%= form_with model: @ban, url: appeal_path(params[:token]), method: :patch, class: "mt-4" do |form| %>
         <%= render "shared/errors", record: @ban, action: "your appeal" %>
         <div class="my-5">

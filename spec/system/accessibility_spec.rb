@@ -228,6 +228,11 @@ RSpec.describe "Accessibility", type: :system do
       expect_accessible
       ban = readerships(:reader).bans.create!(reason: "Rude", reported_comment: ReportedComment.sole)
       ban.send_appeal("Sorry")
+      app_ban_path = new_moderation_reported_comment_app_ban_path(ReportedComment.sole)
+      expect_accessible app_ban_path
+      app_ban = Ban.create!(user: users(:one), reason: "Rude", reported_comment: ReportedComment.for(opening.comments.create!(body: "Rubbish", start_offset: 4, end_offset: 8)))
+      expect_accessible moderation_ban_path(app_ban)
+      expect_accessible appeal_path(app_ban.generate_token_for(:appeal))
       expect_accessible moderation_bans_path
       expect_accessible moderation_ban_path(ban)
     end

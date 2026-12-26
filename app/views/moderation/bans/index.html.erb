@@ -9,9 +9,9 @@
       <% @bans.each do |ban| %>
         <li>
           <%= link_to moderation_ban_path(ban), class: "block px-6 py-4 -outline-offset-2 hover:bg-raised" do %>
-            <span class="block font-semibold"><%= ban.readership.pseudonym %></span>
+            <span class="block font-semibold"><%= ban.pseudonym %></span>
             <span class="block text-sm text-soft">
-              Banned <%= time_ago_in_words(ban.created_at) %> ago<%= if ban.appeal_waiting? then ", appeal waiting" elsif !ban.current? then ", lifted" elsif ban.turned_down_at? then ", appeal turned down" end %>
+              Banned from <%= ban.from_app? ? "Open Book" : "a project" %> <%= time_ago_in_words(ban.created_at) %> ago<%= if ban.appeal_waiting? then ", appeal waiting" elsif !ban.current? then ", lifted" elsif ban.turned_down_at? then ", appeal turned down" end %>
             </span>
           <% end %>
         </li>
