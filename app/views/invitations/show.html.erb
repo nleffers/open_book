@@ -15,8 +15,10 @@
         <%= link_to "Sign up to accept", new_registration_path(invitation: params[:token]), class: "btn btn-primary" %>
       <% end %>
     </p>
-  <% elsif @invitation.for?(Current.user) %>
+  <% elsif @invitation.acceptable_by?(Current.user) %>
     <%= button_to "Accept", invitation_acceptance_path(params[:token]), class: "btn btn-primary mt-4" %>
+  <% elsif @invitation.for?(Current.user) %>
+    <p class="mt-4">You're banned from this project, so you can't accept this. The email about the ban has a link to appeal it.</p>
   <% else %>
     <p class="mt-4">This invite is for another email address. To accept it, sign out and sign in with that address.</p>
   <% end %>

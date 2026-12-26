@@ -17,7 +17,7 @@ class CommentsChannel < Turbo::StreamsChannel
     when "writer" then chapter.draft.project.writer == current_user
     when "readers" then Chapter.visible_to(current_user).exists?(chapter.id) && current_user.invited_readerships.exists?(project: chapter.draft.project)
     # Everyone on Open Mic's page for it, while it's there.
-    when "open_mic" then chapter.posting.present?
+    when "open_mic" then Posting.visible_to(current_user).exists?(chapter:)
     else false
     end
   end

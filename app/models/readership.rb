@@ -10,6 +10,7 @@ class Readership < ApplicationRecord
   has_many :comments, dependent: :destroy
   has_many :votes, dependent: :delete_all
   has_many :notifications, dependent: :delete_all
+  has_many :bans, dependent: :delete_all
 
   # For the link in notification emails that turns them off. It never expires, so old emails keep working.
   generates_token_for :unsubscribe
@@ -31,6 +32,12 @@ class Readership < ApplicationRecord
   # the page's other live updates.
   def broadcast_removal
     broadcast_update_to self, targets: "main", partial: "readerships/removed"
+  end
+
+  # The same for someone who's been banned, whose Open Mic pages go too.
+  def broadcast_ban
+    broadcast_removal
+    broadcast_update_to self, :bans, targets: "main", partial: "readerships/removed"
   end
 
   # Emails can be turned off for this project, or for every project in the user's profile.

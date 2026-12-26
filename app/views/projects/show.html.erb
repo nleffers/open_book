@@ -64,7 +64,7 @@
     </section>
   <% end %>
 
-  <%= render "readers", project: @project, readerships: @readerships, invitations: @invitations if @readerships %>
+  <%= render "readers", project: @project, readerships: @readerships, invitations: @invitations, bans: @bans if @readerships %>
 </div>
 
 <% if @readership %>

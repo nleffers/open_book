@@ -16,6 +16,17 @@
     </ul>
   <% end %>
 
+  <% if @appeals.any? %>
+    <ul class="panel mt-8 py-2 divide-y divide-line">
+      <% @appeals.each do |ban| %>
+        <li class="py-3">
+          <%= link_to "#{ban.readership.pseudonym} appealed your ban from #{ban.readership.project.title}", project_ban_path(ban.readership.project, ban), class: "link font-semibold" %>
+          <span class="ml-2 text-sm text-soft"><%= time_ago_in_words(ban.appealed_at) %> ago</span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
   <% if @commented_drafts.any? %>
     <%# One line for each draft, until all its comments are read. Opening the page marks them read. %>
     <ul class="panel mt-8 py-2 divide-y divide-line" data-turbo-prefetch="false">
@@ -42,7 +53,7 @@
         </li>
       <% end %>
     </ul>
-  <% elsif @invitations.none? && @commented_drafts.none? %>
+  <% elsif @invitations.none? && @appeals.none? && @commented_drafts.none? %>
     <p class="mt-8 text-soft">No notifications yet.</p>
   <% end %>
 </div>

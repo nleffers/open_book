@@ -5,11 +5,11 @@ class PostingsController < ApplicationController
   before_action :set_own_posting, only: %i[ edit update destroy ]
 
   def index
-    @postings = Posting.includes(chapter: { draft: { project: :writer } }).order(created_at: :desc).page(params[:page])
+    @postings = Posting.visible_to(Current.user).includes(chapter: { draft: { project: :writer } }).order(created_at: :desc).page(params[:page])
   end
 
   def show
-    @posting = Posting.find(params[:id])
+    @posting = Posting.visible_to(Current.user).find(params[:id])
     @chapter = @posting.chapter
     @project = @posting.project
     @for_writer = @project.writer == Current.user

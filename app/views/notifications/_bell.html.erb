@@ -1,6 +1,6 @@
-<%# In the header. Replaced live when a notification, an invite or a comment arrives, so it's rendered with the user, not Current.user.
+<%# In the header. Replaced live when a notification, an invite, an appeal or a comment arrives, so it's rendered with the user, not Current.user.
     Turbo would load its page as soon as the pointer is over it, and then show that copy even if something new came in. %>
-<% count = user.notifications.unread.count + user.invitations.count + user.drafts_with_unread_comments.count %>
+<% count = user.notifications.unread.count + user.invitations.count + user.appeals_waiting.count + user.drafts_with_unread_comments.count %>
 <%= link_to notifications_path, id: "notification_bell", class: "relative text-soft hover:text-ink",
       data: { turbo_prefetch: false }, aria: { label: count.zero? ? "Notifications" : "Notifications, #{count} unread" } do %>
   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" aria-hidden="true">

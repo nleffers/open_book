@@ -1,4 +1,10 @@
-<%# To the page for reporting a comment. For everyone but whoever made it. %>
+<%# What can be done about someone else's comment. Everyone can report it, and the writer can ban the reader who made it. %>
 <% posting = local_assigns[:posting] %>
-<% url = posting ? new_posting_comment_report_path(posting, comment) : new_project_draft_chapter_comment_report_path(comment.chapter.draft.project, comment.chapter.draft.number, comment.chapter.position, comment) %>
-<p class="mt-1 text-xs" data-report-link><%= link_to "Report", url, class: "link" %></p>
+<% project = comment.chapter.draft.project %>
+<% report_url = posting ? new_posting_comment_report_path(posting, comment) : new_project_draft_chapter_comment_report_path(project, comment.chapter.draft.number, comment.chapter.position, comment) %>
+<p class="mt-1 flex gap-3 text-xs" data-report-link>
+  <%= link_to "Report", report_url, class: "link" %>
+  <% if for_writer && comment.readership %>
+    <%= link_to "Ban", new_project_readership_ban_path(project, comment.readership), class: "link" %>
+  <% end %>
+</p>

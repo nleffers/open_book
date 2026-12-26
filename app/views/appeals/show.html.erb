@@ -1,0 +1,43 @@
+<% title = @ban.project.title %>
+<% readers = @ban.by_moderator? ? "Open Book's moderators" : "its writer" %>
+<% content_for :title, "Your ban from #{title}" %>
+
+<div class="mx-auto max-w-2xl">
+  <h1>Your ban from <%= title %></h1>
+  <p class="mt-2 text-soft">You were banned by <%= @ban.by_moderator? ? "a moderator" : "its writer" %> on <%= @ban.created_at.strftime("%B %-d, %Y") %>. You were <strong><%= @ban.readership.pseudonym %></strong> there.</p>
+
+  <section class="mt-8">
+    <h2>The reason they gave</h2>
+    <p class="mt-2 whitespace-pre-line wrap-anywhere"><%= @ban.reason %></p>
+  </section>
+
+  <section class="mt-8">
+    <h2>Your appeal</h2>
+    <% if @ban.can_be_appealed? %>
+      <p class="mt-2 text-soft">You can appeal once, until <%= @ban.appeal_until.strftime("%B %-d, %Y") %>. It goes to <%= readers %>, under your pseudonym, and you'll get the answer by email.</p>
+      <%= form_with model: @ban, url: appeal_path(params[:token]), method: :patch, class: "mt-4" do |form| %>
+        <%= render "shared/errors", record: @ban, action: "your appeal" %>
+        <div class="my-5">
+          <%= form.label :appeal, "Why should the ban be lifted?" %>
+          <%= form.text_area :appeal, required: true, rows: 6, class: "field mt-2" %>
+        </div>
+        <%= form.submit "Send appeal", class: "btn btn-primary" %>
+      <% end %>
+    <% else %>
+      <% if @ban.appeal %>
+        <p class="mt-2 whitespace-pre-line wrap-anywhere"><%= @ban.appeal %></p>
+      <% end %>
+      <p class="mt-4 font-semibold" role="status">
+        <% if !@ban.current? %>
+          This ban has been lifted.
+        <% elsif @ban.turned_down_at? %>
+          Your appeal was turned down. The ban stays.
+        <% elsif @ban.appealed_at? %>
+          Your appeal has gone to <%= readers %>. You'll get the answer by email.
+        <% else %>
+          The time to appeal is over.
+        <% end %>
+      </p>
+    <% end %>
+  </section>
+</div>

@@ -5,6 +5,8 @@ class User < ApplicationRecord
   has_many :series, foreign_key: :writer_id, inverse_of: :writer, dependent: :destroy
   # When an account is deleted, its readerships stay without it, so the reader's comments can too.
   before_destroy { readerships.current.each(&:remove!) }
+  # Bans stay on the address too, or signing up again with it would get around them.
+  before_destroy { Ban.current.where(readership: readerships).update_all(email_address_digest:) }
   has_many :readerships, dependent: :nullify
   # Readers by invite. A reader who only came from Open Mic can't open the project.
   has_many :invited_readerships, -> { invited }, class_name: "Readership"
@@ -65,10 +67,29 @@ class User < ApplicationRecord
     pen_name || name
   end
 
-  # Invites this user can accept. The demo has none, because everyone who tries it shares the account, so any writer could
+  # Invites this user can accept, so none to a project they're banned from. The demo has none, because everyone who tries it shares the account, so any writer could
   # put a title in front of them.
   def invitations
-    demo? ? Invitation.none : Invitation.unexpired.where(email_address:)
+    demo? ? Invitation.none : Invitation.unexpired.where(email_address:).where.not(project: projects_banned_from)
+  end
+
+  def projects_banned_from
+    Project.where(id: Ban.current.on(self).select("readerships.project_id"))
+  end
+
+  def banned_from?(project)
+    projects_banned_from.exists?(project.id)
+  end
+
+  # Appeals against this writer's own bans that they haven't answered, for the bell.
+  def appeals_waiting
+    Ban.by_writers.with_appeal_waiting.joins(:readership).where(readerships: { project: projects })
+  end
+
+  # Stands for their address without saying what it is, to recognize it once the account is gone. It needs the app's secret key, so
+  # nobody can work out whose it is from the database alone.
+  def email_address_digest
+    OpenSSL::HMAC.hexdigest("SHA256", Rails.application.key_generator.generate_key("email address digest"), email_address)
   end
 
   # This writer's drafts with comments they haven't read, for the bell. None if they've turned off notifications in the app.

@@ -1,0 +1,4 @@
+<p>You've been banned from <%= @title %> on Open Book by <%= @by %>. You can't read it or comment on it any more, on Open Mic either. The comments you've made stay.</p>
+<p>The reason they gave:</p>
+<%= simple_format h(@ban.reason) %>
+<p>If you think this is a mistake, you can appeal once, until <%= @ban.appeal_until.strftime("%B %-d, %Y") %>: <%= link_to "appeal the ban", @url %>.</p>

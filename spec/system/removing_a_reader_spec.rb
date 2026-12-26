@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Removing a reader", type: :system do
+  include ActiveJob::TestHelper
+
   fixtures :users, :series, :projects, :drafts, :chapters, :readerships
 
   let(:novel) { projects(:novel) }
@@ -54,5 +56,39 @@ RSpec.describe "Removing a reader", type: :system do
 
     visit root_path
     expect(page).to have_no_link("The Lighthouse")
+  end
+
+  it "leaves them on an Open Mic page, but a ban takes them off it, and they can appeal" do
+    posting = Posting.create!(chapter: chapters(:opening))
+    comment = chapters(:opening).comments.create!(readership: readerships(:reader), body: "Rubbish", start_offset: 4, end_offset: 8)
+    sign_in_as users(:two)
+    visit posting_path(posting)
+    expect_live
+    readerships(:reader).broadcast_removal
+    expect(page).to have_text("The lamp had gone out")
+
+    Capybara.using_session(:writer) do
+      sign_in_as users(:one)
+      visit project_draft_chapter_path(novel, 1, 1, anchor: "comment_#{comment.id}")
+      find("[role=dialog]").click_link("Ban")
+      fill_in "Why are you banning them?", with: "Rude"
+      click_button "Ban Quiet Heron"
+      expect(page).to have_text("Banned Quiet Heron.")
+      expect(page).to have_css("#notification_bell[aria-label='Notifications']")
+      expect(page).to have_no_css("turbo-cable-stream-source:not([connected])", visible: :all)
+    end
+
+    expect(page).to have_text("You no longer have access to The Lighthouse.")
+    expect(page).to have_no_text("The lamp had gone out")
+    visit postings_path
+    expect(page).to have_no_text("The Lighthouse")
+
+    perform_enqueued_jobs do
+      visit appeal_path(Ban.sole.generate_token_for(:appeal))
+      fill_in "Why should the ban be lifted?", with: "Sorry"
+      click_button "Send appeal"
+      expect(page).to have_text("Your appeal has gone to its writer.")
+    end
+    Capybara.using_session(:writer) { expect(page).to have_css("#notification_bell[aria-label='Notifications, 1 unread']") }
   end
 end

@@ -39,6 +39,11 @@ class ReportedComment < ApplicationRecord
     update!(closed_at: Time.current) unless closed?
   end
 
+  # The commenter's reader record, found by pseudonym because the comment may be gone. The project's writer has none.
+  def readership
+    project.readerships.find_by(pseudonym:) if project && pseudonym
+  end
+
   # As readers see it.
   def commenter_name
     pseudonym || "Author"

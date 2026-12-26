@@ -1,0 +1,7 @@
+<% if @ban.current? %>
+  <p>Your appeal against your ban from <%= @title %> on Open Book was turned down by <%= @by %>. The ban stays.</p>
+<% elsif @still_banned %>
+  <p>A ban on you from <%= @title %> on Open Book was lifted by <%= @by %>. Another one still applies, so you can't read it yet.</p>
+<% else %>
+  <p>Your ban from <%= @title %> on Open Book was lifted by <%= @by %>. You can read any of its chapters that are on Open Mic. If you were invited to read it, you'll need a new invite.</p>
+<% end %>

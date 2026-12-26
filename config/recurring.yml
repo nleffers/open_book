@@ -19,9 +19,9 @@ production: &production
     command: "Upload.clear_left_behind"
     schedule: every 10 minutes
 
-  # Emails the moderators, if any comments have been reported since the last time.
+  # Emails the moderators, if any comments have been reported or bans appealed since the last time.
   email_moderators:
-    command: "Report.email_moderators"
+    command: "ModeratorEmail.deliver"
     schedule: every day at 12:00 UTC
 
 staging:

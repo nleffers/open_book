@@ -43,6 +43,8 @@
           <% elsif authenticated? && Current.user.moderator? %>
             <% open_reports = ReportedComment.unclosed.count %>
             <%= link_to open_reports.zero? ? "Reports" : "Reports (#{open_reports})", moderation_reported_comments_path, class: "hover:text-accent" %>
+            <% appeals = Ban.by_moderators.with_appeal_waiting.count %>
+            <%= link_to appeals.zero? ? "Appeals" : "Appeals (#{appeals})", moderation_bans_path, class: "hover:text-accent" %>
             <%= render "shared/account_menu" %>
           <% elsif authenticated? %>
             <%= link_to "Open Mic", postings_path, class: "hover:text-accent" %>

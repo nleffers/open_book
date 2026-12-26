@@ -13,7 +13,14 @@ Rails.application.routes.draw do
 
   # Such as /projects/1/drafts/2/chapters/3: a draft goes by its number, and a chapter by its position.
   resources :projects, only: %i[ new create show edit update destroy ] do
-    resources :readerships, only: %i[ update destroy ]
+    resources :readerships, only: %i[ update destroy ] do
+      # The writer banning someone, by the pseudonym they had.
+      resources :bans, only: %i[ new create ]
+    end
+    resources :bans, only: %i[ show destroy ] do
+      # The writer turning down an appeal.
+      resource :refusal, only: :create
+    end
     resources :invitations, only: %i[ create destroy ]
     resources :uploads, only: %i[ new create show update ]
     resources :drafts, only: %i[ new create show edit update ], param: :number do
@@ -86,6 +93,10 @@ Rails.application.routes.draw do
       resource :comment, only: :destroy
       # Finding out who the commenter is.
       resources :identity_checks, only: :create
+      resources :bans, only: %i[ new create ]
+    end
+    resources :bans, only: %i[ index show destroy ] do
+      resource :refusal, only: :create
     end
   end
 
@@ -93,6 +104,8 @@ Rails.application.routes.draw do
   resources :notifications, only: %i[ index show ]
   # The link in a notification email that turns them off, such as /unsubscribes/abc123.
   resources :unsubscribes, only: %i[ show update ], param: :token
+  # The link in an email about a ban, to see it and appeal it, such as /appeals/abc123.
+  resources :appeals, only: %i[ show update ], param: :token
 
   resources :series, only: %i[ new create show edit update destroy ] do
     # Moving one of its books up or down a place.

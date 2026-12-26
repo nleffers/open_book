@@ -22,7 +22,7 @@
         <div class="<%= dom_id(comment, :vote) %>" data-vote-buttons><%= render "comments/vote", comment: comment, vote: viewer && comment.votes.find { |vote| vote.readership_id == viewer.id }, posting: local_assigns[:posting] %></div>
       <% end %>
       <%# The box takes this off someone's own comments, and the next ones off everyone else's. See addToList in passage_controller.js. %>
-      <%= render "comments/report", comment: comment, posting: local_assigns[:posting] %>
+      <%= render "comments/report", comment: comment, for_writer: for_writer, posting: local_assigns[:posting] %>
       <div class="<%= dom_id(comment, :own) %>" data-own-buttons><%= render "comments/own", comment: comment, posting: local_assigns[:posting] %></div>
     <% end %>
   </div>

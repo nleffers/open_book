@@ -5,9 +5,12 @@
   <% if readerships.any? %>
     <ul class="mt-2 divide-y divide-line">
       <% readerships.each do |readership| %>
-        <li class="py-3 flex items-center justify-between gap-4">
+        <li class="py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <span class="min-w-0 wrap-anywhere"><%= readership.user.email_address %>, as <strong><%= readership.pseudonym %></strong></span>
-          <%= button_to "Remove", project_readership_path(project, readership), method: :delete, aria: { label: "Remove #{readership.user.email_address}" }, class: "btn btn-secondary btn-sm" %>
+          <span class="flex shrink-0 gap-2">
+            <%= button_to "Remove", project_readership_path(project, readership), method: :delete, aria: { label: "Remove #{readership.user.email_address}" }, class: "btn btn-secondary btn-sm" %>
+            <%= link_to "Ban", new_project_readership_ban_path(project, readership), aria: { label: "Ban #{readership.user.email_address}" }, class: "btn btn-secondary btn-sm" %>
+          </span>
         </li>
       <% end %>
     </ul>
@@ -22,6 +25,21 @@
         <li class="py-3 flex items-center justify-between gap-4">
           <span class="min-w-0 wrap-anywhere"><%= invitation.email_address %>, sent <%= time_ago_in_words(invitation.updated_at) %> ago<%= " (expired)" if invitation.updated_at < Invitation::LIFETIME.ago %></span>
           <%= button_to "Cancel", project_invitation_path(project, invitation), method: :delete, aria: { label: "Cancel the invite to #{invitation.email_address}" }, class: "btn btn-secondary btn-sm" %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if bans.any? %>
+    <h3 class="mt-4">Banned</h3>
+    <ul class="mt-2 divide-y divide-line">
+      <% bans.each do |ban| %>
+        <li class="py-3">
+          <% if ban.by_moderator? %>
+            <%= ban.readership.pseudonym %>, by a moderator
+          <% else %>
+            <%= link_to ban.readership.pseudonym, project_ban_path(project, ban), class: "link" %><%= ", appeal waiting" if ban.appeal_waiting? %>
+          <% end %>
         </li>
       <% end %>
     </ul>

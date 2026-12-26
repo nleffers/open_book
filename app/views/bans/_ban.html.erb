@@ -1,0 +1,25 @@
+<%# One ban and its appeal, for whoever made it. Pass where its buttons go. %>
+<section class="mt-6">
+  <h2>Reason</h2>
+  <p class="mt-2 whitespace-pre-line wrap-anywhere"><%= ban.reason %></p>
+  <p class="mt-2 text-sm text-soft">Banned <%= time_ago_in_words(ban.created_at) %> ago<%= ", lifted #{time_ago_in_words(ban.lifted_at)} ago" if ban.lifted_at %>.</p>
+</section>
+
+<section class="mt-8">
+  <h2>Appeal</h2>
+  <% if ban.appeal %>
+    <p class="mt-2 whitespace-pre-line wrap-anywhere"><%= ban.appeal %></p>
+    <p class="mt-2 text-sm text-soft">Sent <%= time_ago_in_words(ban.appealed_at) %> ago<%= ", turned down #{time_ago_in_words(ban.turned_down_at)} ago" if ban.turned_down_at %>.</p>
+  <% elsif ban.can_be_appealed? %>
+    <p class="mt-2 text-soft">None yet. They can send one until <%= ban.appeal_until.strftime("%b %-d, %Y") %>.</p>
+  <% else %>
+    <p class="mt-2 text-soft">None.</p>
+  <% end %>
+</section>
+
+<% if ban.current? %>
+  <div class="mt-8 flex flex-wrap gap-3">
+    <%= button_to "Lift the ban", ban_url, method: :delete, class: "btn btn-primary" %>
+    <%= button_to "Turn down the appeal", refusal_url, class: "btn btn-secondary" if ban.appeal_waiting? %>
+  </div>
+<% end %>

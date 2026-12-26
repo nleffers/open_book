@@ -6,6 +6,11 @@ class Posting < ApplicationRecord
   validates :chapter_id, uniqueness: true
   normalizes :title, with: ->(title) { title.strip.presence }
 
+  # Everyone's, except those from projects this user is banned from.
+  scope :visible_to, ->(user) {
+    where.not(chapter: Chapter.where(draft: Draft.where(project: user.projects_banned_from)))
+  }
+
   def project
     chapter.draft.project
   end

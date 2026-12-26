@@ -10,6 +10,7 @@ class ProjectsController < ApplicationController
       @uploads = @project.uploads.unfinished.order(:created_at)
       @readerships = @project.readerships.invited.includes(:user).order(:created_at)
       @invitations = @project.invitations.order(:created_at)
+      @bans = @project.bans.current.includes(:readership).order(:created_at)
     else
       @readership = Current.user.invited_readerships.find_by!(project: @project)
       # Only the books this reader can open, so the list never hints that there are others.

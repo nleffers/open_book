@@ -45,6 +45,12 @@ RSpec.describe CommentsChannel, type: :channel do
     expect(subscription).to be_confirmed
   end
 
+  it "keeps someone who's banned from the project off its Open Mic streams" do
+    Posting.create!(chapter: chapters(:opening)).readership_for(users(:four)).bans.create!(reason: "Rude")
+    subscribe_to chapters(:opening), :open_mic, as: :four
+    expect(subscription).to be_rejected
+  end
+
   it "keeps an Open Mic reader off the readers' stream" do
     Posting.create!(chapter: chapters(:opening)).readership_for(users(:four))
     subscribe_to chapters(:opening), :readers, as: :four

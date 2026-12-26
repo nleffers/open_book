@@ -9,7 +9,7 @@ module CommentedChapter
   private
     def set_chapter
       if params[:posting_id]
-        @posting = Posting.find(params[:posting_id])
+        @posting = Posting.visible_to(Current.user).find(params[:posting_id])
         @chapter = @posting.chapter
       else
         @project = Project.visible_to(Current.user).find(params[:project_id])

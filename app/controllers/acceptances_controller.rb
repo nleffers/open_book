@@ -3,7 +3,7 @@ class AcceptancesController < ApplicationController
   def create
     invitation = Invitation.find_by_token_for(:acceptance, params[:invitation_token])
     return render "invitations/expired", status: :not_found unless invitation
-    return redirect_to invitation_path(params[:invitation_token]) unless invitation.for?(Current.user)
+    return redirect_to invitation_path(params[:invitation_token]) unless invitation.acceptable_by?(Current.user)
 
     readership = invitation.accept(Current.user)
     redirect_to invitation.project, notice: "You're a reader of #{invitation.project.title}, as #{readership.pseudonym}."
