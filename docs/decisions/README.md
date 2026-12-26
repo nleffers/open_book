@@ -17,10 +17,10 @@ and what the choice costs. They're written right after the work they describe.
 | [0008](0008-sanitizing-html.md) | Sanitizing converted HTML | Accepted, amended by 0009 |
 | [0009](0009-splitting-chapters.md) | Splitting a manuscript into chapters | Accepted |
 | [0010](0010-importing-scrivener.md) | Importing Scrivener projects | Accepted |
-| [0011](0011-reader-invites.md) | Inviting readers by email | Accepted, amended by 0020 |
+| [0011](0011-reader-invites.md) | Inviting readers by email | Accepted, amended by 0020 and 0022 |
 | [0012](0012-comment-anchoring.md) | Comment anchoring | Accepted |
 | [0013](0013-hotwire-importmap-tailwind.md) | Turbo, Stimulus, importmap and Tailwind | Accepted |
-| [0014](0014-confirming-email-addresses.md) | Confirming a new email address | Accepted |
+| [0014](0014-confirming-email-addresses.md) | Confirming a new email address | Accepted, amended by 0022 |
 | [0015](0015-accessibility-standard.md) | Accessibility standard | Accepted |
 | [0016](0016-matching-chapters.md) | Matching chapters between drafts | Accepted |
 | [0017](0017-other-forms-of-writing.md) | Other forms of writing | Accepted |
@@ -28,6 +28,7 @@ and what the choice costs. They're written right after the work they describe.
 | [0019](0019-reports-and-moderators.md) | Reports and moderators | Accepted |
 | [0020](0020-banning-from-a-project.md) | Banning someone from a project | Accepted |
 | [0021](0021-banning-from-the-app.md) | Banning someone from the whole app | Accepted |
+| [0022](0022-confirming-addresses-at-sign-up.md) | Confirming email addresses at sign-up | Accepted |
 
 ## Format
 

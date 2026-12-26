@@ -6,6 +6,7 @@
   <%= render "shared/errors", record: @user, action: "this account from being created" %>
 
   <%= form_with model: @user, url: registration_path, class: "contents" do |form| %>
+    <%= hidden_field_tag :invitation, params[:invitation], id: nil if params[:invitation] %>
     <div class="my-5">
       <%= form.label :name %>
       <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", class: "field mt-2" %>

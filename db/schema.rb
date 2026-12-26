@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_080113) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_085427) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -262,6 +262,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_080113) do
     t.string "color_scheme", default: "light dark", null: false
     t.string "text_size", default: "normal", null: false
     t.boolean "moderator", default: false, null: false
+    t.datetime "email_address_confirmed_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 

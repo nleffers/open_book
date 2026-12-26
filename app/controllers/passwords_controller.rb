@@ -20,6 +20,8 @@ class PasswordsController < ApplicationController
   def update
     if @user.update(params.permit(:password, :password_confirmation))
       @user.sessions.destroy_all
+      # The link went to their address, so it's theirs, even if someone else signed up with it.
+      @user.touch(:email_address_confirmed_at) unless @user.email_address_confirmed_at?
       redirect_to new_session_path, notice: "Password has been reset."
     else
       render :edit, status: :unprocessable_content

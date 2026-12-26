@@ -160,10 +160,26 @@ RSpec.describe "Invitations", type: :request do
 
       get new_registration_path(invitation: token)
       expect(Nokogiri::HTML5(response.body).at_css("#user_email_address")["value"]).to eq("new@example.com")
-      post registration_path, params: { user: { name: "New Reader", email_address: "new@example.com", password: "correct horse battery staple", password_confirmation: "correct horse battery staple", adult_confirmation: "1" } }
+      expect(Nokogiri::HTML5(response.body).at_css("input[name=invitation]")["value"]).to eq(token)
+      expect { post registration_path, params: { invitation: token, user: sign_up_as("New@example.com") } }.not_to have_enqueued_mail(RegistrationsMailer)
       expect(response).to redirect_to(invitation_url(token))
       post invitation_acceptance_path(token)
       expect(novel.reading_users.find_by(email_address: "new@example.com")).to be_present
+    end
+
+    it "only skips confirming the address it was sent to, with its own link" do
+      invitation = novel.invitations.create!(email_address: "new@example.com")
+      token = invitation.generate_token_for(:acceptance)
+      { "other@example.com" => token, "new@example.com" => "made-up" }.each do |email_address, link|
+        expect { post registration_path, params: { invitation: link, user: sign_up_as(email_address) } }.to have_enqueued_mail(RegistrationsMailer, :confirm)
+        expect(User.find_by!(email_address:).sessions).to be_empty
+        post invitation_acceptance_path(token)
+        expect(response).to redirect_to(new_session_path)
+      end
+    end
+
+    def sign_up_as(email_address)
+      { name: "New Reader", email_address:, password: "correct horse battery staple", password_confirmation: "correct horse battery staple", adult_confirmation: "1" }
     end
 
     it "needs sign-in" do

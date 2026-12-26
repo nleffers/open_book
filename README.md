@@ -65,7 +65,7 @@ http://localhost:3000. "Try the demo" on the sign-in page works there too.
 You don't need any keys or accounts. Next time, `bin/dev` is enough to start the app.
 
 **Email isn't sent in development.** Each one is written to `tmp/mails`, in a file named after its
-recipient. Password reset links are in there.
+recipient. After signing up, the link to confirm your address is in there, and so are password reset links.
 
 ## Tests and checks
 
@@ -120,6 +120,7 @@ Why things are built the way they are:
 - [0019. Reports and moderators](docs/decisions/0019-reports-and-moderators.md)
 - [0020. Banning someone from a project](docs/decisions/0020-banning-from-a-project.md)
 - [0021. Banning someone from the whole app](docs/decisions/0021-banning-from-the-app.md)
+- [0022. Confirming email addresses at sign-up](docs/decisions/0022-confirming-addresses-at-sign-up.md)
 
 ## More
 

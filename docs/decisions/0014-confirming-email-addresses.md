@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-22
 - Issue: #81
+- Amended by: 0022
 
 ## Context
 
