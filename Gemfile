@@ -40,6 +40,9 @@ gem "solid_cable"
 # Saves errors in the database, shows them on a page, and emails about new ones [https://github.com/fractaledmind/solid_errors]
 gem "solid_errors", "~> 0.12.0"
 
+# Uploads the daily backup to Cloudflare R2, which has the same API as Amazon S3 [https://github.com/aws/aws-sdk-ruby]
+gem "aws-sdk-s3", "~> 1.0", require: false
+
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 

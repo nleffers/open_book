@@ -29,5 +29,10 @@ production: &production
     command: "Ban.delete_projects"
     schedule: every day at 12:30 UTC
 
+  # Copies the main database to storage outside the server, encrypted (docs/backups.md).
+  back_up_database:
+    command: "DatabaseBackup.create"
+    schedule: every day at 08:00 UTC
+
 staging:
   <<: *production

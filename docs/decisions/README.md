@@ -8,7 +8,7 @@ and what the choice costs. They're written right after the work they describe.
 | No. | Decision | Status |
 |---|---|---|
 | [0001](0001-postgres-and-solid.md) | Postgres with Solid Queue, Cache and Cable | Accepted |
-| [0002](0002-deploying-with-kamal.md) | Deploying with Kamal | Accepted, amended by 0003 |
+| [0002](0002-deploying-with-kamal.md) | Deploying with Kamal | Accepted, amended by 0003 and 0024 |
 | [0003](0003-registry-token.md) | A dedicated token for the image registry | Accepted |
 | [0004](0004-rails-authentication.md) | Rails authentication | Accepted |
 | [0005](0005-chapter-storage.md) | Chapter storage: encrypted, compressed and immutable | Accepted |
@@ -30,6 +30,7 @@ and what the choice costs. They're written right after the work they describe.
 | [0021](0021-banning-from-the-app.md) | Banning someone from the whole app | Accepted |
 | [0022](0022-confirming-addresses-at-sign-up.md) | Confirming email addresses at sign-up | Accepted |
 | [0023](0023-retrying-emails.md) | Trying emails again | Accepted |
+| [0024](0024-backups.md) | Backups | Accepted |
 
 ## Format
 

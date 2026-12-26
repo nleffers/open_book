@@ -165,7 +165,7 @@ Deploys don't touch accessories. Postgres keeps running, with its data, across a
   pulls `postgres:18` again and replaces the container, keeping the data. The app loses its database
   while that happens. A major upgrade (18 to 19) can't just change the image: the data has to be
   moved to the new version, for example by dumping and restoring it.
-- **Backups are manual,** and come with #30.
+- **Backups** are made every day by the app. `docs/backups.md` covers them, and how to restore one.
 
 ## Monitoring
 
