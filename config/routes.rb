@@ -90,6 +90,12 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # Whether the app can reach its database, which /up doesn't check.
+  resource :database_check, only: :show, path: "up/database"
+
+  # The errors that were saved. Without a password it would be open to anyone, so then it isn't here at all.
+  mount SolidErrors::Engine, at: "/solid_errors" if SolidErrors.password.present?
+
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker

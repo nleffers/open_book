@@ -62,4 +62,7 @@ Rails.application.configure do
 
   # Encrypt fixtures as they're loaded, so encrypted columns can be read back in specs.
   config.active_record.encryption.encrypt_fixtures = true
+
+  # Errors are only saved on the servers, so there's no database for them here (#85).
+  config.solid_errors.enabled = false
 end

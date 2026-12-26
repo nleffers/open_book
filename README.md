@@ -113,6 +113,7 @@ Why things are built the way they are:
 - [0015. Accessibility standard](docs/decisions/0015-accessibility-standard.md)
 - [0016. Matching chapters between drafts](docs/decisions/0016-matching-chapters.md)
 - [0017. Other forms of writing](docs/decisions/0017-other-forms-of-writing.md)
+- [0018. Error and uptime monitoring](docs/decisions/0018-error-and-uptime-monitoring.md)
 
 ## More
 

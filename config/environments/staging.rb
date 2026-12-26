@@ -9,4 +9,6 @@ Rails.application.configure do
 
   # Staging can't email real people: only addresses under mail_allowlist in its credentials (#12).
   config.action_mailer.interceptors = %w[ AllowlistInterceptor ]
+
+  config.solid_errors.email_subject_prefix = "[Open Book staging]"
 end
