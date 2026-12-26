@@ -1,0 +1,4 @@
+<%# What the writer is uploading or pasting, which decides what its chapters are called and where they start. %>
+<%= form.label :form, label %>
+<%= form.select :form, Draft::FORMS.keys, { prompt: "Choose one" }, required: true, aria: { describedby: "form_hint" }, class: "field mt-2" %>
+<p id="form_hint" class="mt-2 text-sm text-soft">This is how we know where each chapter, scene or poem starts, and what to call it. Poems need their titles to be headings.</p>

@@ -2,6 +2,8 @@
 # the headings the contents page links to, headings with names like "Chapter 1", the biggest heading used
 # more than once, typed lines like "Chapter 1", a single heading. Otherwise it's all one chapter.
 #
+# A play's chapters are acts, so it looks for "Act 1" instead. A screenplay's are scenes, and a comic's are pages.
+#
 # The contents page and blank headings are left out, and so are blank lines at the start or end of a chapter.
 # A prologue is a chapter of its own, if it's marked as one. Any other text before the first chapter goes at
 # the start of it.
@@ -13,12 +15,24 @@ class ManuscriptSplitter
   NAMED = /prologue|epilogue|foreword|preface|introduction|interlude|afterword/i
 
   # "Chapter 1", "CHAPTER IV. The Storm" or "Epilogue", but not "Chapter one was the hardest to write."
-  CHAPTER_LINE = /\A(?:(?i:chapter)\s(?:#{NUMBER})\b(?:\s?[.:—–\-\]].*|\s[“"‘A-Z0-9].*)?|#{NAMED}\.?(?:\s?[:—–-].*)?)\z/
+  REST = /\s?[.:—–\-\]].*|\s[“"‘A-Z0-9].*/
+  CHAPTER_LINE = /\A(?:(?i:chapter)\s(?:#{NUMBER})\b(?:#{REST})?|#{NAMED}\.?(?:\s?[:—–-].*)?)\z/
+  LINES = Hash.new(CHAPTER_LINE).merge(
+    # Or "ACT ONE, SCENE TWO".
+    "act" => /\A(?i:act)\s(?:#{NUMBER})\b(?:#{REST}|,\s(?i:scene)\b.*)?\z/,
+    # Or a screenplay's "INT. LIGHTHOUSE - NIGHT", which can have a number in front.
+    "scene" => /\A(?:(?i:scene)\s(?:#{NUMBER})\b(?:#{REST})?|(?:\d{1,3}[A-Z]?\.?\s+)?(?i:int|ext|int\.?\/ext|i\/e)\.\s*\S.*)\z/,
+    # Or "PAGE ONE (four panels)".
+    "page" => /\A(?i:page)\s(?:#{NUMBER})\b(?:#{REST}|\s\(.*)?\z/,
+    # Never, because any short line could be part of a poem. Only headings start one.
+    "poem" => /(?!)/
+  )
   PROLOGUE = /\A(?:prologue|chapter 0)\.?(?:\s?[:—–-].*)?\z/i
   EPILOGUE = /\Aepilogue\.?(?:\s?[:—–-].*)?\z/i
   CONTENTS = /\A(?:table of )?contents\.?\z/i
 
-  def initialize(html)
+  def initialize(html, unit: "chapter")
+    @line = LINES[unit]
     document = Nokogiri::HTML5.fragment(html)
     @footnotes = take_footnotes(document)
     @nodes = document.children.reject { |node| node.text.blank? && node.name != "hr" && !blank_line?(node) }
@@ -63,7 +77,7 @@ class ManuscriptSplitter
       targets = @links.flat_map { |node| internal_links(node).map { |link| link["href"].delete_prefix("#") } }.to_set
 
       most_common_level(headings.select { |node| targets.include?(node["id"]) }) ||
-        most_common_level(headings.select { |node| text_of(node).match?(CHAPTER_LINE) }) ||
+        most_common_level(headings.select { |node| text_of(node).match?(@line) }) ||
         headings.map { |node| level_of(node) }.tally.select { |_, count| count > 1 }.keys.min
     end
 
@@ -105,7 +119,7 @@ class ManuscriptSplitter
     end
 
     def chapter_line?(node)
-      node.name == "p" && text_of(node).match?(CHAPTER_LINE)
+      node.name == "p" && text_of(node).match?(@line)
     end
 
     # Whatever the chapters use, the prologue could be any heading, or a typed line.

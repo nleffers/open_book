@@ -1,5 +1,5 @@
 # Reads a zipped Scrivener 3 project. Only its outline (the .scrivx file) and the scenes in its Draft folder, with
-# their snapshots, are read, and nothing is written to disk.
+# their footnotes and snapshots, and the export settings are read, and nothing is written to disk.
 class ScrivenerProject
   class Error < StandardError
     attr_reader :reason
@@ -18,16 +18,6 @@ class ScrivenerProject
   # How much is unpacked at most, so a small zip can't fill up the server's memory.
   SIZE_LIMIT = 50.megabytes
 
-  # Scrivener on a Mac ends a paragraph with a backslash and a new line, which Pandoc reads as a line break.
-  # An even number of backslashes before it is text.
-  PARAGRAPH_END = /(?<!\\)((?:\\\\)*)\\\r?\n/n
-
-  # What Scrivener types into a scene's text around the writer's private notes, their footnotes, and text whose
-  # formatting is kept on export. To Pandoc, they're only more text.
-  ANNOTATION = /\\\{\\\\Scrv_annot .*?\\\\text=(.*?)\\\\end_Scrv_annot\\\}/mn
-  FOOTNOTE = /\\\{\\\\Scrv_fn=(.*?)\\\\end_Scrv_fn\\\}/mn
-  PRESERVED = /\\\{\\\\Scrv_ps=(.*?)\\\\end_Scrv_ps\\\}/mn
-
   def initialize(zipped)
     @unread = SIZE_LIMIT
     @zip = Zip::File.open_buffer(StringIO.new(zipped))
@@ -37,7 +27,8 @@ class ScrivenerProject
 
     @path = outline.name.delete_suffix(File.basename(outline.name))
     # Found by its type, because the writer can rename it. Items only have a UUID since Scrivener 3.
-    @draft_folder = Nokogiri::XML(read(outline), &:strict).at_xpath("//BinderItem[@Type='DraftFolder'][@UUID]")
+    @outline = Nokogiri::XML(read(outline), &:strict)
+    @draft_folder = @outline.at_xpath("//BinderItem[@Type='DraftFolder'][@UUID]")
     raise Error.new("unreadable") unless @draft_folder
   rescue Zip::Error, Zlib::Error, Nokogiri::XML::SyntaxError
     raise Error.new("unreadable")
@@ -56,11 +47,16 @@ class ScrivenerProject
   # A list of chapters for each of these versions, in the order they're listed. If nobody had to choose, it's the
   # current text of the whole Draft folder.
   def drafts(version_ids = nil)
-    return [ chapters_in(@draft_folder) ] unless version_ids
+    return [ draft_from(@draft_folder) ] unless version_ids
 
     folder_items.flat_map do |item|
-      versions_of(item).select { |version| version.id.in?(version_ids) }.map { |version| chapters_in(item, version.snapshot) }
+      versions_of(item).select { |version| version.id.in?(version_ids) }.map { |version| draft_from(item, version.snapshot) }
     end
+  end
+
+  # What its chapters are called, such as "scene" (Draft::UNITS).
+  def unit
+    @unit ||= sections.unit(chapter_items(@draft_folder))
   end
 
   private
@@ -88,28 +84,54 @@ class ScrivenerProject
 
     # From the current text, or the snapshots with this name. A chapter without any wasn't in that draft, so it has no
     # text at all. It's still in the list, so the chapters after it keep their numbers.
-    def chapters_in(folder, snapshot = nil)
-      children_of(folder).flat_map do |item|
-        next chapters_in(item, snapshot) if holds_chapters?(item)
-
-        body_html = text_of(item, snapshot)
+    def draft_from(folder, snapshot = nil)
+      text = ScrivenerText.new
+      chapter_items(folder).map do |item|
+        body_html = text_of(item, snapshot, text)
         { title: chapter_title(item), body_html: snapshot ? body_html.presence : body_html }
       end
     end
 
-    def scenes_in(folder)
-      children_of(folder).flat_map { |item| holds_chapters?(item) ? scenes_in(item) : [ item, *children_of(item) ] }
+    def chapter_items(folder)
+      children_of(folder).flat_map { |item| holds_chapters?(item) ? chapter_items(item) : [ item ] }
     end
 
-    # A chapter that's only called "Chapter" counts as having no title, so it's shown with its number.
+    def scenes_in(folder)
+      chapter_items(folder).flat_map { |item| [ item, *children_of(item) ] }
+    end
+
+    # A chapter that's only called "Chapter", or "Scene" if that's what they are, counts as having no title, so it's shown
+    # with its number.
     def chapter_title(item)
       title = title_of(item)
-      title unless title.blank? || title.casecmp?("chapter")
+      title unless title.blank? || title.downcase.in?([ "chapter", unit ])
     end
 
-    # A chapter's own text, if it has any, and then its scenes. Empty ones are left out.
-    def text_of(item, snapshot)
-      join_scenes([ item, *children_of(item) ].filter_map { |scene| html_of(scene, snapshot) })
+    # A chapter's own text, if it has any, and then its scenes, with their titles if exporting them would show those. Empty
+    # ones are left out.
+    def text_of(item, snapshot, text)
+      own_text = html_of(item, snapshot, text)
+      scenes = children_of(item).filter_map do |scene|
+        html = html_of(scene, snapshot, text) or next
+        sections.title_shown?(scene) && title_of(scene).present? ? "<h2>#{ERB::Util.html_escape(title_of(scene))}</h2>#{html}" : html
+      end
+      join_scenes([ *own_text, *scenes ])
+    end
+
+    # The export settings are only extras, so if they're damaged, the project is imported as if it had none.
+    def sections
+      @sections ||= begin
+        formats = @zip.entries.select { |entry| entry.name.start_with?("#{@path}Settings/Compile Formats/") && entry.name.end_with?(".scrformat") }
+        ScrivenerSections.new(@outline, xml_in("Settings/compile.xml"),
+          formats.to_h { |entry| [ File.basename(entry.name, ".scrformat"), -> { xml_in(entry.name.delete_prefix(@path)) } ] })
+      end
+    end
+
+    def xml_in(name)
+      file = @zip.find_entry("#{@path}#{name}")
+      Nokogiri::XML(read(file), &:strict) if file
+    rescue Nokogiri::XML::SyntaxError
+      nil
     end
 
     # Pandoc numbers each scene's footnotes from 1, and lists them under it. A chapter's are numbered all the way
@@ -126,7 +148,8 @@ class ScrivenerProject
         scene.to_html
       end
 
-      scenes.join("<hr>") + ("<section><hr><ol>#{footnotes.join}</ol></section>" if footnotes.any?).to_s
+      # A title is enough of a break by itself.
+      scenes.reduce("") { |text, scene| text + (text.empty? || scene.start_with?("<h2>") ? "" : "<hr>") + scene } + ("<section><hr><ol>#{footnotes.join}</ol></section>" if footnotes.any?).to_s
     end
 
     def add_to_footnote_numbers(scene, count)
@@ -139,21 +162,18 @@ class ScrivenerProject
       end
     end
 
-    def html_of(scene, snapshot)
+    def html_of(scene, snapshot, text)
       file = snapshot ? snapshot_file(scene, snapshot) : @zip.find_entry("#{@path}Files/Data/#{scene["UUID"]}/content.rtf")
       return unless file
 
-      html = Pandoc.to_html(for_pandoc(read(file)), from: "rtf")
+      html = ParagraphLayout.apply(Pandoc.to_html(text.for_pandoc(read(file), sidebar_footnotes(scene)), from: "rtf"))
       html if Nokogiri::HTML5.fragment(html).text.present?
     end
 
-    # Pandoc leaves out annotations, and \footnote is a real footnote. Each stays a group, so formatting that changes inside
-    # one doesn't carry on after it.
-    def for_pandoc(rtf)
-      rtf.gsub(PARAGRAPH_END, "\\1\\par\n")
-        .gsub(ANNOTATION) { "{\\*\\annotation #{$1}}" }
-        .gsub(FOOTNOTE) { "{\\footnote #{$1}}" }
-        .gsub(PRESERVED) { $1 }
+    # The RTF of each, by its ID. Comments are in the same file, and are left out because they're private.
+    def sidebar_footnotes(scene)
+      notes = xml_in("Files/Data/#{scene["UUID"]}/content.comments")
+      notes ? notes.xpath("//Comment[@Footnote='Yes']").to_h { |note| [ note["ID"], note.text ] } : {}
     end
 
     # The name and date of each of a scene's snapshots, newest first. The text is in a file named after the date.

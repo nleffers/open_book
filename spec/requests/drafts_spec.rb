@@ -70,8 +70,8 @@ RSpec.describe "Drafts", type: :request do
   end
 
   describe "pasting one" do
-    def paste(html)
-      post project_drafts_path(novel), params: { draft: { manuscript: html } }
+    def paste(html, form: "Novel or other book")
+      post project_drafts_path(novel), params: { draft: { manuscript: html, form: } }
     end
 
     it "starts a new draft that readers can't see yet" do
@@ -90,6 +90,24 @@ RSpec.describe "Drafts", type: :request do
       sign_in_as users(:one)
       paste "<p>Chapter 1: The Letter</p><p>One.</p><p>Chapter 2</p><p>Two.</p>"
       expect(novel.drafts.last.chapters.map(&:display_title)).to eq([ "1. The Letter", "Chapter 2" ])
+    end
+
+    it "calls them what the writer says it is" do
+      sign_in_as users(:one)
+      paste "<p>INT. LIGHTHOUSE - NIGHT</p><p>One.</p><p>EXT. HARBOUR - DAY</p><p>Two.</p>", form: "Screenplay or TV script"
+      follow_redirect!
+      expect(response.body).to include("Scenes saved.", "Readers can see the scenes you tick.", "2. EXT. HARBOUR - DAY")
+
+      paste "<p>One.</p>", form: "Poems"
+      follow_redirect!
+      expect(response.body).to include("Poems saved.", "Poem 1")
+    end
+
+    it "asks what it is, and keeps the text" do
+      sign_in_as users(:one)
+      expect { paste "<p>It <em>rained</em>.</p><script>alert(1)</script>", form: "" }.not_to change(Draft, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Choose what you&#39;re pasting", "<p>It <em>rained</em>.</p></div>")
     end
 
     it "cleans what the browser sends" do

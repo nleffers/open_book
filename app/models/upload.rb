@@ -19,6 +19,8 @@ class Upload < ApplicationRecord
 
   # Whether the chapters start a "new" draft or go at the end of the "current" one.
   attr_accessor :destination
+  # What the writer says is in a Word file, which is one of Draft::FORMS. A Scrivener project says so itself.
+  attr_accessor :form
 
   scope :unfinished, -> { where(status: %i[ waiting converting choosing ]) }
   # Anything still here after this long was cut off, because converting takes a few minutes at most, or the writer
@@ -32,11 +34,13 @@ class Upload < ApplicationRecord
   validates :file, presence: true, on: :create
   validate :file_is_small_enough, on: :create
   validates :destination, inclusion: { in: %w[ new current ], message: "must be a new draft or the current one" }, on: :create
+  # The current draft already has a name for its chapters.
+  validate :form_is_chosen, on: :create, if: -> { docx? && destination == "new" }
 
   # The file's own name could give away the title, and this table isn't encrypted.
   before_create { file.blob.filename = "manuscript" }
   # Has to come after has_one_attached, which saves the file in the same kind of callback.
-  after_create_commit { ConvertUploadJob.perform_later(self, destination) }
+  after_create_commit { ConvertUploadJob.perform_later(self, destination, unit: Draft::FORMS.fetch(form, "chapter")) }
 
   def self.clear_left_behind
     left_behind.find_each do |upload|
@@ -52,17 +56,17 @@ class Upload < ApplicationRecord
 
   # Converts the file and saves its chapters. Either every chapter is saved, or none are. If a Scrivener project has
   # several folders or snapshots that could be drafts, this stops to let the writer choose, and runs again with their
-  # choice.
-  def convert(destination, version_ids = nil)
+  # choice. The unit is what to call a Word file's chapters.
+  def convert(destination, version_ids = nil, unit: "chapter")
     converting!
-    return choosing! if version_ids.blank? && scrivener? && scrivener_project.choice?
+    source = scrivener_project if scrivener?
+    return choosing! if version_ids.blank? && source&.choice?
 
-    drafts = drafts_in_file(version_ids)
+    current = project.drafts.last if destination == "current"
+    unit = current&.unit || source&.unit || unit
+    drafts = source ? source.drafts(version_ids) : [ ManuscriptSplitter.new(WordFile.new(file.download).to_html, unit:).chapters ]
     finish(status: :converted) do
-      drafts.each do |chapters|
-        draft = destination == "current" ? project.drafts.last : project.drafts.create!
-        draft.add_chapters(chapters)
-      end
+      drafts.each { |chapters| (current || project.drafts.create!(unit:)).add_chapters(chapters) }
     end
     # So the first person to open the draft doesn't wait for it to be compared with the one before.
     project.drafts.last.whats_new
@@ -97,15 +101,12 @@ class Upload < ApplicationRecord
       self.file_type ||= extension.in?(%w[ zip scriv ]) ? "scrivener" : extension
     end
 
-    # A list of chapters for each draft to create.
-    def drafts_in_file(version_ids)
-      return scrivener_project.drafts(version_ids) if scrivener?
-
-      [ ManuscriptSplitter.new(Pandoc.to_html(file.download, from: "docx")).chapters ]
-    end
-
     def scrivener_project
       ScrivenerProject.new(file.download)
+    end
+
+    def form_is_chosen
+      errors.add(:base, "Choose what you're uploading") unless Draft::FORMS.key?(form)
     end
 
     def file_is_small_enough

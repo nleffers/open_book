@@ -23,6 +23,7 @@ and what the choice costs. They're written right after the work they describe.
 | [0014](0014-confirming-email-addresses.md) | Confirming a new email address | Accepted |
 | [0015](0015-accessibility-standard.md) | Accessibility standard | Accepted |
 | [0016](0016-matching-chapters.md) | Matching chapters between drafts | Accepted |
+| [0017](0017-other-forms-of-writing.md) | Other forms of writing | Accepted |
 
 ## Format
 

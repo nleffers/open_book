@@ -12,7 +12,7 @@ class Notification < ApplicationRecord
     if new_draft?
       "Draft #{draft.number} of #{draft.project.title} is up"
     else
-      "New chapters in #{draft.project.title}, draft #{draft.number}"
+      "New #{draft.unit.pluralize} in #{draft.project.title}, draft #{draft.number}"
     end
   end
 

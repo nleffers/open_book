@@ -14,10 +14,11 @@ writer's account with a project already in it, without signing up. The demo can'
 ## What it does
 
 - **Writers** upload a manuscript, from Word or straight from a Scrivener project, including the earlier drafts in its
-  snapshots, or paste one in with its formatting. It's split into chapters. An upload starts a new draft or adds to
-  the latest one, and each draft has notes for readers about what changed. They invite readers by email and choose
-  which chapters readers can see, then tell readers when there's more. Each draft has a page of its readers' comments,
-  and writers hear about unread ones in the app and by email.
+  snapshots, or paste one in with its formatting. It's split into chapters, or into the acts, scenes, pages or poems of
+  other kinds of writing. An upload starts a new draft or adds to the latest one, and each draft has notes for readers
+  about what changed. They invite readers by email and choose which chapters readers can see, then tell readers when
+  there's more. Each draft has a page of its readers' comments, and writers hear about unread ones in the app and by
+  email.
 - **Readers** select a passage and comment on it, under a pseudonym that's different for each project. They agree or
   disagree with other readers' comments. They hear about new drafts and chapters in the app and by email, and each draft marks
   the chapters that are new or updated since the last one. Chapters have a copy guard and a watermark with the reader's
@@ -111,6 +112,7 @@ Why things are built the way they are:
 - [0014. Confirming a new email address](docs/decisions/0014-confirming-email-addresses.md)
 - [0015. Accessibility standard](docs/decisions/0015-accessibility-standard.md)
 - [0016. Matching chapters between drafts](docs/decisions/0016-matching-chapters.md)
+- [0017. Other forms of writing](docs/decisions/0017-other-forms-of-writing.md)
 
 ## More
 

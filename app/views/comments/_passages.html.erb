@@ -15,11 +15,11 @@
     sanitize(chapter.body_html, scrubber: ManuscriptHtml::Scrubber.new),
     class: "mt-8 prose prose-lg prose-book max-w-none font-serif outline-offset-8",
     tabindex: 0,
-    aria: { label: "Chapter text", describedby: "choosing_hint" },
+    aria: { label: "#{chapter.draft.unit.capitalize} text", describedby: "choosing_hint" },
     data: { passage_target: "text", words_target: "text",
       action: "mousemove->passage#hover mouseleave->passage#closeSoon click->passage#tap focus->words#start blur->words#stop mousedown->words#stop keydown->words#press" }
   ) %>
-  <%= readership ? render("chapters/protected") { text } : text %>
+  <%= readership ? render("chapters/protected", unit: chapter.draft.unit) { text } : text %>
 
   <p id="choosing_hint" class="hidden group-has-data-choosing/chapter:block fixed bottom-4 left-1/2 z-10 w-max max-w-[90vw] -translate-x-1/2 rounded-md border border-line bg-raised px-4 py-2 text-sm shadow-lg">
     Arrow keys choose words. Hold Shift to add more, and press Enter to comment.

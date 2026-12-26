@@ -4,7 +4,7 @@ class DraftCommentsController < ApplicationController
     @project = Current.user.projects.find(params[:project_id])
     @draft = @project.drafts.find_by!(number: params[:draft_number])
     # Loaded before they're marked read, so the page can say which ones were unread.
-    @comments = @draft.comments.from_readers.includes(:chapter, readership: :user).order(created_at: :desc).page(params[:page]).load
+    @comments = @draft.comments.from_readers.includes(chapter: :draft, readership: :user).order(created_at: :desc).page(params[:page]).load
     Current.user.read_comments(Comment.where(id: @comments.map(&:id)))
   end
 end

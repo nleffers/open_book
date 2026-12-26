@@ -132,6 +132,9 @@ RSpec.describe "Accessibility", type: :system do
       refuse "Save as a new draft"
       expect_accessible
       expect_accessible new_project_upload_path(novel)
+      attach_file "Your file", file_fixture("manuscript.docx")
+      expect(page).to have_select("What are you uploading?")
+      expect_accessible
       expect_accessible project_upload_path(novel, upload("waiting"))
       expect_accessible project_upload_path(novel, upload("failed", failure: "unreadable"))
       versions = [ ScrivenerProject::Version.new(id: "1:0", snapshot: "First Draft", scenes: 3), ScrivenerProject::Version.new(id: "1:current", snapshot: nil, scenes: nil) ]

@@ -1,8 +1,20 @@
 # One version of a project's manuscript. Drafts number themselves within their project: 1, 2, 3. A
 # number is never reused, even after its draft is deleted, so the project remembers the last one.
 class Draft < ApplicationRecord
+  # What a writer can be uploading or pasting, and what each one's chapters are called.
+  FORMS = {
+    "Novel or other book" => "chapter",
+    "Short story" => "scene",
+    "Poems" => "poem",
+    "Stage or radio play" => "act",
+    "Screenplay or TV script" => "scene",
+    "Comic script" => "page",
+    "Essay, paper or other non-fiction" => "section"
+  }
+  UNITS = FORMS.values.uniq
+
   belongs_to :project
-  has_many :chapters, -> { order(:position) }, dependent: :destroy
+  has_many :chapters, -> { order(:position) }, dependent: :destroy, inverse_of: :draft
   has_many :notifications, dependent: :delete_all
 
   # The writer sees every draft. A reader only sees the ones with something viewable in them.
@@ -12,11 +24,24 @@ class Draft < ApplicationRecord
 
   # What the writer pasted, as HTML, if this draft didn't come from an upload.
   attr_accessor :manuscript
+  # What they said it is, which is one of FORMS.
+  attr_reader :form
 
-  validate :manuscript_has_words, if: :manuscript
+  validates :unit, inclusion: { in: UNITS }
+  validate :manuscript_has_words, :form_is_chosen, if: :manuscript
 
   before_create :take_the_next_number
-  after_create -> { add_chapters(ManuscriptSplitter.new(manuscript).chapters) }, if: :manuscript
+  after_create -> { add_chapters(ManuscriptSplitter.new(manuscript, unit:).chapters) }, if: :manuscript
+
+  def form=(form)
+    @form = form
+    self.unit = FORMS.fetch(form, "chapter")
+  end
+
+  # What the writer sees once its chapters are in.
+  def saved_message
+    "#{unit.pluralize.capitalize} saved. Readers can't see them until you tick them."
+  end
 
   def comments
     Comment.where(chapter: chapters)
@@ -87,6 +112,10 @@ class Draft < ApplicationRecord
 
     def manuscript_has_words
       errors.add(:base, "There's nothing in the box yet") if Nokogiri::HTML5.fragment(manuscript).text.blank?
+    end
+
+    def form_is_chosen
+      errors.add(:base, "Choose what you're pasting") unless FORMS.key?(form)
     end
 
     # The numbers the writer gave these chapters, or nil if they can't all be used: some have none, or one is
