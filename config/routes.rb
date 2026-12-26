@@ -94,6 +94,8 @@ Rails.application.routes.draw do
       # Finding out who the commenter is.
       resources :identity_checks, only: :create
       resources :bans, only: %i[ new create ]
+      # From the whole app.
+      resource :app_ban, only: %i[ new create ]
     end
     resources :bans, only: %i[ index show destroy ] do
       resource :refusal, only: :create

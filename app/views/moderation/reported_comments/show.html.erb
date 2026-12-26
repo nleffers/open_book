@@ -16,7 +16,13 @@
     <% end %>
     <% if readership = @reported_comment.readership %>
       <% banned = readership.bans.current.by_moderators.first %>
-      <%= link_to banned ? "See their ban" : "Ban from this project", banned ? moderation_ban_path(banned) : new_moderation_reported_comment_ban_path(@reported_comment), class: "btn btn-secondary" %>
+      <%= link_to banned ? "See project ban" : "Ban from this project", banned ? moderation_ban_path(banned) : new_moderation_reported_comment_ban_path(@reported_comment), class: "btn btn-secondary" %>
+    <% end %>
+    <% if app_ban = @reported_comment.commenter&.bans&.current&.first %>
+      <%# Only a link from the comment they were banned for, or it would say what else they've written. %>
+      <%= app_ban.reported_comment == @reported_comment ? link_to("See Open Book ban", moderation_ban_path(app_ban), class: "btn btn-secondary") : tag.p("Banned from Open Book.", class: "text-soft") %>
+    <% elsif @reported_comment.commenter&.can_be_banned? %>
+      <%= link_to "Ban from Open Book", new_moderation_reported_comment_app_ban_path(@reported_comment), class: "btn btn-secondary" %>
     <% end %>
     <% if @reported_comment.closed? %>
       <p class="text-soft">Closed <%= time_ago_in_words(@reported_comment.closed_at) %> ago.</p>

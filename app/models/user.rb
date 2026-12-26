@@ -6,14 +6,16 @@ class User < ApplicationRecord
   # When an account is deleted, its readerships stay without it, so the reader's comments can too.
   before_destroy { readerships.current.each(&:remove!) }
   # Bans stay on the address too, or signing up again with it would get around them.
-  before_destroy { Ban.current.where(readership: readerships).update_all(email_address_digest:) }
+  before_destroy { Ban.current.where(readership: readerships).or(Ban.current.where(user: self)).update_all(email_address_digest:) }
   has_many :readerships, dependent: :nullify
   # Readers by invite. A reader who only came from Open Mic can't open the project.
   has_many :invited_readerships, -> { invited }, class_name: "Readership"
   # Only from projects they still read.
-  has_many :notifications, through: :invited_readerships
+  has_many :notifications, -> { where(draft: Draft.where(project: Project.not_hidden)) }, through: :invited_readerships
   # Other writers' projects that this user can read now.
-  has_many :reading, through: :invited_readerships, source: :project
+  has_many :reading, -> { not_hidden }, through: :invited_readerships, source: :project
+  # From the whole app. Bans from a project belong to its reader records.
+  has_many :bans, dependent: :nullify
   has_many :chapter_reads, dependent: :delete_all
   has_many :tickets, dependent: :nullify
   # Support asking to see this account, and its answers. They stay when the account is deleted, as the log (#29).
@@ -24,6 +26,8 @@ class User < ApplicationRecord
   has_many :reported_comments, foreign_key: :commenter_id, inverse_of: :commenter, dependent: :nullify
   has_many :reports, foreign_key: :reporter_id, inverse_of: :reporter, dependent: :nullify
   has_many :identity_checks, foreign_key: :moderator_id, inverse_of: :moderator, dependent: :nullify
+
+  scope :banned, -> { where(id: Ban.current.from_app.where.not(user_id: nil).select(:user_id)) }
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :unconfirmed_email_address, with: ->(e) { e.strip.downcase.presence }
@@ -39,6 +43,7 @@ class User < ApplicationRecord
 
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :name, presence: true
+  validate :email_address_is_not_banned, if: :email_address_changed?
 
   # A new address waits here until it's confirmed from the link sent to it (decision record 0014). The link stops working
   # after 7 days, once it's used, or if the new address or the password changes. The password's part of the link is the end
@@ -67,10 +72,26 @@ class User < ApplicationRecord
     pen_name || name
   end
 
-  # Invites this user can accept, so none to a project they're banned from. The demo has none, because everyone who tries it shares the account, so any writer could
-  # put a title in front of them.
+  # Invites this user can accept, so none to a project that's hidden or they're banned from. The demo has none, because everyone who
+  # tries it shares the account, so any writer could put a title in front of them.
   def invitations
-    demo? ? Invitation.none : Invitation.unexpired.where(email_address:).where.not(project: projects_banned_from)
+    demo? ? Invitation.none : Invitation.unexpired.not_hidden.where(email_address:).where.not(project: projects_banned_from)
+  end
+
+  # From the whole app.
+  def banned?
+    bans.current.exists?
+  end
+
+  def can_be_banned?
+    !demo? && !staff?
+  end
+
+  # Replaces every page they have open, then ends its live updates. Their sessions have to be gone first, or it would connect again.
+  # Disconnecting waits a few seconds, because it can overtake the new page and leave them on the old one.
+  def close_pages
+    broadcast_update_to self, :notifications, targets: "main", partial: "bans/signed_out", locals: {}
+    DisconnectJob.set(wait: 5.seconds).perform_later(self)
   end
 
   def projects_banned_from
@@ -88,8 +109,12 @@ class User < ApplicationRecord
 
   # Stands for their address without saying what it is, to recognize it once the account is gone. It needs the app's secret key, so
   # nobody can work out whose it is from the database alone.
-  def email_address_digest
+  def self.digest_email_address(email_address)
     OpenSSL::HMAC.hexdigest("SHA256", Rails.application.key_generator.generate_key("email address digest"), email_address)
+  end
+
+  def email_address_digest
+    self.class.digest_email_address(email_address)
   end
 
   # This writer's drafts with comments they haven't read, for the bell. None if they've turned off notifications in the app.
@@ -136,5 +161,15 @@ class User < ApplicationRecord
   private
     def unconfirmed_email_address_is_free
       errors.add(:unconfirmed_email_address, :taken) if User.exists?(email_address: unconfirmed_email_address)
+      errors.add(:unconfirmed_email_address, "can't be used") if address_banned?(unconfirmed_email_address)
+    end
+
+    # From an account that was banned and then deleted. While the account is there, its address is taken.
+    def email_address_is_not_banned
+      errors.add(:email_address, "can't be used") if address_banned?(email_address)
+    end
+
+    def address_banned?(address)
+      address.present? && Ban.current.from_app.exists?(email_address_digest: self.class.digest_email_address(address))
     end
 end

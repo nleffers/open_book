@@ -27,6 +27,7 @@ and what the choice costs. They're written right after the work they describe.
 | [0018](0018-error-and-uptime-monitoring.md) | Error and uptime monitoring | Accepted |
 | [0019](0019-reports-and-moderators.md) | Reports and moderators | Accepted |
 | [0020](0020-banning-from-a-project.md) | Banning someone from a project | Accepted |
+| [0021](0021-banning-from-the-app.md) | Banning someone from the whole app | Accepted |
 
 ## Format
 

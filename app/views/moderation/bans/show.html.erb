@@ -1,9 +1,21 @@
-<% content_for :title, "Ban on #{@ban.readership.pseudonym}" %>
+<% content_for :title, "Ban on #{@ban.pseudonym}" %>
+<% projects = @ban.from_app? && @ban.current? && @ban.user ? @ban.user.projects.count : 0 %>
 
 <div class="mx-auto max-w-2xl">
   <p><%= link_to "Appeals", moderation_bans_path, class: "link" %></p>
-  <h1>Ban on <%= @ban.readership.pseudonym %></h1>
-  <p class="mt-2"><%= link_to "The comment they were banned for", moderation_reported_comment_path(@ban.reported_comment), class: "link" %></p>
+  <h1>Ban on <%= @ban.pseudonym %></h1>
+  <p class="mt-2">From <%= @ban.from_app? ? "Open Book" : "a project" %>, for <%= link_to "this comment", moderation_reported_comment_path(@ban.reported_comment), class: "link" %>.</p>
+  <% if projects.positive? %>
+    <p class="mt-2">
+      Their <%= pluralize(projects, "project") %> can't be seen by anyone.
+      <% if @ban.projects_kept_until %>
+        <%= projects == 1 ? "It's" : "They're" %> deleted for good after <%= @ban.projects_kept_until.strftime("%B %-d, %Y, %-l:%M %p UTC") %><%= ", unless they appeal or you lift the ban" if @ban.can_be_appealed? %><%= ", unless you lift the ban" if @ban.turned_down_at? %>.
+      <% else %>
+        Nothing is deleted while the appeal waits.
+      <% end %>
+    </p>
+  <% end %>
 
-  <%= render "bans/ban", ban: @ban, ban_url: moderation_ban_path(@ban), refusal_url: moderation_ban_refusal_path(@ban) %>
+  <%= render "bans/ban", ban: @ban, ban_url: moderation_ban_path(@ban), refusal_url: moderation_ban_refusal_path(@ban),
+        refusal_question: ("Turn down the appeal? Their #{pluralize(projects, "project")} will be deleted for good a day later, unless you lift the ban before then." if projects.positive?) %>
 </div>

@@ -35,8 +35,9 @@ class InvitationsController < ApplicationController
 
   # Opening the link accepts nothing, because some email services open links to check them.
   def show
-    # A link that's expired, been tampered with, or belongs to an invite that's gone, all look the same.
-    @invitation = Invitation.find_by_token_for(:acceptance, params[:token])
+    # A link that's expired, been tampered with, or belongs to an invite that's gone or a
+    # project that's hidden, all look the same.
+    @invitation = Invitation.not_hidden.find_by_token_for(:acceptance, params[:token])
     return render :expired, status: :not_found unless @invitation
     return if authenticated?
 

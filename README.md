@@ -26,8 +26,9 @@ writer's account with a project already in it, without signing up. The demo can'
 - **Open Mic:** a writer can share a chapter with everyone on Open Book, under their pen name or as Anonymous.
 - **Support** can help with a problem someone reports. To see what's in someone's account, support has to ask, and the
   person allows it for 24 hours.
-- **Moderators** see the comments people report. They can delete one, ban whoever made it from the project, and find out who it
-  was, which is logged each time. A project's writer can ban people from it too, and anyone banned can appeal once.
+- **Moderators** see the comments people report. They can delete one, ban whoever made it from the project or from Open Book,
+  and find out who it was, which is logged each time. A project's writer can ban people from it too, and anyone banned can
+  appeal once.
 
 | A project | A draft |
 |---|---|
@@ -118,6 +119,7 @@ Why things are built the way they are:
 - [0018. Error and uptime monitoring](docs/decisions/0018-error-and-uptime-monitoring.md)
 - [0019. Reports and moderators](docs/decisions/0019-reports-and-moderators.md)
 - [0020. Banning someone from a project](docs/decisions/0020-banning-from-a-project.md)
+- [0021. Banning someone from the whole app](docs/decisions/0021-banning-from-the-app.md)
 
 ## More
 

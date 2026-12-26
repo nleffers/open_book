@@ -58,6 +58,36 @@ RSpec.describe "Removing a reader", type: :system do
     expect(page).to have_no_link("The Lighthouse")
   end
 
+  it "signs someone out of every page when they're banned from the app, and takes readers off a banned writer's pages" do
+    posting = Posting.create!(chapter: chapters(:opening))
+    sign_in_as users(:one)
+    visit project_draft_chapter_path(novel, 1, 1)
+    expect_live
+    { two: project_draft_chapter_path(novel, 1, 1), four: posting_path(posting) }.each do |name, path|
+      Capybara.using_session(name) do
+        sign_in_as users(name)
+        visit path
+        expect_live
+      end
+    end
+
+    comment = chapters(:opening).comments.create!(body: "Rubbish", start_offset: 4, end_offset: 8)
+    perform_enqueued_jobs(except: DisconnectJob) { Ban.create!(user: users(:one), reason: "Rude", reported_comment: ReportedComment.for(comment)) }
+
+    expect(page).to have_text("You've been banned from Open Book, and signed out.")
+    expect(page).to have_no_text("The lamp had gone out")
+    perform_enqueued_jobs(only: DisconnectJob)
+    expect(page).to have_no_css("turbo-cable-stream-source[connected]", visible: :all)
+    visit root_path
+    expect(page).to have_current_path(new_session_path)
+    [ :two, :four ].each do |name|
+      Capybara.using_session(name) do
+        expect(page).to have_text("You no longer have access to The Lighthouse.")
+        expect(page).to have_no_text("The lamp had gone out")
+      end
+    end
+  end
+
   it "leaves them on an Open Mic page, but a ban takes them off it, and they can appeal" do
     posting = Posting.create!(chapter: chapters(:opening))
     comment = chapters(:opening).comments.create!(readership: readerships(:reader), body: "Rubbish", start_offset: 4, end_offset: 8)
