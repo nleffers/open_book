@@ -94,7 +94,8 @@ Where email goes in each environment:
 - **To add an address to staging's list:** edit staging's credentials (below), commit the encrypted
   file and deploy.
 - **The daily limit:** Resend's free plan allows 100 emails a day for the whole account, shared by
-  staging, production and any other project on it.
+  staging, production and any other project on it. Past that, emails wait and are tried again for about 7 days
+  (`app/jobs/email_delivery_job.rb`).
 - **Replacing a key:** create a new one in Resend with the same access, put it in that environment's
   credentials, deploy, then delete the old key in Resend.
 

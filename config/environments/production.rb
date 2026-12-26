@@ -58,7 +58,7 @@ Rails.application.configure do
 
   # Send email through Resend (#12). The password is this environment's Resend API key. Port 465 is
   # encrypted from the first byte. Delivery errors are raised, Action Mailer's default, so an email
-  # that can't be sent shows up as a failed job.
+  # that can't be sent is tried again (EmailDeliveryJob).
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.smtp_settings = {
     address: "smtp.resend.com",
