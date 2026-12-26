@@ -121,6 +121,7 @@ Why things are built the way they are:
 - [0020. Banning someone from a project](docs/decisions/0020-banning-from-a-project.md)
 - [0021. Banning someone from the whole app](docs/decisions/0021-banning-from-the-app.md)
 - [0022. Confirming email addresses at sign-up](docs/decisions/0022-confirming-addresses-at-sign-up.md)
+- [0023. Trying emails again](docs/decisions/0023-retrying-emails.md)
 
 ## More
 

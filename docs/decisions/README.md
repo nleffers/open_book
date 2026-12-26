@@ -29,6 +29,7 @@ and what the choice costs. They're written right after the work they describe.
 | [0020](0020-banning-from-a-project.md) | Banning someone from a project | Accepted |
 | [0021](0021-banning-from-the-app.md) | Banning someone from the whole app | Accepted |
 | [0022](0022-confirming-addresses-at-sign-up.md) | Confirming email addresses at sign-up | Accepted |
+| [0023](0023-retrying-emails.md) | Trying emails again | Accepted |
 
 ## Format
 
