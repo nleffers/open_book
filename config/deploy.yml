@@ -74,7 +74,7 @@ ssh:
   keys_only: true
 
 # Postgres runs next to the app on the same server. Deploys don't touch accessories,
-# so Postgres upgrades and backups are done by hand (docs/deploying.md).
+# so Postgres upgrades are done by hand (docs/deploying.md). The app makes the backups (docs/backups.md).
 accessories:
   db:
     image: postgres:18

@@ -53,7 +53,7 @@ these, in order:
    - Turns off root login.
 
 It doesn't run the app, Postgres or backups. Kamal deploys the app and runs Postgres alongside it
-(#9). Backups are #30.
+(#9), and the app makes the backups (`docs/backups.md`).
 
 ## Rebuilding a server
 
@@ -136,7 +136,7 @@ restart, and a new kernel needs it anyway. Then check:
 
 Run `bin/kamal setup -d staging` (or `-d production`); see `docs/deploying.md`. Kamal requests a new
 HTTPS certificate on a fresh server. The Postgres data was on the old server, so the database starts
-empty unless it's restored from a backup (#30).
+empty until it's restored from a backup (`docs/backups.md`).
 
 ## By hand, outside the script
 

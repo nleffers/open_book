@@ -73,6 +73,8 @@ recipient. After signing up, the link to confirm your address is in there, and s
 bundle exec rspec
 ```
 
+The specs for backups need [`age`](https://age-encryption.org), and `pg_dump` and `pg_restore` from Postgres 18.
+
 `bin/ci` runs everything CI does: style, security scans and the specs. It also needs
 [ShellCheck](https://www.shellcheck.net).
 
@@ -85,6 +87,7 @@ flowchart LR
   puma --> pandoc[Pandoc<br/>converts uploads]
   puma --> pg[(Postgres 18<br/>app, queue, cache, cable)]
   puma -->|SMTP| resend[Resend<br/>email]
+  puma -->|daily, encrypted| r2[Cloudflare R2<br/>backups]
   puma -->|first 5 characters<br/>of a hash| hibp[Pwned Passwords]
   puma -. Action Cable .-> browser
   gha[GitHub Actions] -->|image| ghcr[GitHub Container Registry]
@@ -122,10 +125,12 @@ Why things are built the way they are:
 - [0021. Banning someone from the whole app](docs/decisions/0021-banning-from-the-app.md)
 - [0022. Confirming email addresses at sign-up](docs/decisions/0022-confirming-addresses-at-sign-up.md)
 - [0023. Trying emails again](docs/decisions/0023-retrying-emails.md)
+- [0024. Backups](docs/decisions/0024-backups.md)
 
 ## More
 
 - [Deploying](docs/deploying.md)
+- [Backups](docs/backups.md)
 - [Secrets](docs/secrets.md)
 - [Servers](docs/servers.md)
 - [Open issues](https://github.com/nleffers/open_book/issues): what's planned

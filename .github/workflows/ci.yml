@@ -105,6 +105,14 @@ jobs:
         with:
           version: "3.15"
 
+      # For the backup specs. pg_dump can't be older than the Postgres above, and Ubuntu's is, so it comes from Postgres's own packages.
+      - name: Install age and Postgres 18's tools
+        run: |
+          sudo apt-get install --no-install-recommends -y age postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install --no-install-recommends -y postgresql-client-18
+          echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
+
       - name: Run tests
         env:
           RAILS_ENV: test

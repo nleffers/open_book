@@ -32,6 +32,8 @@ them out of the image.
 | Image registry token | Pushing and pulling the app's image in `ghcr.io` | A classic token with only `write:packages`, in the Mac's Keychain (below) | Same | — | The deploy jobs use the GitHub Actions token (`packages: write`) |
 | Resend API key (`resend_api_key`) | Sending email, as the SMTP password | In its credentials | In its credentials | — | — |
 | `solid_errors` (`username`, `password`, `email_to`) | Signing in to the page of errors, and where the emails about them go. On staging, `email_to` has to be on `mail_allowlist` too. | In its credentials | In its credentials | — | — |
+| `backups` (`endpoint`, `bucket`, `access_key_id`, `secret_access_key`, `public_key`) | Uploading the daily backup to Cloudflare R2, and encrypting it (`docs/backups.md`) | In its credentials | In its credentials | — | — |
+| Backup key | Decrypting a backup. Only the public half is in the credentials. | Never on the server | Same key | — | — |
 | `mail_allowlist` | The only addresses staging may email. Kept here because the repo is public. | In its credentials | — | — | — |
 | Deploy SSH key | Kamal logging in as `deploy` | `~/.ssh/openbook_deploy` (#6) | Same | — | `DEPLOY_SSH_KEY` in each GitHub environment |
 
@@ -155,6 +157,8 @@ own.
 They're backed up outside the repo, separately from the Mac's files, the servers and the database
 backups. If a key changes, update its backup.
 
+Keep the key that decrypts the database backups there too (`docs/backups.md`). Without it, no backup can be read.
+
 Losing `production.key` means losing access to production's credentials. Once there's data, it also
 means the chapters encrypted with those keys can't be read.
 
@@ -173,6 +177,9 @@ Staging's key matters less: its data is throwaway, so staging could get new cred
   rotate, add the new key at the end and keep the old one in the list for good, because existing
   chapters stay on the key they were created with (decision record 0005). `key_derivation_salt` can't
   be a list, so leave it as it is. `deterministic_key` isn't used yet.
+- **The access key for backups:** make a new R2 token for the same bucket, put it in the credentials, deploy, then delete the old one.
+- **The backup key:** make a new one, put its public half in both environments' credentials and deploy. Keep the old one for 30 days,
+  because the older backups still need it.
 - **A `.key` file:** a new key can't read a file encrypted with the old one, so the contents have to
   be decrypted with the old key and encrypted again with the new one. The steps aren't worked out
   yet. Afterwards, the new key goes everywhere the old one was: the `.key` file on the Mac (Kamal reads it
