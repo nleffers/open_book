@@ -1,0 +1,10 @@
+<%= @news %> on Open Book since the last email like this.
+
+<% if @reported.positive? -%>
+See the reports: <%= moderation_root_url %>
+<% end -%>
+<% if @appeals.positive? -%>
+See the appeals: <%= moderation_bans_url %>
+<% end -%>
+
+This is sent at most once a day.

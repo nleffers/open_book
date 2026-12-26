@@ -1,0 +1,9 @@
+<% content_for :title, "Ban #{@readership.pseudonym}" %>
+
+<div class="mx-auto max-w-2xl">
+  <p><%= link_to "Comment by #{@readership.pseudonym}", moderation_reported_comment_path(@reported_comment), class: "link" %></p>
+  <h1>Ban <%= @readership.pseudonym %></h1>
+  <p class="mt-2 text-soft">They won't be able to read or comment on this project any more, on Open Mic either. Their comments stay. They're told by email, and can appeal to the moderators once.</p>
+
+  <%= render "bans/form", ban: @ban, url: moderation_reported_comment_bans_path(@reported_comment) %>
+</div>

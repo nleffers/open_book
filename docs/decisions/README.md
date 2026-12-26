@@ -12,12 +12,12 @@ and what the choice costs. They're written right after the work they describe.
 | [0003](0003-registry-token.md) | A dedicated token for the image registry | Accepted |
 | [0004](0004-rails-authentication.md) | Rails authentication | Accepted |
 | [0005](0005-chapter-storage.md) | Chapter storage: encrypted, compressed and immutable | Accepted |
-| [0006](0006-reader-anonymity.md) | Reader anonymity: pseudonyms per project | Accepted, amended by 0011 and 0019 |
+| [0006](0006-reader-anonymity.md) | Reader anonymity: pseudonyms per project | Accepted, amended by 0011, 0019 and 0020 |
 | [0007](0007-pandoc-conversion.md) | Pandoc for converting manuscripts | Accepted, amended by 0009 |
 | [0008](0008-sanitizing-html.md) | Sanitizing converted HTML | Accepted, amended by 0009 |
 | [0009](0009-splitting-chapters.md) | Splitting a manuscript into chapters | Accepted |
 | [0010](0010-importing-scrivener.md) | Importing Scrivener projects | Accepted |
-| [0011](0011-reader-invites.md) | Inviting readers by email | Accepted |
+| [0011](0011-reader-invites.md) | Inviting readers by email | Accepted, amended by 0020 |
 | [0012](0012-comment-anchoring.md) | Comment anchoring | Accepted |
 | [0013](0013-hotwire-importmap-tailwind.md) | Turbo, Stimulus, importmap and Tailwind | Accepted |
 | [0014](0014-confirming-email-addresses.md) | Confirming a new email address | Accepted |
@@ -26,6 +26,7 @@ and what the choice costs. They're written right after the work they describe.
 | [0017](0017-other-forms-of-writing.md) | Other forms of writing | Accepted |
 | [0018](0018-error-and-uptime-monitoring.md) | Error and uptime monitoring | Accepted |
 | [0019](0019-reports-and-moderators.md) | Reports and moderators | Accepted |
+| [0020](0020-banning-from-a-project.md) | Banning someone from a project | Accepted |
 
 ## Format
 

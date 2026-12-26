@@ -4,6 +4,7 @@
 - Date: 2026-12-20
 - Issue: #21
 - Amends: 0006
+- Amended by: 0020
 
 ## Context
 

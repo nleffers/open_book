@@ -1,0 +1,8 @@
+<p><%= @news %> on Open Book since the last email like this.</p>
+<% if @reported.positive? %>
+  <p><%= link_to "See the reports", moderation_root_url %></p>
+<% end %>
+<% if @appeals.positive? %>
+  <p><%= link_to "See the appeals", moderation_bans_url %></p>
+<% end %>
+<p>This is sent at most once a day.</p>

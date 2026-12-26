@@ -1,0 +1,9 @@
+<%# For the writer and for moderators. Pass the ban, and where to send it. %>
+<%= form_with model: ban, url: url, class: "mt-6" do |form| %>
+  <%= render "shared/errors", record: ban, action: "this ban" %>
+  <div class="my-5">
+    <%= form.label :reason, "Why are you banning them? They'll see this." %>
+    <%= form.text_area :reason, required: true, rows: 5, class: "field mt-2" %>
+  </div>
+  <%= form.submit "Ban #{ban.readership.pseudonym}", class: "btn btn-danger" %>
+<% end %>

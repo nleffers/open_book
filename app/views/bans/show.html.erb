@@ -1,0 +1,8 @@
+<% content_for :title, "Ban on #{@ban.readership.pseudonym}, #{@project.title}" %>
+
+<div class="mx-auto max-w-2xl">
+  <p><%= link_to @project.title, @project, class: "link" %></p>
+  <h1>Ban on <%= @ban.readership.pseudonym %></h1>
+
+  <%= render "ban", ban: @ban, ban_url: project_ban_path(@project, @ban), refusal_url: project_ban_refusal_path(@project, @ban) %>
+</div>

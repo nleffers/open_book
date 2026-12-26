@@ -1,6 +1,11 @@
 <% content_for :title, [ @posting.title, @chapter.display_title, @project.title ].compact.join(", ") %>
 <%# Readers on Open Mic get its stream, for vote buttons that come back here. %>
 <%= turbo_stream_from @chapter, (@for_writer ? :writer : :open_mic), channel: CommentsChannel, data: { page: request.request_id } %>
+<%# So that a ban takes this page off them, as readerships/_live does for removing a reader. Removing one doesn't: anyone can read this. %>
+<% if @readership %>
+  <%= turbo_stream_from @readership, :bans, data: { page: request.request_id } %>
+  <% turbo_exempts_page_from_cache %>
+<% end %>
 <div class="mx-auto max-w-3xl">
   <p><%= link_to "Open Mic", postings_path, class: "link" %></p>
 

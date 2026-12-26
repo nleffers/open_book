@@ -1,0 +1,25 @@
+<% content_for :title, "Appeals" %>
+
+<div class="mx-auto max-w-2xl">
+  <h1>Appeals</h1>
+  <p class="mt-2 text-soft">Every ban moderators have made. Ones with an appeal to answer are first.</p>
+
+  <% if @bans.any? %>
+    <ul class="panel mt-8 p-0 divide-y divide-line overflow-hidden">
+      <% @bans.each do |ban| %>
+        <li>
+          <%= link_to moderation_ban_path(ban), class: "block px-6 py-4 -outline-offset-2 hover:bg-raised" do %>
+            <span class="block font-semibold"><%= ban.readership.pseudonym %></span>
+            <span class="block text-sm text-soft">
+              Banned <%= time_ago_in_words(ban.created_at) %> ago<%= if ban.appeal_waiting? then ", appeal waiting" elsif !ban.current? then ", lifted" elsif ban.turned_down_at? then ", appeal turned down" end %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+
+    <%= paginate @bans %>
+  <% else %>
+    <p class="mt-8 text-soft">Moderators haven't banned anyone.</p>
+  <% end %>
+</div>

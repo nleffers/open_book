@@ -26,7 +26,7 @@
             <% end %>
           </p>
           <%= render "comments/body", comment: comment %>
-          <%= render "comments/report", comment: comment %>
+          <%= render "comments/report", comment: comment, for_writer: true %>
         </li>
       <% end %>
     </ul>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_052815) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_064228) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,6 +51,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_052815) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "bans", force: :cascade do |t|
+    t.bigint "readership_id", null: false
+    t.bigint "reported_comment_id"
+    t.string "email_address_digest"
+    t.text "reason", null: false
+    t.text "appeal"
+    t.datetime "appealed_at"
+    t.datetime "appeal_emailed_at"
+    t.datetime "turned_down_at"
+    t.datetime "lifted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["readership_id"], name: "index_bans_on_readership_id"
+    t.index ["readership_id"], name: "index_current_bans_by_moderators", unique: true, where: "((lifted_at IS NULL) AND (reported_comment_id IS NOT NULL))"
+    t.index ["readership_id"], name: "index_current_bans_by_writers", unique: true, where: "((lifted_at IS NULL) AND (reported_comment_id IS NULL))"
+    t.index ["reported_comment_id"], name: "index_bans_on_reported_comment_id"
   end
 
   create_table "chapter_reads", force: :cascade do |t|
@@ -259,6 +277,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_052815) do
   add_foreign_key "access_requests", "users", column: "support_user_id"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "bans", "readerships"
+  add_foreign_key "bans", "reported_comments"
   add_foreign_key "chapter_reads", "chapters"
   add_foreign_key "chapter_reads", "users"
   add_foreign_key "chapters", "drafts"

@@ -4,6 +4,7 @@ class Project < ApplicationRecord
   belongs_to :series, optional: true
   has_many :drafts, -> { order(:number) }, dependent: :destroy
   has_many :readerships, dependent: :destroy
+  has_many :bans, through: :readerships
   has_many :invitations, dependent: :destroy
   # The people reading it now, by invite.
   has_many :reading_users, -> { merge(Readership.invited) }, through: :readerships, source: :user

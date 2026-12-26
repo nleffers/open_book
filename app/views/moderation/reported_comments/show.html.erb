@@ -14,6 +14,10 @@
       <%= button_to "Delete comment", moderation_reported_comment_comment_path(@reported_comment), method: :delete,
             form: { data: { turbo_confirm: "Delete this comment? This can't be undone." } }, class: "btn btn-danger" %>
     <% end %>
+    <% if readership = @reported_comment.readership %>
+      <% banned = readership.bans.current.by_moderators.first %>
+      <%= link_to banned ? "See their ban" : "Ban from this project", banned ? moderation_ban_path(banned) : new_moderation_reported_comment_ban_path(@reported_comment), class: "btn btn-secondary" %>
+    <% end %>
     <% if @reported_comment.closed? %>
       <p class="text-soft">Closed <%= time_ago_in_words(@reported_comment.closed_at) %> ago.</p>
     <% else %>

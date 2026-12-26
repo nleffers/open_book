@@ -55,7 +55,7 @@ RSpec.describe "Open Mic", type: :request do
     it "gives each page its own live subscriptions" do
       sign_in_as users(:four)
       pages = Array.new(2) { get(posting_path(posting)) && html.css("turbo-cable-stream-source").map { |source| source["data-page"] } }
-      expect(pages.map(&:size)).to eq([ 2, 2 ])
+      expect(pages.map(&:size)).to eq([ 3, 3 ])
       expect(pages.map(&:uniq).flatten.compact.uniq.size).to eq(2)
     end
 

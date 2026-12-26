@@ -1,0 +1,9 @@
+<% content_for :title, "Ban on #{@ban.readership.pseudonym}" %>
+
+<div class="mx-auto max-w-2xl">
+  <p><%= link_to "Appeals", moderation_bans_path, class: "link" %></p>
+  <h1>Ban on <%= @ban.readership.pseudonym %></h1>
+  <p class="mt-2"><%= link_to "The comment they were banned for", moderation_reported_comment_path(@ban.reported_comment), class: "link" %></p>
+
+  <%= render "bans/ban", ban: @ban, ban_url: moderation_ban_path(@ban), refusal_url: moderation_ban_refusal_path(@ban) %>
+</div>

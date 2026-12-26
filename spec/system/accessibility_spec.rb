@@ -221,6 +221,33 @@ RSpec.describe "Accessibility", type: :system do
       click_button "Find out who this is"
       expect(page).to have_text("Ben Two")
       expect_accessible
+      click_link "Ban from this project"
+      expect(page).to have_css("h1", text: "Ban Quiet Heron")
+      expect_accessible
+      refuse "Ban Quiet Heron"
+      expect_accessible
+      ban = readerships(:reader).bans.create!(reason: "Rude", reported_comment: ReportedComment.sole)
+      ban.send_appeal("Sorry")
+      expect_accessible moderation_bans_path
+      expect_accessible moderation_ban_path(ban)
+    end
+
+    it "banning someone, and appealing" do
+      sign_in users(:one)
+      expect_accessible new_project_readership_ban_path(novel, readerships(:reader))
+      refuse "Ban Quiet Heron"
+      expect_accessible
+      ban = readerships(:reader).bans.create!(reason: "Rude")
+      appeal = appeal_path(ban.generate_token_for(:appeal))
+      expect_accessible appeal
+      refuse "Send appeal"
+      expect_accessible
+      ban.reload.send_appeal("Sorry")
+      expect_accessible appeal
+      expect_accessible appeal_path("nope")
+      expect_accessible project_ban_path(novel, ban)
+      expect_accessible project_path(novel)
+      expect_accessible notifications_path
     end
   end
 

@@ -27,6 +27,11 @@ class Invitation < ApplicationRecord
     user.email_address == email_address
   end
 
+  # Someone who's banned from the project can't. Only they find out: the writer's invite just isn't accepted.
+  def acceptable_by?(user)
+    for?(user) && !user.banned_from?(project)
+  end
+
   # Makes the user a reader, with a new pseudonym, and deletes the invite. A reader from Open Mic keeps theirs.
   def accept(user)
     transaction do
