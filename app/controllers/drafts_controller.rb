@@ -18,10 +18,10 @@ class DraftsController < ApplicationController
   end
 
   def create
-    @draft = @project.drafts.new(params.expect(draft: [ :manuscript ]))
+    @draft = @project.drafts.new(params.expect(draft: [ :manuscript, :form ]))
 
     if @draft.save
-      redirect_to project_draft_path(@project, @draft.number), notice: "Chapters saved. Readers can't see them until you tick them."
+      redirect_to project_draft_path(@project, @draft.number), notice: @draft.saved_message
     else
       render :new, status: :unprocessable_content
     end

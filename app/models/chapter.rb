@@ -1,9 +1,12 @@
 # One chapter of a draft, as HTML. Position is its number: the one its writer gave it, or else its place in the
 # order it was uploaded. The prologue is chapter 0.
 class Chapter < ApplicationRecord
-  # "Chapter 17: The Storm", "17. The Storm", "Chapter 17" or "17", but not "12 Angry Men".
+  # The same names as Draft::UNITS.
+  UNIT = "chapter|scene|poem|act|page|section"
+
+  # "Chapter 17: The Storm", "Scene 17", "17. The Storm" or "17", but not "12 Angry Men".
   NUMBERED = /\A(?:
-    chapter\s+(?<number>\d{1,3}) (?:(?:\s*[:—–]\s*|\s*[.-]\s+|\s+)(?<name>\S.*))? |
+    (?:#{UNIT})\s+(?<number>\d{1,3}) (?:(?:\s*[:—–]\s*|\s*[.-]\s+|\s+)(?<name>\S.*))? |
     (?<number>\d{1,3}) (?:(?:\s*[:—–]\s*|\s*[.-]\s+)(?<name>\S.*))?
   )\z/ix
 
@@ -47,9 +50,9 @@ class Chapter < ApplicationRecord
 
   # With its number, such as "17. The Storm", unless that's all the title is.
   def display_title
-    return "Chapter #{position}" if title.blank?
+    return "#{draft.unit.capitalize} #{position}" if title.blank?
 
-    title.match?(/\A(chapter\s+)?#{position}\z/i) ? title : "#{position}. #{title}"
+    title.match?(/\A((#{UNIT})\s+)?#{position}\z/i) ? title : "#{position}. #{title}"
   end
 
   # Its words alone, as they are on the page.

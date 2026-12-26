@@ -70,6 +70,29 @@
   --tw-prose-td-borders: var(--color-line);
 }
 
+/* How far a paragraph is indented, in half inches of a page with 6.5 inches of text (ParagraphLayout). As a share of the
+   width, it fits a phone too. */
+@layer components {
+  [class^="indented-"] {
+    padding-inline-start: calc(var(--half-inches) * 100% / 13);
+  }
+
+  .indented-1 { --half-inches: 1; }
+  .indented-2 { --half-inches: 2; }
+  .indented-3 { --half-inches: 3; }
+  .indented-4 { --half-inches: 4; }
+  .indented-5 { --half-inches: 5; }
+  .indented-6 { --half-inches: 6; }
+  .indented-7 { --half-inches: 7; }
+  .indented-8 { --half-inches: 8; }
+  .indented-9 { --half-inches: 9; }
+  .indented-10 { --half-inches: 10; }
+
+  .first-line-indented {
+    text-indent: 1.5em;
+  }
+}
+
 @layer base {
   /* The size someone chose in the header's menu. Everything is sized in rem, so it all follows this. Normal is the browser's own. */
   :root:has(> [data-text-size="small"]) {

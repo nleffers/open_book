@@ -73,8 +73,18 @@ RSpec.describe Chapter, type: :model do
   end
 
   it "is shown with its number, unless that's all its title is" do
-    titles = [ "The Storm", "Chapter 7", "7", "Chapter 9", nil, "" ].map { |title| Chapter.new(position: 7, title:).display_title }
+    titles = [ "The Storm", "Chapter 7", "7", "Chapter 9", nil, "" ].map { |title| Chapter.new(draft: drafts(:first), position: 7, title:).display_title }
     expect(titles).to eq([ "7. The Storm", "Chapter 7", "7", "7. Chapter 9", "Chapter 7", "Chapter 7" ])
+  end
+
+  it "is called what its draft says" do
+    titles = [ "The Storm", "Scene 7", nil ].map { |title| Chapter.new(draft: Draft.new(unit: "scene"), position: 7, title:).display_title }
+    expect(titles).to eq([ "7. The Storm", "Scene 7", "Scene 7" ])
+  end
+
+  it "knows its number whatever its draft calls it" do
+    expect(Draft::UNITS.map { |unit| "#{unit.capitalize} 7: Rain"[Chapter::NUMBERED, :number] }).to all(eq("7"))
+    expect(Chapter::UNIT.split("|")).to match_array(Draft::UNITS)
   end
 
   it "has a position no other chapter in its draft has" do

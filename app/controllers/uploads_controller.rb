@@ -9,7 +9,7 @@ class UploadsController < ApplicationController
   end
 
   def create
-    @upload = @project.uploads.new(file: uploaded_file, destination: params.dig(:upload, :destination))
+    @upload = @project.uploads.new(file: uploaded_file, destination: params.dig(:upload, :destination), form: params.dig(:upload, :form))
 
     if @upload.save
       redirect_to project_upload_path(@project, @upload)
@@ -24,8 +24,8 @@ class UploadsController < ApplicationController
     return unless @upload.converted?
 
     # A Scrivener project can become several drafts, so it goes to the list of them.
-    drafts = @upload.scrivener? ? @project : project_draft_path(@project, @project.drafts.last.number)
-    redirect_to drafts, notice: "Chapters saved. Readers can't see them until you tick them."
+    draft = @project.drafts.last
+    redirect_to @upload.scrivener? ? @project : project_draft_path(@project, draft.number), notice: draft.saved_message
   end
 
   # The writer chose which folders and snapshots to import.

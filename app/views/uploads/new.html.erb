@@ -6,10 +6,10 @@
 
   <%= render "shared/errors", record: @upload, action: "this file from being uploaded" %>
 
-  <%= form_with model: [ @project, @upload ] do |form| %>
+  <%= form_with model: [ @project, @upload ], data: { controller: "writing-form", action: "change->writing-form#update" } do |form| %>
     <div class="my-5">
       <%= form.label :file, "Your file" %>
-      <%= form.file_field :file, required: true, accept: ".docx,.scriv,.zip", aria: { describedby: "file_hint" }, class: "block mt-2 w-full file:mr-4 file:rounded-md file:border-0 file:px-3 file:py-2 file:bg-quiet file:font-medium" %>
+      <%= form.file_field :file, required: true, accept: ".docx,.scriv,.zip", data: { writing_form_target: "file" }, aria: { describedby: "file_hint" }, class: "block mt-2 w-full file:mr-4 file:rounded-md file:border-0 file:px-3 file:py-2 file:bg-quiet file:font-medium" %>
       <p id="file_hint" class="mt-2 text-sm text-soft">Word (.docx) or a Scrivener 3 project (.scriv), up to 10 MB. We delete the file once it's converted.</p>
       <p class="mt-2 text-sm text-soft">A Scrivener project has to be zipped first on Windows, and in Firefox on a Mac. Chrome on a Mac zips it for you.</p>
       <ul class="mt-1 ml-5 list-disc text-sm text-soft">
@@ -20,12 +20,15 @@
 
     <% if (draft = @project.drafts.last) %>
       <fieldset class="my-5">
-        <legend>Where the chapters go</legend>
+        <legend>Where it goes</legend>
         <p class="mt-2 text-sm text-soft">A Scrivener project always starts a new draft.</p>
         <p class="mt-2"><%= form.radio_button :destination, "new", required: true, class: "h-4 w-4" %> <%= form.label :destination_new, "Start a new draft" %></p>
-        <p class="mt-1"><%= form.radio_button :destination, "current", required: true, class: "h-4 w-4" %> <%= form.label :destination_current, "Add to draft #{draft.number}" %></p>
+        <p class="mt-1"><%= form.radio_button :destination, "current", required: true, data: { writing_form_target: "current" }, class: "h-4 w-4" %> <%= form.label :destination_current, "Add to draft #{draft.number}" %></p>
       </fieldset>
     <% end %>
+
+    <%# Only for a Word file that starts a new draft. A Scrivener project says what it is. %>
+    <div class="my-5" hidden data-writing-form-target="question"><%= render "drafts/form_choice", form:, label: "What are you uploading?" %></div>
 
     <%= form.submit "Upload", class: "btn btn-primary" %>
   <% end %>

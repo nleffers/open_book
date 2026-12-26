@@ -77,6 +77,95 @@ RSpec.describe ScrivenerProject do
     end
   end
 
+  describe "layout" do
+    def html_of(rtf) = chapters([ "One", rtf ]).first.last
+
+    it "is kept, for as long as Scrivener's codes say" do
+      rtf = "INT. LIGHTHOUSE\\\n\\pard\\tx560\\li2880\\partightenfactor0\n\\cf0 MIRA\\\n\\pard\\li1440\\ri1440 Who's there?\\\nAnd why?\\\n\\pard\\qr CUT TO:\\\n\\pard\\qc {\\b THE END}\\\n\\pard Rain."
+      expect(html_of(rtf).delete("\n")).to eq('<p>INT. LIGHTHOUSE</p><p class="indented-4">MIRA</p><p class="indented-2">Who\'s there?</p>' \
+        '<p class="indented-2">And why?</p><p class="text-right">CUT TO:</p><p class="text-center"><strong>THE END</strong></p><p>Rain.</p>')
+    end
+
+    it "is only as far in as a hanging indent's first line" do
+      expect(html_of("\\pard\\li720\\fi-720 Barron, W.")).to eq("<p>Barron, W.</p>\n")
+    end
+
+    it "keeps an indent of the first line, for each paragraph that has it" do
+      rtf = "\\pard\\pardirnatural It rained.\\\n\\pard\\fi360\\sl288 The lamp went out.\\\nShe left.\\\n\\pard\\li1440\\fi720 A letter."
+      expect(html_of(rtf).delete("\n")).to eq('<p>It rained.</p><p class="first-line-indented">The lamp went out.</p><p class="first-line-indented">She left.</p>' \
+        '<p class="indented-2 first-line-indented">A letter.</p>')
+    end
+  end
+
+  describe "Scrivener's placeholders" do
+    it "are filled in if they're numbers, through the whole draft, and left out if not" do
+      scene = "SCENE <$N>. Lamp <$sn>, lamp <$sn>. <$Scr_H::1>By <$fullname><!$Scr_H::1><$--ENDNOTES-->"
+      expect(chapters([ "One", [ [ "1", scene ] ] ], [ "Two", [ [ "2", scene ] ] ]).map(&:last)).to eq([ "<p>SCENE 1. Lamp 1, lamp 2. By</p>\n", "<p>SCENE 2. Lamp 1, lamp 2. By</p>\n" ])
+      expect(chapters([ "One", "It cost <$5, or $6>." ]).first.last).to include("&lt;$5, or $6&gt;")
+    end
+  end
+
+  describe "the sidebar's notes" do
+    it "are left out if they're comments, and become footnotes if that's what they are" do
+      link = ->(id, text) { %({\\field{\\*\\fldinst{HYPERLINK "scrivcmt://#{id}"}}{\\fldrslt #{text}}}) }
+      note = ->(id, text, footnote) { %(<Comment ID="#{id}" #{'Footnote="Yes"' if footnote}><![CDATA[{\\rtf1\\ansi{\\fonttbl\\f0 Arial;}\n\\pard\\li720 \\f0 #{text}}]]></Comment>) }
+      comments = "<Comments>#{note.("A1", "Cut this?", false)}#{note.("B2", "Not {\\i even} the keeper.\\\nNor her.", true)}</Comments>"
+      file = scrivener_file([ "One", [ [ "1", "The #{link.("A1", "lamp")} went out. #{link.("B2", "Nobody {\\b came}")}." ] ] ], extra: { "The Lighthouse.scriv/Files/Data/ID-1/content.comments" => comments })
+      html = ManuscriptHtml.sanitize(described_class.new(file).drafts.first.first[:body_html])
+
+      expect(html).to start_with('<p>The lamp went out. Nobody <strong>came</strong><a href="#fn1" id="fnref1"><sup>1</sup></a>.</p>')
+      expect(html).to include('<li id="fn1"><p>Not <em>even</em> the keeper.</p>', "Nor her.")
+      expect(html).not_to include("Cut this")
+    end
+  end
+
+  describe "kinds of document" do
+    # In a project where folders are the first type, and what's in them is the second.
+    def project(names, items, format: nil, titles: [])
+      ids = names.each_index.map { |index| "T#{index}" }
+      types = "<SectionTypes><TypeDefinitions>#{names.zip(ids).map { |name, id| %(<Type ID="#{id}">#{name}</Type>) }.join}</TypeDefinitions>" \
+        "<LevelTypes><Folders><Type>T0</Type></Folders><Files><Type>#{ids.last}</Type></Files></LevelTypes></SectionTypes>"
+      extra = {
+        "Settings/compile.xml" => %(<CompileSettings><FormatSettings><Format ID="F"><SectionLayouts>#{ids.map { |id| %(<Type ID="#{id}">L#{id}</Type>) }.join}</SectionLayouts></Format></FormatSettings>
+          <CurrentFileType>Print</CurrentFileType><LastUsedFormats><docx>G</docx><Print>F</Print></LastUsedFormats></CompileSettings>),
+        "Settings/Compile Formats/#{format}.scrformat" => %(<CompileFormat ID="F"><SectionLayouts>#{ids.map { |id| %(<Layout ID="L#{id}"><Include Text="Yes" #{'Titles="Yes"' if id.in?(titles)}/></Layout>) }.join}</SectionLayouts></CompileFormat>)
+      }
+      described_class.new(scrivener_file(*items, types:, extra: format ? extra.transform_keys { |name| "The Lighthouse.scriv/#{name}" } : {}))
+    end
+
+    let(:items) { [ [ "Soups", [ [ "Leek & potato", "Boil." ], [ "Tomato", "Stir." ] ] ] ] }
+
+    it "say what the chapters are called" do
+      expect(project([ "Act", "Scene" ], items).unit).to eq("act")
+      expect(project([ "Scene" ], [ [ "Scene", "Rain." ], [ "Storm", "Rain." ] ]).unit).to eq("scene")
+      expect(project([ "Chapter Heading", "Scene" ], items).unit).to eq("chapter")
+      expect(project([ "Title Page" ], items).unit).to eq("chapter")
+      expect(described_class.new(scrivener_file(*items)).unit).to eq("chapter")
+    end
+
+    it "or the export format does, for the templates whose types don't" do
+      units = [ "Poem", "APA Format (Student)", "Recipe Collection", "Poem of mine", "Modern" ].map { |format| project([ "Group", "Text" ], items, format:).unit }
+      expect(units).to eq(%w[ poem section section chapter chapter ])
+    end
+
+    it "have their titles shown if exporting them would" do
+      shown = project([ "Category", "Recipe" ], items, format: "Recipe Collection", titles: [ "T1" ]).drafts.first.first[:body_html]
+      expect(shown).to eq("<h2>Leek &amp; potato</h2><p>Boil.</p>\n<h2>Tomato</h2><p>Stir.</p>\n")
+
+      hidden = [ project([ "Act", "Scene" ], items, format: "UK Stage Play"), project([ "Act", "Scene" ], items) ]
+      expect(hidden.map { |file| file.drafts.first.first[:body_html] }).to all(eq("<p>Boil.</p>\n<hr><p>Stir.</p>\n"))
+    end
+
+    it "leave a chapter that's only called what it is with no title" do
+      expect(project([ "Scene" ], [ [ "Scene", "Rain." ], [ "chapter", "Sun." ], [ "Storm", "Wind." ] ]).drafts.first.pluck(:title)).to eq([ nil, nil, "Storm" ])
+    end
+
+    it "are ignored if the export settings are damaged" do
+      file = scrivener_file(*items, extra: { "The Lighthouse.scriv/Settings/compile.xml" => "<CompileSettings><Oops" })
+      expect(described_class.new(file).drafts.first.first[:body_html]).to eq("<p>Boil.</p>\n<hr><p>Stir.</p>\n")
+    end
+  end
+
   describe "folders" do
     let(:items) { [ [ "Draft 1", [ [ "A", [ [ "1", "Old." ] ] ] ] ], [ "Notes", "Text." ], [ "Draft 2", [ [ "B", [ [ "2", "New." ] ] ] ] ] ] }
 

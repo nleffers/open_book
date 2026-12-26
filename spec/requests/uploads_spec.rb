@@ -18,7 +18,7 @@ RSpec.describe "Uploads", type: :request do
       expect(response.body).to include("Start a new draft", "Add to draft 2")
       expect {
         post project_uploads_path(novel), params: { upload: { file: uploaded(word_file("The lamp went out."), "book.docx"), destination: "current" } }
-      }.to change(novel.uploads, :count).by(1).and have_enqueued_job(ConvertUploadJob).with(an_instance_of(Upload), "current")
+      }.to change(novel.uploads, :count).by(1).and have_enqueued_job(ConvertUploadJob).with(an_instance_of(Upload), "current", unit: "chapter")
       expect(response).to redirect_to(project_upload_path(novel, novel.uploads.last))
 
       get project_path(novel)
@@ -31,11 +31,17 @@ RSpec.describe "Uploads", type: :request do
       expect(response.body).to include("must be Word (.docx) or a zipped Scrivener project")
     end
 
+    it "says when it needs to know what's in a Word file" do
+      post project_uploads_path(novel), params: { upload: { file: uploaded(word_file("Text."), "book.docx"), destination: "new" } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Choose what you&#39;re uploading")
+    end
+
     it "doesn't ask about drafts when there aren't any" do
       project = Project.create!(writer: users(:one), title: "The Crossing")
       get new_project_upload_path(project)
       expect(response.body).not_to include("Start a new draft")
-      post project_uploads_path(project), params: { upload: { file: uploaded(word_file("Text."), "book.docx") } }
+      post project_uploads_path(project), params: { upload: { file: uploaded(word_file("Text."), "book.docx"), form: "Poems" } }
       expect(response).to redirect_to(project_upload_path(project, project.uploads.last))
     end
 

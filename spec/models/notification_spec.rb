@@ -23,6 +23,8 @@ RSpec.describe Notification, type: :model do
   it "says whether it's a new draft or new chapters" do
     expect(draft.notifications.build(new_draft: true).message).to eq("Draft 1 of The Lighthouse is up")
     expect(draft.notifications.build(new_draft: false).message).to eq("New chapters in The Lighthouse, draft 1")
+    draft.unit = "poem"
+    expect(draft.notifications.build(new_draft: false).message).to eq("New poems in The Lighthouse, draft 1")
   end
 
   describe "when readers are notified" do

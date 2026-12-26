@@ -62,6 +62,35 @@ RSpec.describe ManuscriptSplitter do
     end
   end
 
+  describe "other forms" do
+    def titles(text, unit) = described_class.new(typed(text), unit:).chapters.pluck(:title)
+
+    it "split plays into acts" do
+      expect(titles("ACT ONE\n\nScene 1\n\nRain.\n\nAct 2: The Storm\n\nEND OF ACT TWO", "act")).to eq([ "ACT ONE", "Act 2: The Storm" ])
+      expect(titles("ACT ONE, SCENE ONE\n\nRain.\n\nACT ONE, SCENE TWO\n\nAct one was the hardest.", "act")).to eq([ "ACT ONE, SCENE ONE", "ACT ONE, SCENE TWO" ])
+    end
+
+    it "split screenplays and short stories into scenes" do
+      slugs = [ "INT. LIGHTHOUSE - NIGHT", "EXT. HARBOUR", "INT./EXT. CAR - DAY", "I/E. BOAT", "12A Int. stairs - day" ]
+      expect(titles(slugs.map { |slug| "#{slug}\n\nInt the dark, extra words." }.join("\n\n"), "scene")).to eq(slugs)
+      expect(titles("Scene 1\n\nOne.\n\nSCENE TWO\n\nTwo.", "scene")).to eq([ "Scene 1", "SCENE TWO" ])
+    end
+
+    it "split comics into pages" do
+      expect(titles("PAGE ONE (four panels)\n\nPANEL 1\n\nRain.\n\nPage 2\n\nPage 2 of the letter was missing.", "page")).to eq([ "PAGE ONE (four panels)", "Page 2" ])
+    end
+
+    it "only split poems at headings" do
+      expect(titles("Chapter\n\nThe Lamp\n\nScene 1\n\nRain.", "poem")).to eq([ nil ])
+      expect(described_class.new("<h1>The Lamp</h1><p>One.</p><h1>The Harbour</h1><p>Two.</p>", unit: "poem").chapters.pluck(:title)).to eq([ "The Lamp", "The Harbour" ])
+      expect(titles("Interlude\n\nThe tide goes out.\n\nChapter 1\n\nIt comes back.", "poem")).to eq([ nil ])
+    end
+
+    it "aren't looked for in a book" do
+      expect(titles("ACT ONE\n\nRain.\n\nINT. LIGHTHOUSE\n\nPage 1", "chapter")).to eq([ nil ])
+    end
+  end
+
   describe "a contents page" do
     it "is left out when it's a list of links, along with its title" do
       html = '<h1>Contents</h1><ul><li><a href="#a">One</a></li><li><a href="#b">Two</a></li></ul><h1 id="a">One</h1><h1 id="b">Two</h1>'

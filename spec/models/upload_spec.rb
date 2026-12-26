@@ -21,13 +21,19 @@ RSpec.describe Upload do
   end
 
   it "only takes Word files and Scrivener projects" do
-    types = %w[ book.docx Book.DOCX book.zip book.scriv.zip book.scriv ].map { |filename| projects(:novel).uploads.new(destination: "new", file: { io: StringIO.new("x"), filename: }) }
+    types = %w[ book.docx Book.DOCX book.zip book.scriv.zip book.scriv ].map { |filename| projects(:novel).uploads.new(destination: "new", form: "Poems", file: { io: StringIO.new("x"), filename: }) }
     expect(types).to all(be_valid)
 
     %w[ book.txt book.md book.pdf book.doc book.scrivx book ].each do |filename|
       upload = projects(:novel).uploads.new(destination: "new", file: { io: StringIO.new("x"), filename: })
       expect(upload.tap(&:valid?).errors.full_messages).to eq([ "File type must be Word (.docx) or a zipped Scrivener project" ]), filename
     end
+  end
+
+  it "needs to know what's in a Word file that starts a draft, and doesn't ask about anything else" do
+    [ nil, "", "Opera" ].each { |form| expect { create_upload(form:) }.to raise_error(ActiveRecord::RecordInvalid, /Choose what you're uploading/) }
+    expect { create_upload(form: nil, destination: "current") }.not_to raise_error
+    expect { create_scrivener_upload([ "One", [] ], form: nil) }.not_to raise_error
   end
 
   it "limits the size" do
@@ -42,6 +48,26 @@ RSpec.describe Upload do
 
   describe "turning into chapters" do
     let(:novel) { projects(:novel) }
+
+    it "calls them what the writer said a Word file has" do
+      perform_enqueued_jobs { create_upload("ACT ONE\n\nThe lamp goes out.\n\nACT TWO\n\nIt's noon.", form: "Stage or radio play") }
+      expect(novel.drafts.last.unit).to eq("act")
+      expect(novel.drafts.last.chapters.size).to eq(2)
+    end
+
+    it "calls them what the current draft does, if they're added to it" do
+      novel.drafts.last.update!(unit: "scene")
+      perform_enqueued_jobs { create_upload("Scene 1\n\nOne.\n\nScene 2\n\nTwo.", form: "Poems", destination: "current") }
+      expect(novel.drafts.last.unit).to eq("scene")
+      expect(novel.drafts.last.chapters.last(2).map(&:body_html)).to eq([ "<p>One.</p>", "<p>Two.</p>" ])
+    end
+
+    it "calls them what a Scrivener project does" do
+      types = %(<SectionTypes><TypeDefinitions><Type ID="S">Scene</Type></TypeDefinitions><LevelTypes><Files><Type>S</Type></Files></LevelTypes></SectionTypes>)
+      perform_enqueued_jobs { create_scrivener_upload([ "Scene", "Rain." ], types:) }
+      expect(novel.drafts.last.chapters.map(&:display_title)).to eq([ "Scene 1" ])
+    end
+
     let(:text) { "Prologue\n\nLong ago.\n\nChapter 1\n\nThe lamp went out.\n\nChapter 2\n\nShe climbed." }
 
     it "can start a new draft, hidden from readers" do

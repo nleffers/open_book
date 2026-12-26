@@ -29,9 +29,10 @@ RSpec.describe "Pasting a draft", type: :system do
 
   def in_the_box = evaluate_script("arguments[0].innerHTML", box)
 
-  def save
+  def save(form: "Novel or other book")
+    select form, from: "What are you pasting?"
     click_button "Save as a new draft"
-    expect(page).to have_text("Chapters saved.")
+    expect(page).to have_text("saved. Readers can't see them")
     novel.drafts.last.chapters.map(&:body_html)
   end
 

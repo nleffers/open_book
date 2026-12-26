@@ -14,8 +14,8 @@ module ManuscriptHtml
       table caption thead tbody tfoot tr th td figure figcaption
     ]
     ATTRIBUTES = %w[ start type colspan rowspan ]
-    # Small capitals from Pandoc, and the alignment of pasted text.
-    CLASSES = %w[ smallcaps text-center text-right ]
+    # Small capitals from Pandoc, and each paragraph's alignment or indent.
+    CLASSES = [ "smallcaps", *ParagraphLayout::CLASSES ]
 
     # What Pandoc calls a footnote, and the place in the text it belongs to: fn1 and fnref1.
     FOOTNOTE_ID = /\Afn(ref)?\d+\z/

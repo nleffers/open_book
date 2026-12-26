@@ -33,7 +33,7 @@
   <% end %>
   <% if @project.writer == Current.user && @chapters.any? %>
     <%= form_with scope: :draft, url: project_draft_viewable_chapters_path(@project, @draft.number), method: :patch, class: "panel mt-8", data: { controller: "select-all" } do |form| %>
-      <p class="text-soft">Readers can see the chapters you tick.</p>
+      <p class="text-soft">Readers can see the <%= @draft.unit.pluralize %> you tick.</p>
       <%# Sent even when nothing is ticked, so every chapter can be hidden. %>
       <%= hidden_field_tag "draft[viewable_chapter_ids][]", "", id: nil %>
       <p class="mt-4 flex items-center gap-2">
@@ -74,6 +74,6 @@
       <% end %>
     </ul>
   <% else %>
-    <p class="mt-8 text-soft">This draft has no chapters yet.</p>
+    <p class="mt-8 text-soft">This draft has no <%= @draft.unit.pluralize %> yet.</p>
   <% end %>
 </div>

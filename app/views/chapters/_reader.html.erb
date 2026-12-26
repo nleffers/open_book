@@ -10,13 +10,13 @@
   </button>
 
   <%# The arrow keys and the space bar scroll what has the keyboard, so it starts here. %>
-  <div class="reader-window -outline-offset-2" tabindex="0" role="region" aria-label="Chapter text" autofocus data-reader-target="window" data-action="scroll->reader#scrolled">
+  <div class="reader-window -outline-offset-2" tabindex="0" role="region" aria-label="<%= draft.unit.capitalize %> text" autofocus data-reader-target="window" data-action="scroll->reader#scrolled">
     <div class="reader-sheet">
       <h1 id="reader_title"><%= chapter.display_title %></h1>
       <div class="mt-8 prose prose-lg prose-book max-w-none font-serif" data-reader-target="copy"></div>
 
       <% if previous_chapter || next_chapter %>
-        <nav aria-label="Previous and next chapters" class="mt-12 flex justify-between gap-6 break-inside-avoid">
+        <nav aria-label="Previous and next <%= draft.unit.pluralize %>" class="mt-12 flex justify-between gap-6 break-inside-avoid">
           <% if previous_chapter %>
             <%= link_to "←\u00A0#{previous_chapter.display_title}", project_draft_chapter_path(draft.project, draft.number, previous_chapter.position), rel: "prev", class: "link min-w-0 wrap-anywhere" %>
           <% end %>

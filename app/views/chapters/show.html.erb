@@ -13,7 +13,7 @@
   </aside>
 
   <% if @chapters.many? %>
-    <nav aria-label="Chapters" class="mb-6 lg:col-start-1 lg:row-start-1">
+    <nav aria-label="<%= @draft.unit.pluralize.capitalize %>" class="mb-6 lg:col-start-1 lg:row-start-1">
       <%= render "chapters/numbers", chapters: @chapters, current: @chapter, draft: @draft %>
     </nav>
   <% end %>
@@ -31,7 +31,7 @@
 
   <% if @chapters.many? %>
     <%# One row, or on a phone the numbers with the previous and next chapters under them. \u00A0 keeps each arrow on its title's line. %>
-    <nav aria-label="Chapters, below the text" class="mt-6 grid grid-cols-2 items-center gap-x-6 gap-y-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:col-start-1 lg:row-start-3">
+    <nav aria-label="<%= @draft.unit.pluralize.capitalize %>, below the text" class="mt-6 grid grid-cols-2 items-center gap-x-6 gap-y-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:col-start-1 lg:row-start-3">
       <% if @previous %>
         <%= link_to "←\u00A0#{@previous.display_title}", project_draft_chapter_path(@project, @draft.number, @previous.position), rel: "prev", class: "link col-start-1 row-start-2 justify-self-start wrap-anywhere md:row-start-1" %>
       <% end %>

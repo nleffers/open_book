@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-20
 - Issues: #28, #55 (snapshots, added 2026-12-25), #120 (inline notes, added 2026-12-25)
+- Amended by: 0017
 
 ## Context
 
