@@ -83,6 +83,9 @@ RSpec.describe "Accessibility", type: :system do
       expect_accessible invitation_path("nope")
       expect_accessible email_confirmation_path(users(:four).generate_token_for(:email_confirmation))
       expect_accessible email_confirmation_path("nope")
+      users(:four).update!(email_address_confirmed_at: nil)
+      expect_accessible registration_confirmation_path(users(:four).generate_token_for(:registration_confirmation))
+      expect_accessible registration_confirmation_path("nope")
       expect_accessible unsubscribe_path(readerships(:reader).generate_token_for(:unsubscribe))
       expect_accessible unsubscribe_path("nope")
     end

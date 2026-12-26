@@ -12,23 +12,19 @@ RSpec.describe "Sign-up", type: :request do
     expect(response.body).to include("I&#39;m 18 or older")
   end
 
-  it "creates the account, records the 18+ confirmation and signs the new reader in" do
-    expect { post registration_path, params: params }.to change(User, :count).by(1)
+  it "creates the account, records the 18+ confirmation and emails a link, without signing anyone in" do
+    expect { post registration_path, params: params }.to change(User, :count).by(1).and have_enqueued_mail(RegistrationsMailer, :confirm)
 
     user = User.find_by!(email_address: "reader@example.com")
     expect(user.adult_confirmed_at).to be_present
     expect([ user.name, user.pen_name ]).to eq([ "Ada Reader", "A. Reader" ])
-    expect(response).to redirect_to(root_path)
-
+    expect(user.email_address_confirmed_at).to be_nil
+    expect(user.sessions).to be_empty
+    expect(response).to redirect_to(new_session_path)
     follow_redirect!
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Ada Reader", "Sign out")
-  end
-
-  it "returns to the page that was asked for" do
-    get root_path(from: "invite")
-    post registration_path, params: params
-    expect(response).to redirect_to(root_url(from: "invite"))
+    expect(response.body).to include("sent a link to reader@example.com")
+    get root_path
+    expect(response).to redirect_to(new_session_path)
   end
 
   it "refuses without a name" do

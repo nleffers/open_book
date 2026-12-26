@@ -1,0 +1,21 @@
+<% content_for :title, "Confirm your email address" %>
+
+<div class="mx-auto max-w-2xl">
+  <h1>Confirm your email address</h1>
+
+  <%= render "shared/errors", record: @user, action: "your address from being confirmed" %>
+
+  <p class="mt-8">Enter the password you chose for <strong class="wrap-anywhere"><%= @user.email_address %></strong> to finish signing up.</p>
+
+  <%= form_with model: @user, url: registration_confirmation_path(params[:token]), method: :patch do |form| %>
+    <%# So password managers know which account it is. %>
+    <%= form.email_field :email_address, autocomplete: "username", readonly: true, hidden: true, name: nil, id: nil %>
+    <div class="my-5">
+      <%= form.label :password %>
+      <%= form.password_field :password, required: true, autofocus: true, autocomplete: "current-password", maxlength: 72, class: "field mt-2" %>
+    </div>
+    <%= form.submit "Confirm and sign in", class: "btn btn-primary w-full sm:w-auto text-center" %>
+  <% end %>
+
+  <p class="mt-6 text-sm text-soft">Not the one who signed up, or forgot the password? <%= link_to "Choose a new password", new_password_path(email_address: @user.email_address), class: "link" %>. That confirms your address too.</p>
+</div>

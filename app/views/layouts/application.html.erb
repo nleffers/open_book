@@ -64,11 +64,11 @@
       <%= render "access_requests/banner", user: Current.user if authenticated? && !Current.user.staff? %>
 
       <% if alert = flash[:alert] %>
-        <p class="py-2 px-3 bg-alert mb-5 text-on-alert font-medium rounded-lg inline-block" id="alert" role="alert"><%= alert %></p>
+        <p class="py-2 px-3 bg-alert mb-5 text-on-alert font-medium rounded-lg inline-block wrap-anywhere" id="alert" role="alert"><%= alert %></p>
       <% end %>
 
       <% if notice = flash[:notice] %>
-        <p class="py-2 px-3 bg-notice mb-5 text-on-notice font-medium rounded-lg inline-block" id="notice" role="status"><%= notice %></p>
+        <p class="py-2 px-3 bg-notice mb-5 text-on-notice font-medium rounded-lg inline-block wrap-anywhere" id="notice" role="status"><%= notice %></p>
       <% end %>
 
       <%= yield %>

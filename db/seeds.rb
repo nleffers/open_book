@@ -8,7 +8,7 @@
 def demo_user(email_address, name, pen_name = nil)
   User.find_or_create_by!(email_address:) do |user|
     password = SecureRandom.base58(32)
-    user.assign_attributes(name:, pen_name:, password:, password_confirmation: password, adult_confirmation: "1", demo: true)
+    user.assign_attributes(name:, pen_name:, password:, password_confirmation: password, adult_confirmation: "1", demo: true, email_address_confirmed_at: Time.current)
   end
 end
 

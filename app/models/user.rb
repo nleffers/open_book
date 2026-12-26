@@ -52,6 +52,9 @@ class User < ApplicationRecord
   validate :unconfirmed_email_address_is_free, if: :unconfirmed_email_address_changed?
   generates_token_for(:email_confirmation, expires_in: 7.days) { [ unconfirmed_email_address, password_salt.last(10) ] }
 
+  # Nobody can sign in until the address they signed up with is confirmed, from a link like that one (decision record 0022).
+  generates_token_for(:registration_confirmation, expires_in: 7.days) { [ email_address_confirmed_at, password_salt.last(10) ] }
+
   # Passwords follow NIST SP 800-63B-4 for passwords used on their own: at least 15 characters, no
   # rules about character types, and none found in known breaches. The breach check asks Pwned
   # Passwords, sending only the first 5 characters of the password's SHA-1 hash. If it can't be

@@ -163,6 +163,8 @@ RSpec.describe "Banning someone from a project", type: :request do
     it "still applies after they delete their account and sign up again with the same address" do
       users(:two).reload.destroy!
       post registration_path, params: { user: { name: "Again", email_address: "two@example.com", password: "plum-harbour-kettle-8317", password_confirmation: "plum-harbour-kettle-8317", adult_confirmation: "1" } }
+      again = User.find_by!(email_address: "two@example.com").tap { _1.touch(:email_address_confirmed_at) }
+      sign_in_as again
       get posting_path(posting)
       expect_not_found
     end
