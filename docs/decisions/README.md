@@ -12,7 +12,7 @@ and what the choice costs. They're written right after the work they describe.
 | [0003](0003-registry-token.md) | A dedicated token for the image registry | Accepted |
 | [0004](0004-rails-authentication.md) | Rails authentication | Accepted |
 | [0005](0005-chapter-storage.md) | Chapter storage: encrypted, compressed and immutable | Accepted |
-| [0006](0006-reader-anonymity.md) | Reader anonymity: pseudonyms per project | Accepted, amended by 0011 |
+| [0006](0006-reader-anonymity.md) | Reader anonymity: pseudonyms per project | Accepted, amended by 0011 and 0019 |
 | [0007](0007-pandoc-conversion.md) | Pandoc for converting manuscripts | Accepted, amended by 0009 |
 | [0008](0008-sanitizing-html.md) | Sanitizing converted HTML | Accepted, amended by 0009 |
 | [0009](0009-splitting-chapters.md) | Splitting a manuscript into chapters | Accepted |
@@ -25,6 +25,7 @@ and what the choice costs. They're written right after the work they describe.
 | [0016](0016-matching-chapters.md) | Matching chapters between drafts | Accepted |
 | [0017](0017-other-forms-of-writing.md) | Other forms of writing | Accepted |
 | [0018](0018-error-and-uptime-monitoring.md) | Error and uptime monitoring | Accepted |
+| [0019](0019-reports-and-moderators.md) | Reports and moderators | Accepted |
 
 ## Format
 

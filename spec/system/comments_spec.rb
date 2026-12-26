@@ -419,6 +419,29 @@ RSpec.describe "Commenting on a passage", type: :system do
       expect(box).to have_field("Edit your comment", with: "Half written")
     end
 
+    it "offers Report on everyone else's comments, live ones too, and shows a moderator's deletion" do
+      theirs = comment_on 4, 8, "Wait and see", readership: nil
+      sign_in_as users(:two)
+      open opening
+      select_text "lamp"
+      fill_in "comment[body]", with: "Why twice?"
+      click_on "Comment"
+      expect(comment_in_box("Why twice?")).to have_button("Delete")
+      expect(comment_in_box("Why twice?")).to have_no_link("Report")
+      expect(comment_in_box("Wait and see")).to have_link("Report")
+
+      theirs.remove!(by_moderator: true)
+      expect(comment_in_box("Author")).to have_text("This comment was deleted by a moderator.")
+      expect(comment_in_box("Author")).to have_no_link("Report")
+
+      comment_on 4, 8, "In the storm", readership: nil
+      comment_in_box("In the storm").click_link("Report")
+      click_button "Report"
+      expect(page).to have_text("You've reported this comment.")
+      click_link opening.display_title
+      expect(box).to have_text("In the storm")
+    end
+
     it "leaves a note for everyone, then nothing at all once every comment on the words is deleted" do
       comment_on 4, 8, "Why twice?"
       comment_on 4, 8, "Wait and see", readership: nil

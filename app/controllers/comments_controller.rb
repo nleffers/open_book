@@ -1,7 +1,8 @@
 # Comments on a chapter: by its readers and the writer, or on Open Mic (posting_id) by anyone signed in. People can only
 # edit and delete their own.
 class CommentsController < ApplicationController
-  before_action :set_chapter_and_readership
+  include CommentedChapter
+  before_action :set_readership
   before_action :set_own_comment, only: %i[ update destroy ]
 
   def create
@@ -28,23 +29,10 @@ class CommentsController < ApplicationController
 
   def destroy
     @comment.remove!
-    render turbo_stream: turbo_stream.update_all(".#{helpers.dom_id(@comment, :content)}", partial: "comments/deleted")
+    render turbo_stream: turbo_stream.update_all(".#{helpers.dom_id(@comment, :content)}", partial: "comments/deleted", locals: { comment: @comment })
   end
 
   private
-    def set_chapter_and_readership
-      if params[:posting_id]
-        @posting = Posting.find(params[:posting_id])
-        @chapter = @posting.chapter
-        @readership = @posting.readership_for(Current.user)
-      else
-        @project = Project.visible_to(Current.user).find(params[:project_id])
-        @draft = @project.drafts.visible_to(Current.user).find_by!(number: params[:draft_number])
-        @chapter = @draft.chapters.visible_to(Current.user).find_by!(position: params[:chapter_position])
-        @readership = Current.user.invited_readerships.find_by(project: @project)
-      end
-    end
-
     # The writer's comments have no readership.
     def set_own_comment
       @comment = @chapter.comments.undeleted.where(readership: @readership).find(params[:id])

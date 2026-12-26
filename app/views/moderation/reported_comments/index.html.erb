@@ -1,0 +1,26 @@
+<% content_for :title, "Reports" %>
+
+<div class="mx-auto max-w-2xl">
+  <h1>Reports</h1>
+  <p class="mt-2 text-soft">Comments people have reported. Open ones are first.</p>
+
+  <% if @reported_comments.any? %>
+    <ul class="panel mt-8 p-0 divide-y divide-line overflow-hidden">
+      <% @reported_comments.each do |reported_comment| %>
+        <li>
+          <%= link_to moderation_reported_comment_path(reported_comment), class: "block px-6 py-4 -outline-offset-2 hover:bg-raised" do %>
+            <span class="block font-semibold truncate"><%= reported_comment.body.lines.first %></span>
+            <span class="block text-sm text-soft">
+              <%= reported_comment.commenter_name %>, reported <%= pluralize(reported_comment.reports.size, "time") %>,
+              last <%= time_ago_in_words(reported_comment.reports.last.created_at) %> ago<%= ", closed" if reported_comment.closed? %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+
+    <%= paginate @reported_comments %>
+  <% else %>
+    <p class="mt-8 text-soft">Nobody has reported a comment.</p>
+  <% end %>
+</div>

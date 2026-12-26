@@ -40,6 +40,10 @@
             <%= link_to "Tickets", support_tickets_path, class: "hover:text-accent" %>
             <%= link_to "Users", support_users_path, class: "hover:text-accent" %>
             <%= render "shared/account_menu" %>
+          <% elsif authenticated? && Current.user.moderator? %>
+            <% open_reports = ReportedComment.unclosed.count %>
+            <%= link_to open_reports.zero? ? "Reports" : "Reports (#{open_reports})", moderation_reported_comments_path, class: "hover:text-accent" %>
+            <%= render "shared/account_menu" %>
           <% elsif authenticated? %>
             <%= link_to "Open Mic", postings_path, class: "hover:text-accent" %>
             <%= link_to "Report a problem", new_ticket_path, class: "hover:text-accent" %>
@@ -55,7 +59,7 @@
     </header>
 
     <main id="main" tabindex="-1" class="outline-none mx-auto max-w-5xl px-5 pt-12 pb-24">
-      <%= render "access_requests/banner", user: Current.user if authenticated? && !Current.user.support? %>
+      <%= render "access_requests/banner", user: Current.user if authenticated? && !Current.user.staff? %>
 
       <% if alert = flash[:alert] %>
         <p class="py-2 px-3 bg-alert mb-5 text-on-alert font-medium rounded-lg inline-block" id="alert" role="alert"><%= alert %></p>

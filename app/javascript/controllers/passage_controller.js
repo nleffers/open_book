@@ -345,10 +345,10 @@ export default class extends Controller {
     copy.removeAttribute("id")
     copy.removeAttribute("data-passage-target")
     copy.querySelector("[data-passage-target=unread]")?.remove()
-    // People can only edit and delete their own comments, and only vote on other people's. A new comment comes in the
+    // People can only edit and delete their own comments, and only vote on or report other people's. A new comment comes in the
     // same broadcast for everyone, with both sets of buttons, so the wrong ones are taken off here. The server checks too.
     const own = copy.dataset.readershipId === this.viewerValue
-    copy.querySelector(own ? "[data-vote-buttons]" : "[data-own-buttons]")?.remove()
+    copy.querySelectorAll(own ? "[data-vote-buttons], [data-report-link]" : "[data-own-buttons]").forEach((buttons) => buttons.remove())
     this.listTarget.append(copy)
     if (scroll) {
       this.listTarget.scrollTop = this.listTarget.scrollHeight

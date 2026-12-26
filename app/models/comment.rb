@@ -1,5 +1,5 @@
-# What a reader or the writer (no readership) says about a passage. Only they can edit it or delete it. A deleted comment is
-# a note with nothing in it, so the ones around it still make sense.
+# What a reader or the writer (no readership) says about a passage. Only they can edit it, and only they
+# or a moderator can delete it. A deleted comment is a note with nothing in it, so the ones around it still make sense.
 class Comment < ApplicationRecord
   # Overlapping passages stack their highlights, so each one makes the words darker. This keeps it to three shades.
   MAX_OVERLAPPING_PASSAGES = 3
@@ -8,6 +8,8 @@ class Comment < ApplicationRecord
   belongs_to :readership, optional: true
   has_one :draft, through: :chapter
   has_many :votes, dependent: :delete_all
+  # If it's been reported, the moderators keep a copy of what it said.
+  has_one :reported_comment, dependent: :nullify
 
   scope :undeleted, -> { where(deleted_at: nil) }
   scope :from_readers, -> { undeleted.where.not(readership_id: nil) }
@@ -44,6 +46,11 @@ class Comment < ApplicationRecord
     audiences.each { |audience| broadcast_remove_to chapter, audience, targets: class_for }
   end
 
+  # Nil if their account has been deleted.
+  def commenter
+    readership ? readership.user : draft.project.writer
+  end
+
   def deleted?
     deleted_at?
   end
@@ -57,10 +64,10 @@ class Comment < ApplicationRecord
   end
 
   # Erases it and leaves a note. Once there are only notes on a passage, they go too, and so does its highlight.
-  def remove!
+  def remove!(by_moderator: false)
     transaction do
       votes.delete_all
-      update!(body: "", deleted_at: Time.current)
+      update!(body: "", deleted_at: Time.current, deleted_by_moderator: by_moderator)
     end
 
     passage = chapter.comments.where(start_offset:, end_offset:).to_a

@@ -26,6 +26,8 @@ Rails.application.routes.draw do
       resources :chapters, only: :show, param: :position do
         resources :comments, only: %i[ create update destroy ] do
           resource :vote, only: %i[ update destroy ]
+          # Reporting it to the moderators.
+          resource :report, only: %i[ new create ]
         end
         # The writer opening a highlight, which marks its comments read.
         resource :read_comments, only: :update
@@ -40,10 +42,12 @@ Rails.application.routes.draw do
     resource :acceptance, only: :create
   end
 
-  # Open Mic: chapters shared with everyone signed in, such as /open_mic/1, and comments and votes on them.
+  # Open Mic: chapters shared with everyone signed in, such as /open_mic/1, and comments and votes on them, and
+  # reporting a comment.
   resources :postings, path: "open_mic", only: %i[ index show ] do
     resources :comments, only: %i[ create update destroy ] do
       resource :vote, only: %i[ update destroy ]
+      resource :report, only: %i[ new create ]
     end
   end
 
@@ -71,6 +75,17 @@ Rails.application.routes.draw do
           resources :chapters, only: :show, param: :position
         end
       end
+    end
+  end
+
+  # For moderator accounts only (#73), such as /moderation/reported_comments/1.
+  namespace :moderation do
+    root "reported_comments#index"
+    resources :reported_comments, only: %i[ index show ] do
+      resource :closure, only: :create
+      resource :comment, only: :destroy
+      # Finding out who the commenter is.
+      resources :identity_checks, only: :create
     end
   end
 

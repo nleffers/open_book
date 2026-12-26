@@ -7,7 +7,7 @@
   </p>
   <div class="<%= dom_id(comment, :content) %> group/comment">
     <% if comment.deleted? %>
-      <%= render "comments/deleted" %>
+      <%= render "comments/deleted", comment: comment %>
     <% else %>
       <%# Makes its highlight green, for the writer only. passage_controller.js takes it out once the highlight is opened. %>
       <% if for_writer && comment.unread? %>
@@ -21,7 +21,8 @@
         <% viewer = local_assigns[:viewer] %>
         <div class="<%= dom_id(comment, :vote) %>" data-vote-buttons><%= render "comments/vote", comment: comment, vote: viewer && comment.votes.find { |vote| vote.readership_id == viewer.id }, posting: local_assigns[:posting] %></div>
       <% end %>
-      <%# The box takes these off everyone else's comments. See addToList in passage_controller.js. %>
+      <%# The box takes this off someone's own comments, and the next ones off everyone else's. See addToList in passage_controller.js. %>
+      <%= render "comments/report", comment: comment, posting: local_assigns[:posting] %>
       <div class="<%= dom_id(comment, :own) %>" data-own-buttons><%= render "comments/own", comment: comment, posting: local_assigns[:posting] %></div>
     <% end %>
   </div>

@@ -17,6 +17,11 @@ class User < ApplicationRecord
   # Support asking to see this account, and its answers. They stay when the account is deleted, as the log (#29).
   has_many :access_requests, -> { order(:created_at) }, dependent: :nullify
   has_many :requested_accesses, class_name: "AccessRequest", foreign_key: :support_user_id, inverse_of: :support_user, dependent: :nullify
+  # Their comments that were reported, the reports they made, and as a moderator, who they found out about. All of it stays when the
+  # account is deleted, without them.
+  has_many :reported_comments, foreign_key: :commenter_id, inverse_of: :commenter, dependent: :nullify
+  has_many :reports, foreign_key: :reporter_id, inverse_of: :reporter, dependent: :nullify
+  has_many :identity_checks, foreign_key: :moderator_id, inverse_of: :moderator, dependent: :nullify
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :unconfirmed_email_address, with: ->(e) { e.strip.downcase.presence }
@@ -89,6 +94,11 @@ class User < ApplicationRecord
   # False if another account has taken the address since.
   def confirm_email_address
     update(email_address: unconfirmed_email_address, unconfirmed_email_address: nil)
+  end
+
+  # A support or moderator account, which only has its own pages. Both are set from the server console.
+  def staff?
+    support? || moderator?
   end
 
   # Whether support can see this account now: the user allowed it less than AccessRequest::DURATION ago.
