@@ -9,8 +9,8 @@
     </svg>
   </summary>
   <div class="absolute right-0 z-10 mt-2 w-40 rounded-md border border-line bg-raised py-1 shadow-lg">
-    <%# Support accounts only have the support pages. %>
-    <% unless Current.user.support? %>
+    <%# Support and moderator accounts only have their own pages. %>
+    <% unless Current.user.staff? %>
       <%= link_to "Profile", profile_path, class: "block px-4 py-2 hover:bg-quiet" %>
       <%# The demo can't save these. %>
       <% unless Current.user.demo? %>

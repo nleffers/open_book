@@ -26,6 +26,7 @@ writer's account with a project already in it, without signing up. The demo can'
 - **Open Mic:** a writer can share a chapter with everyone on Open Book, under their pen name or as Anonymous.
 - **Support** can help with a problem someone reports. To see what's in someone's account, support has to ask, and the
   person allows it for 24 hours.
+- **Moderators** see the comments people report. They can delete one, and find out who made it, which is logged each time.
 
 | A project | A draft |
 |---|---|
@@ -114,6 +115,7 @@ Why things are built the way they are:
 - [0016. Matching chapters between drafts](docs/decisions/0016-matching-chapters.md)
 - [0017. Other forms of writing](docs/decisions/0017-other-forms-of-writing.md)
 - [0018. Error and uptime monitoring](docs/decisions/0018-error-and-uptime-monitoring.md)
+- [0019. Reports and moderators](docs/decisions/0019-reports-and-moderators.md)
 
 ## More
 

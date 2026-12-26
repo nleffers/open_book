@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_013421) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_052815) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -83,6 +83,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_013421) do
     t.datetime "updated_at", null: false
     t.datetime "deleted_at"
     t.datetime "read_at"
+    t.boolean "deleted_by_moderator", default: false, null: false
     t.index ["chapter_id"], name: "index_comments_on_chapter_id"
     t.index ["readership_id"], name: "index_comments_on_readership_id"
   end
@@ -95,6 +96,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_013421) do
     t.text "notes"
     t.string "unit", default: "chapter", null: false
     t.index ["project_id", "number"], name: "index_drafts_on_project_id_and_number", unique: true
+  end
+
+  create_table "identity_checks", force: :cascade do |t|
+    t.bigint "reported_comment_id", null: false
+    t.bigint "moderator_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["moderator_id"], name: "index_identity_checks_on_moderator_id"
+    t.index ["reported_comment_id"], name: "index_identity_checks_on_reported_comment_id"
   end
 
   create_table "invitations", force: :cascade do |t|
@@ -153,6 +163,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_013421) do
     t.index ["user_id"], name: "index_readerships_on_user_id"
   end
 
+  create_table "reported_comments", force: :cascade do |t|
+    t.bigint "comment_id"
+    t.bigint "project_id"
+    t.bigint "commenter_id"
+    t.string "pseudonym"
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["comment_id"], name: "index_reported_comments_on_comment_id", unique: true
+    t.index ["commenter_id"], name: "index_reported_comments_on_commenter_id"
+    t.index ["project_id"], name: "index_reported_comments_on_project_id"
+  end
+
+  create_table "reports", force: :cascade do |t|
+    t.bigint "reported_comment_id", null: false
+    t.bigint "reporter_id"
+    t.text "body", null: false
+    t.text "note"
+    t.datetime "emailed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reported_comment_id"], name: "index_reports_on_reported_comment_id"
+    t.index ["reporter_id"], name: "index_reports_on_reporter_id"
+  end
+
   create_table "series", force: :cascade do |t|
     t.bigint "writer_id", null: false
     t.string "title", null: false
@@ -206,6 +241,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_013421) do
     t.string "unconfirmed_email_address"
     t.string "color_scheme", default: "light dark", null: false
     t.string "text_size", default: "normal", null: false
+    t.boolean "moderator", default: false, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
@@ -229,6 +265,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_013421) do
   add_foreign_key "comments", "chapters"
   add_foreign_key "comments", "readerships"
   add_foreign_key "drafts", "projects"
+  add_foreign_key "identity_checks", "reported_comments"
+  add_foreign_key "identity_checks", "users", column: "moderator_id"
   add_foreign_key "invitations", "projects"
   add_foreign_key "notifications", "drafts"
   add_foreign_key "notifications", "readerships"
@@ -237,6 +275,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_013421) do
   add_foreign_key "projects", "users", column: "writer_id"
   add_foreign_key "readerships", "projects"
   add_foreign_key "readerships", "users"
+  add_foreign_key "reported_comments", "comments"
+  add_foreign_key "reported_comments", "projects"
+  add_foreign_key "reported_comments", "users", column: "commenter_id"
+  add_foreign_key "reports", "reported_comments"
+  add_foreign_key "reports", "users", column: "reporter_id"
   add_foreign_key "series", "users", column: "writer_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "tickets", "users"

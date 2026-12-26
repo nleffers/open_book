@@ -1,7 +1,8 @@
 # A reader agreeing or disagreeing with a comment, in a private chapter or on Open Mic (posting_id). The writer has no
 # readership, so can't.
 class VotesController < ApplicationController
-  before_action :set_comment
+  include CommentedChapter
+  before_action :set_readership, :set_comment
 
   def update
     vote = @comment.votes.find_or_initialize_by(readership: @readership)
@@ -20,16 +21,8 @@ class VotesController < ApplicationController
 
   private
     def set_comment
-      if params[:posting_id]
-        @posting = Posting.find(params[:posting_id])
-        @chapter = @posting.chapter
-        @readership = @posting.readership_for(Current.user) or raise ActiveRecord::RecordNotFound
-      else
-        @project = Project.visible_to(Current.user).find(params[:project_id])
-        @draft = @project.drafts.visible_to(Current.user).find_by!(number: params[:draft_number])
-        @chapter = @draft.chapters.visible_to(Current.user).find_by!(position: params[:chapter_position])
-        @readership = Current.user.invited_readerships.find_by!(project: @project)
-      end
+      raise ActiveRecord::RecordNotFound unless @readership
+
       @comment = @chapter.comments.undeleted.find(params[:comment_id])
     end
 

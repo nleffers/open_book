@@ -8,7 +8,7 @@ RSpec.describe "A draft's comments", type: :request do
 
   def html = Nokogiri::HTML5(response.body)
   def bell = html.at_css("#notification_bell")["aria-label"]
-  def listed = html.css("main li").map { |item| item.css("p").last.text.strip }
+  def listed = html.css("main li").map { |item| item.at_css("p.whitespace-pre-line").text }
 
   def comment_on(chapter, from, to, body, readership: readerships(:reader))
     chapter.comments.create!(readership:, body:, start_offset: from, end_offset: to)

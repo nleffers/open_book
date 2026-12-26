@@ -6,13 +6,18 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
-  before_action :keep_support_accounts_in_support
+  before_action :keep_staff_in_their_pages
   before_action :keep_demo_accounts_read_only
 
   private
-    # A support account is only for support (#29), so the rest of the app sends it to the support pages.
-    def keep_support_accounts_in_support
-      redirect_to support_root_path if Current.user&.support?
+    # A support account is only for support (#29), and a moderator account only for moderation (#73), so the rest of the app sends
+    # them to their own pages.
+    def keep_staff_in_their_pages
+      if Current.user&.support?
+        redirect_to support_root_path
+      elsif Current.user&.moderator?
+        redirect_to moderation_root_path
+      end
     end
 
     # The demo accounts (#31) can look at anything they could normally see, and change nothing.

@@ -1,0 +1,67 @@
+<% content_for :title, "Reported comment by #{@reported_comment.commenter_name}" %>
+
+<div class="mx-auto max-w-2xl">
+  <p><%= link_to "Reports", moderation_reported_comments_path, class: "link" %></p>
+  <h1>Comment by <%= @reported_comment.commenter_name %></h1>
+
+  <p class="panel mt-6 whitespace-pre-line wrap-anywhere"><%= @reported_comment.body %></p>
+  <% unless @reported_comment.comment_up? %>
+    <p class="mt-2 text-soft">It's been deleted<%= " by a moderator" if @reported_comment.comment&.deleted_by_moderator? %>. This is what it said when it was last reported.</p>
+  <% end %>
+
+  <div class="mt-6 flex flex-wrap items-center gap-3">
+    <% if @reported_comment.comment_up? %>
+      <%= button_to "Delete comment", moderation_reported_comment_comment_path(@reported_comment), method: :delete,
+            form: { data: { turbo_confirm: "Delete this comment? This can't be undone." } }, class: "btn btn-danger" %>
+    <% end %>
+    <% if @reported_comment.closed? %>
+      <p class="text-soft">Closed <%= time_ago_in_words(@reported_comment.closed_at) %> ago.</p>
+    <% else %>
+      <%= button_to "Close", moderation_reported_comment_closure_path(@reported_comment), class: "btn btn-secondary" %>
+    <% end %>
+  </div>
+
+  <section class="mt-10">
+    <h2><%= pluralize(@reported_comment.reports.size, "report") %></h2>
+    <ul class="mt-2 divide-y divide-line">
+      <% @reported_comment.reports.each do |report| %>
+        <li class="py-3">
+          <p class="text-sm text-soft"><%= time_ago_in_words(report.created_at) %> ago<%= ", with no note" unless report.note %></p>
+          <% if report.note %>
+            <p class="mt-1 whitespace-pre-line wrap-anywhere"><%= report.note %></p>
+          <% end %>
+          <% if report.body != @reported_comment.body %>
+            <p class="mt-2 text-sm text-soft">The comment was different then:</p>
+            <p class="mt-1 whitespace-pre-line wrap-anywhere"><%= report.body %></p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section class="mt-10">
+    <h2>Who this is</h2>
+    <% if @identity_check %>
+      <% if commenter = @reported_comment.commenter %>
+        <dl class="mt-2 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-1">
+          <dt class="text-soft">Name</dt><dd class="wrap-anywhere"><%= commenter.name %></dd>
+          <dt class="text-soft">Email address</dt><dd class="wrap-anywhere"><%= commenter.email_address %></dd>
+        </dl>
+      <% else %>
+        <p class="mt-2">Their account has been deleted.</p>
+      <% end %>
+    <% else %>
+      <p class="mt-2 text-soft">This shows you their name and email address. Every time is logged below.</p>
+      <%= button_to "Find out who this is", moderation_reported_comment_identity_checks_path(@reported_comment), class: "btn btn-secondary mt-3" %>
+    <% end %>
+
+    <% if @reported_comment.identity_checks.any? %>
+      <h3 class="mt-6">Who has found out</h3>
+      <ul class="mt-2 text-sm">
+        <% @reported_comment.identity_checks.includes(:moderator).each do |check| %>
+          <li class="py-1 wrap-anywhere"><%= check.moderator&.email_address || "A deleted moderator account" %>, <%= time_ago_in_words(check.created_at) %> ago</li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</div>

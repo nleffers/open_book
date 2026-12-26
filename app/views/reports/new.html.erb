@@ -1,0 +1,25 @@
+<% content_for :title, "Report a comment" %>
+<% name = @comment.readership&.pseudonym || "Author" %>
+<% comment_path = @posting ? posting_path(@posting, anchor: dom_id(@comment)) : project_draft_chapter_path(@project, @draft.number, @chapter.position, anchor: dom_id(@comment)) %>
+
+<div class="mx-auto max-w-2xl">
+  <p><%= link_to @chapter.display_title, comment_path, class: "link" %></p>
+  <h1>Report a comment</h1>
+
+  <div class="panel mt-6">
+    <p class="text-sm text-soft"><strong><%= name %></strong></p>
+    <%= render "comments/body", comment: @comment %>
+  </div>
+
+  <% if @comment.reported_comment&.reported_by?(Current.user) %>
+    <p class="mt-6" role="status">You've reported this comment. The moderators will look at it.</p>
+  <% else %>
+    <p class="mt-6 text-soft">This sends the comment to Open Book's moderators. <%= name %> isn't told that you reported it.</p>
+
+    <%= form_with url: { action: :create }, scope: :report, class: "mt-6" do |form| %>
+      <%= form.label :note, "Anything the moderators should know? (optional)" %>
+      <%= form.text_area :note, rows: 5, class: "field mt-2" %>
+      <%= form.submit "Report", class: "btn btn-primary mt-4" %>
+    <% end %>
+  <% end %>
+</div>

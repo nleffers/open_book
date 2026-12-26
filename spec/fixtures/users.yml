@@ -35,3 +35,11 @@ support:
   support: true
   password_digest: <%= password_digest %>
   adult_confirmed_at: <%= 1.day.ago.to_fs(:db) %>
+
+# A moderator account (#73).
+moderator:
+  email_address: moderator@example.com
+  name: Mo Moderator
+  moderator: true
+  password_digest: <%= password_digest %>
+  adult_confirmed_at: <%= 1.day.ago.to_fs(:db) %>

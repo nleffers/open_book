@@ -8,6 +8,7 @@ class Project < ApplicationRecord
   # The people reading it now, by invite.
   has_many :reading_users, -> { merge(Readership.invited) }, through: :readerships, source: :user
   has_many :uploads, dependent: :destroy
+  has_many :reported_comments, dependent: :nullify
 
   # The projects this user wrote, and the ones they can read.
   scope :visible_to, ->(user) { where(writer: user).or(where(id: user.reading.select(:id))) }

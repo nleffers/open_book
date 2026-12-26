@@ -204,6 +204,24 @@ RSpec.describe "Accessibility", type: :system do
       expect_accessible support_user_project_draft_path(users(:one), novel, 1)
       expect_accessible support_user_project_draft_chapter_path(users(:one), novel, 1, 1)
     end
+
+    it "reporting a comment, and the moderators' pages" do
+      comment = comment_with_a_vote
+      sign_in users(:one)
+      report_path = new_project_draft_chapter_comment_report_path(novel, 1, 1, comment)
+      expect_accessible report_path
+      click_button "Report"
+      expect(page).to have_text("You've reported this comment.")
+      expect_accessible
+
+      Capybara.reset_sessions!
+      sign_in users(:moderator)
+      expect_accessible moderation_reported_comments_path
+      expect_accessible moderation_reported_comment_path(ReportedComment.sole)
+      click_button "Find out who this is"
+      expect(page).to have_text("Ben Two")
+      expect_accessible
+    end
   end
 
   def upload(status, **fields)
