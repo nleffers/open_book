@@ -10,6 +10,8 @@ Rails.application.routes.draw do
   resource :demo_session, only: :create
   # The signed-in user's own page. There are no pages about other users.
   resource :profile, only: %i[ show edit update destroy ]
+  # What Open Book keeps, and who can see it.
+  resource :privacy_policy, only: :show, path: "privacy"
   # The link sent to someone who's signed up, such as /registration_confirmations/abc123.
   resources :registration_confirmations, only: %i[ show update ], param: :token
   # The link sent to a new email address, such as /email_confirmations/abc123.

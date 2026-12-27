@@ -1,0 +1,81 @@
+<% content_for :title, "Privacy" %>
+
+<div class="mx-auto max-w-2xl">
+  <h1>Privacy</h1>
+  <p class="mt-4 text-soft">Open Book has no ads and no tracking, and your data is never sold. The only cookies are the ones that keep you signed in and make the site work.</p>
+
+  <section class="mt-8">
+    <h2>Who can see your writing</h2>
+    <ul class="mt-2 list-disc ml-6 space-y-2">
+      <li>The readers you invite, once you've ticked a chapter for them.</li>
+      <li>Everyone who's signed in, if you share a chapter on Open Mic.</li>
+      <li>Support, only if you say yes when they ask, and only for 24 hours.</li>
+      <li>Chapters are stored encrypted, but whoever runs Open Book has the keys, so they could read them.</li>
+    </ul>
+  </section>
+
+  <section class="mt-8">
+    <h2>Who can see who you are</h2>
+    <ul class="mt-2 list-disc ml-6 space-y-2">
+      <li>If you share your writing, people see your pen name, or your name if you don't have one. On Open Mic you can be Anonymous.</li>
+      <li>If you read someone's project, other readers only see your pseudonym, which is different for each project.</li>
+      <li>The writer who invited you can see your email address next to your pseudonym.</li>
+      <li>On Open Mic, the writer only sees your pseudonym.</li>
+      <li>Support can see your name, pen name and email address.</li>
+      <li>If one of your comments is reported, a moderator can find out your name and email address. Every time is logged.</li>
+    </ul>
+  </section>
+
+  <section class="mt-8">
+    <h2>What we keep, and for how long</h2>
+    <dl class="mt-2 space-y-4">
+      <div>
+        <dt class="font-semibold">Your account</dt>
+        <dd>Your name, pen name, email address, password (scrambled, so nobody can read it), settings, and when you said you're 18 or older. Kept until you delete your account.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold">Your projects</dt>
+        <dd>Kept until you delete them or your account. The file you upload is deleted once it's been turned into chapters.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold">Your reading</dt>
+        <dd>Which chapters you've opened, and your comments and votes. You can delete a comment. If you delete your account, your comments on other people's projects stay under your pseudonym, without your name or email address.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold">Invites</dt>
+        <dd>The email address of anyone you invite, until they accept or decline, or you cancel it.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold">Where you're signed in</dt>
+        <dd>The IP address and browser you signed in with, until you sign out there.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold">Reports and bans</dt>
+        <dd>What you send to support, with your email address. Comments that are reported, and what they said. Who's been banned, and why. When you've let support see your account. We keep all of these, even after an account is deleted. If you're banned when you delete yours, we also keep a scrambled copy of your email address, so the ban still works.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold">Server logs</dt>
+        <dd>The pages people visit and their IP addresses. Old ones are deleted to make room for new ones.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold">Backups</dt>
+        <dd>An encrypted copy of the database is made every day and deleted after 30 days. So anything you delete is gone from the backups after that.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="mt-8">
+    <h2>Other companies involved</h2>
+    <ul class="mt-2 list-disc ml-6 space-y-2">
+      <li><strong>Oracle</strong> runs the servers that everything is stored on.</li>
+      <li><strong>Resend</strong> sends our emails, and keeps a copy of each for 30 days.</li>
+      <li><strong>Cloudflare</strong> stores the encrypted backups.</li>
+      <li><strong>Pwned Passwords</strong> checks whether a new password has been in a data breach. It's sent the first 5 characters of a scrambled copy, never the password.</li>
+    </ul>
+  </section>
+
+  <section class="mt-8">
+    <h2>Questions</h2>
+    <p class="mt-2">Ask by <%= link_to "reporting a problem", new_ticket_path, class: "link" %>. You can change or delete your account from your profile.</p>
+  </section>
+</div>
