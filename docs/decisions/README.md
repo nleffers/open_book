@@ -32,6 +32,7 @@ and what the choice costs. They're written right after the work they describe.
 | [0023](0023-retrying-emails.md) | Trying emails again | Accepted |
 | [0024](0024-backups.md) | Backups | Accepted |
 | [0025](0025-limiting-emails.md) | Limiting one person's emails | Accepted |
+| [0026](0026-two-step-sign-in.md) | Two-step sign-in for staff | Accepted |
 
 ## Format
 

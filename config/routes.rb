@@ -3,6 +3,9 @@ Rails.application.routes.draw do
 
   resource :registration, only: %i[ new create ]
   resource :session
+  # For support and moderator accounts, after their password: a code from an authenticator app, and setting up the app.
+  resource :second_step, only: %i[ new create ]
+  resource :authenticator, only: %i[ new create ]
   # "Try the demo" on the sign-in page (#31).
   resource :demo_session, only: :create
   # The signed-in user's own page. There are no pages about other users.

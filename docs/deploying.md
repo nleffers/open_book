@@ -167,6 +167,24 @@ Deploys don't touch accessories. Postgres keeps running, with its data, across a
   moved to the new version, for example by dumping and restoring it.
 - **Backups** are made every day by the app. `docs/backups.md` covers them, and how to restore one.
 
+## Support and moderator accounts
+
+There's no page for making one. Open a console (`bin/kamal console -d staging`), and change an existing account:
+
+```ruby
+User.find_by!(email_address: "someone@example.com").update!(moderator: true)   # or support: true
+```
+
+The next time they sign in, they set up an authenticator app ([decision record 0026](decisions/0026-two-step-sign-in.md)). Have them do
+it straight away: until then, the password is all it takes.
+
+**If someone loses their app,** make sure it's really them, then reset it. They're signed out everywhere, and set up a new one the next
+time they sign in:
+
+```ruby
+User.find_by!(email_address: "someone@example.com").reset_second_step
+```
+
 ## Monitoring
 
 [Decision record 0018](decisions/0018-error-and-uptime-monitoring.md) has the reasons.

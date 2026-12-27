@@ -23,6 +23,10 @@ gem "bcrypt", "~> 3.1.7"
 # Rejects passwords found in known data breaches, via the Pwned Passwords range API [https://github.com/philnash/pwned]
 gem "pwned", "~> 2.4"
 
+# The codes and the QR code for two-step sign-in [https://github.com/mdp/rotp] [https://github.com/whomwah/rqrcode]
+gem "rotp", "~> 6.4"
+gem "rqrcode", "~> 3.2"
+
 # Reads zipped Scrivener projects [https://github.com/rubyzip/rubyzip]
 gem "rubyzip", "~> 3.7", require: "zip"
 

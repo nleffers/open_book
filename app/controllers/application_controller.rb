@@ -20,6 +20,14 @@ class ApplicationController < ActionController::Base
       end
     end
 
+    # For the support and moderation pages. Until it's done, they send someone to it and it brings them back.
+    def require_second_step
+      return if Current.session.second_step_at?
+
+      session[:return_to_after_authenticating] = request.url if request.get? || request.head?
+      redirect_to Current.user.otp_secret? ? new_second_step_path : new_authenticator_path
+    end
+
     # The demo accounts (#31) can look at anything they could normally see, and change nothing.
     def keep_demo_accounts_read_only
       redirect_back_or_to root_path, alert: "The demo can't change anything." if Current.user&.demo? && !request.get? && !request.head?

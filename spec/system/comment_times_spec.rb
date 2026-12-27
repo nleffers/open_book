@@ -172,6 +172,7 @@ RSpec.describe "When a comment was made", type: :system do
     click_button "Sign out"
     expect(page).to have_css("h1", text: "Sign in")
     sign_in users(:support)
+    users(:support).sessions.last.touch(:second_step_at)
     visit support_user_project_draft_chapter_path(users(:one), projects(:novel), 1, 1)
     expect(times_in(find("#comments"))).to eq([ "3 hours ago" ])
     find("#comments time").hover

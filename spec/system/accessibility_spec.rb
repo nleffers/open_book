@@ -197,6 +197,8 @@ RSpec.describe "Accessibility", type: :system do
       ticket = Ticket.create!(body: "It broke", user: users(:one))
 
       sign_in users(:support)
+      expect_accessible new_authenticator_path
+      users(:support).sessions.last.touch(:second_step_at)
       expect_accessible support_tickets_path
       expect_accessible support_ticket_path(ticket)
       expect_accessible support_users_path
@@ -218,7 +220,10 @@ RSpec.describe "Accessibility", type: :system do
       expect_accessible
 
       Capybara.reset_sessions!
+      users(:moderator).update!(otp_secret: ROTP::Base32.random)
       sign_in users(:moderator)
+      expect_accessible new_second_step_path
+      users(:moderator).sessions.last.touch(:second_step_at)
       expect_accessible moderation_reported_comments_path
       expect_accessible moderation_reported_comment_path(ReportedComment.sole)
       click_button "Find out who this is"

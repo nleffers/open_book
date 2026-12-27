@@ -41,6 +41,8 @@ class User < ApplicationRecord
   TEXT_SIZES = %w[ small normal large ]
   validates :text_size, inclusion: { in: TEXT_SIZES }
 
+  encrypts :otp_secret
+
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :name, presence: true
   validate :email_address_is_not_banned, if: :email_address_changed?
@@ -148,6 +150,27 @@ class User < ApplicationRecord
   # A support or moderator account, which only has its own pages. Both are set from the server console.
   def staff?
     support? || moderator?
+  end
+
+  # A staff account also needs a code from an authenticator app to sign in (decision record 0026). The app and this work out the same
+  # codes from a secret they share. This is how the app is given it, as a link or a QR code.
+  def otp_uri(secret)
+    ROTP::TOTP.new(secret, issuer: "Open Book").provisioning_uri(email_address)
+  end
+
+  # Whether the code is right. Each one only works once, and until 30 seconds after the app stops showing it. A right one saves a new
+  # secret. The lock stops two requests from using the same code.
+  def use_otp(code, secret: otp_secret)
+    with_lock do
+      used_at = ROTP::TOTP.new(secret).verify(code.to_s.delete(" "), drift_behind: 30, after: otp_used_at)
+      used_at.present? && update!(otp_secret: secret, otp_used_at: Time.zone.at(used_at))
+    end
+  end
+
+  # For the server's console, when someone loses their app. They're signed out, and set up a new one the next time they sign in.
+  def reset_second_step
+    update!(otp_secret: nil)
+    sessions.destroy_all
   end
 
   # Whether support can see this account now: the user allowed it less than AccessRequest::DURATION ago.
