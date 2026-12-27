@@ -43,7 +43,7 @@ RSpec.describe "Banning someone from a project", type: :request do
       by_reader, by_writer = comment_by(open_mic_reader), comment_by(nil)
       get project_draft_chapter_path(novel, 1, 1)
       expect(main.at_css("#comment_#{by_reader.id} a[href='#{new_project_readership_ban_path(novel, open_mic_reader)}']").text).to eq("Ban")
-      expect(main.css("#comment_#{by_writer.id} a").map(&:text)).to eq([ "Report" ])
+      expect(main.css("#comment_#{by_writer.id} a")).to be_empty
       get project_draft_comments_path(novel, 1)
       expect(main.css("li a").map(&:text)).to include("Ban")
     end
