@@ -97,7 +97,7 @@ Where email goes in each environment:
   file and deploy.
 - **The daily limit:** Resend's free plan allows 100 emails a day for the whole account, shared by
   staging, production and any other project on it. Past that, emails wait and are tried again for about 7 days
-  (`app/jobs/email_delivery_job.rb`).
+  (`app/jobs/email_delivery_job.rb`). One person can use up to 20 a day (`app/controllers/concerns/email_limit.rb`).
 - **Replacing a key:** create a new one in Resend with the same access, put it in that environment's
   credentials, deploy, then delete the old key in Resend.
 

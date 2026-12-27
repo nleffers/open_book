@@ -1,10 +1,12 @@
 # The writer sends and cancels invites on their project's page. The person invited opens the link in the email, or finds the
 # invite with their notifications, and accepts it there (AcceptancesController) or declines it.
 class InvitationsController < ApplicationController
+  include EmailLimit
   allow_unauthenticated_access only: :show
   before_action :set_own_project, only: :create
   # Each invite sends an email, so the writer can't send a flood of them.
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to project_path(params[:project_id]), alert: "Try again later." }
+  limit_emails only: :create, with: -> { redirect_to project_path(params[:project_id]), alert: "Try again tomorrow." }
 
   # Inviting someone again sends them a new link.
   def create
