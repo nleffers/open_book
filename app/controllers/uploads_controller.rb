@@ -1,7 +1,7 @@
 # Only the writer can upload to a project, and see what they've uploaded.
 class UploadsController < ApplicationController
   before_action :set_project
-  before_action :set_upload, only: %i[ show update ]
+  before_action :set_upload, only: :show
   before_action :wait_for_the_last_upload, only: %i[ new create ]
 
   def new
@@ -18,7 +18,7 @@ class UploadsController < ApplicationController
     end
   end
 
-  # Says how it's going, or asks what to import, until the chapters are saved.
+  # Says how it's going, or asks what to import (UploadChoicesController), until the chapters are saved.
   def show
     return @folders = @upload.folders if @upload.choosing?
     return unless @upload.converted?
@@ -26,18 +26,6 @@ class UploadsController < ApplicationController
     # A Scrivener project can become several drafts, so it goes to the list of them.
     draft = @project.drafts.last
     redirect_to @upload.scrivener? ? @project : project_draft_path(@project, draft.number), notice: draft.saved_message
-  end
-
-  # The writer chose which folders and snapshots to import.
-  def update
-    version_ids = params.permit(upload: { version_ids: [] }).dig(:upload, :version_ids).to_a.compact_blank
-
-    if version_ids.any?
-      @upload.choose(version_ids)
-      redirect_to project_upload_path(@project, @upload)
-    else
-      redirect_to project_upload_path(@project, @upload), alert: "Tick at least one thing to import."
-    end
   end
 
   private

@@ -2,7 +2,7 @@
 class BansController < ApplicationController
   before_action :set_project
   before_action :set_readership, only: %i[ new create ]
-  before_action :set_ban, only: %i[ show destroy ]
+  before_action :set_ban, only: :show
 
   def new
     if ban = @readership.bans.current.by_writers.first
@@ -23,12 +23,6 @@ class BansController < ApplicationController
   end
 
   def show
-  end
-
-  # Lifts it. The record stays.
-  def destroy
-    @ban.lift!
-    redirect_to project_ban_path(@project, @ban), notice: "Lifted the ban on #{@ban.readership.pseudonym}.", status: :see_other
   end
 
   private

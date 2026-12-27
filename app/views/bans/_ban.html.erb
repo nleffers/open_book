@@ -20,7 +20,7 @@
 
 <% if ban.current? %>
   <div class="mt-8 flex flex-wrap gap-3">
-    <%= button_to "Lift the ban", ban_url, method: :delete, class: "btn btn-primary" %>
+    <%= button_to "Lift the ban", lift_url, class: "btn btn-primary" %>
     <%= button_to "Turn down the appeal", refusal_url, form: { data: { turbo_confirm: local_assigns[:refusal_question] } }, class: "btn btn-secondary" if ban.appeal_waiting? %>
   </div>
 <% end %>

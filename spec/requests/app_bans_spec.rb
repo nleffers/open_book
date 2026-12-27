@@ -46,7 +46,7 @@ RSpec.describe "Banning someone from Open Book", type: :request do
       post moderation_ban_refusal_path(made)
       follow_redirect!
       expect(main.text).to include("unless you lift the ban")
-      delete moderation_ban_path(made)
+      post moderation_ban_lift_path(made)
       expect(users(:one)).not_to be_banned
     end
 

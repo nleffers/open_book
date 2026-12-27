@@ -2,7 +2,7 @@
 class AcceptancesController < ApplicationController
   def create
     invitation = Invitation.not_hidden.find_by_token_for(:acceptance, params[:invitation_token])
-    return render "invitations/expired", status: :not_found unless invitation
+    return render "invitation_links/expired", status: :not_found unless invitation
     return redirect_to invitation_path(params[:invitation_token]) unless invitation.acceptable_by?(Current.user)
 
     readership = invitation.accept(Current.user)
