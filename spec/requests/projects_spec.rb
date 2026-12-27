@@ -37,6 +37,22 @@ RSpec.describe "Projects", type: :request do
     expect(response.body).to include("by A. Keeper")
   end
 
+  it "keeps the line breaks in its description" do
+    novel.update!(description: "A keeper finds a letter.\n\nIt's addressed to her.")
+    sign_in_as users(:two)
+    get project_path(novel)
+    expect(Nokogiri::HTML5(response.body).at_css("main p.whitespace-pre-line").text).to eq("A keeper finds a letter.\n\nIt's addressed to her.")
+  end
+
+  it "says which of the writer's invites have expired" do
+    novel.invitations.create!(email_address: "old@example.com").update_columns(updated_at: 8.days.ago)
+    novel.invitations.create!(email_address: "new@example.com").update_columns(updated_at: 6.days.ago)
+    sign_in_as users(:one)
+    get project_path(novel)
+    invites = Nokogiri::HTML5(response.body).css("#readers li span").map(&:text).grep(/sent/)
+    expect(invites).to eq([ "old@example.com, sent 8 days ago (expired)", "new@example.com, sent 6 days ago" ])
+  end
+
   it "shows a reader the books in the series they can open, in order, without a hint of any others" do
     create = ->(title, position) { Project.create!(writer: users(:one), title:, series: series(:saga), series_position: position) }
     create.("The Secret Book", 3)
@@ -106,6 +122,15 @@ RSpec.describe "Projects", type: :request do
       patch project_path(novel), params: { project: { title: "The Keeper", description: "", series_id: "" } }
       expect(response).to redirect_to(project_path(novel))
       expect(novel.reload).to have_attributes(title: "The Keeper", description: "", series: nil)
+    end
+
+    it "has a link back to the project, with the title it still has if a new one is refused" do
+      sign_in_as users(:one)
+      back = -> { Nokogiri::HTML5(response.body).at_css("main a[href='#{project_path(novel)}']").text }
+      get edit_project_path(novel)
+      expect(back.()).to eq("The Lighthouse")
+      patch project_path(novel), params: { project: { title: "" } }
+      expect(back.()).to eq("The Lighthouse")
     end
 
     it "refuses another writer's series" do

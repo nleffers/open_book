@@ -28,6 +28,7 @@ class Moderation::BansController < Moderation::BaseController
   end
 
   def show
+    @hidden_projects = @ban.hidden_projects.count
   end
 
   private

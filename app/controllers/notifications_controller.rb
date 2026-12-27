@@ -4,7 +4,10 @@ class NotificationsController < ApplicationController
   def index
     @invitations = Current.user.invitations.includes(project: :writer).order(updated_at: :desc)
     @appeals = Current.user.appeals_waiting.includes(readership: :project).order(:appealed_at)
+    # Each with how many unread comments it has, and when the last one came.
     @commented_drafts = Current.user.drafts_with_unread_comments.includes(:project).order(:project_id, :number)
+      .joins(chapters: :comments).merge(Comment.unread).group(:id)
+      .select("drafts.*", "COUNT(*) AS unread_count", "MAX(comments.created_at) AS last_comment_at").load
     @notifications = Current.user.notifications.includes(draft: :project).order(created_at: :desc)
   end
 

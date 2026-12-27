@@ -131,7 +131,7 @@
 
   [type="checkbox"],
   [type="radio"] {
-    @apply shrink-0 accent-accent;
+    @apply size-4 shrink-0 accent-accent;
   }
 }
 
@@ -157,6 +157,11 @@
     @apply bg-danger hover:bg-danger-hover text-on-accent;
   }
 
+  /* On a comment: Edit, Delete, Agree and Disagree. */
+  .btn-comment {
+    @apply inline-block rounded-md border border-line px-2 py-0.5 text-xs cursor-pointer;
+  }
+
   .field {
     @apply block w-full rounded-md border border-soft bg-raised px-3 py-2 placeholder:text-soft;
   }
@@ -167,6 +172,34 @@
 
   .panel {
     @apply rounded-md border border-line bg-panel px-6 py-5;
+  }
+
+  /* A list in a panel. */
+  .panel-list {
+    @apply py-2 divide-y divide-line;
+  }
+
+  /* The same, where each whole row is a link. */
+  .panel-links {
+    @apply p-0 divide-y divide-line overflow-hidden;
+
+    a {
+      @apply block px-6 py-4 -outline-offset-2 hover:bg-raised;
+    }
+  }
+
+  /* Names on the left and what they are on the right, in a <dl>. */
+  .facts {
+    @apply grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-1;
+
+    dt {
+      @apply text-soft;
+    }
+  }
+
+  /* Something worked, or something's wrong. */
+  .message {
+    @apply rounded-lg px-3 py-2 font-medium;
   }
 
   /* The sheet a chapter is on. Its watermark is placed inside it. */

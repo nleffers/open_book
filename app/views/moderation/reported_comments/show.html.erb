@@ -14,13 +14,14 @@
       <%= button_to "Delete comment", moderation_reported_comment_comment_path(@reported_comment), method: :delete,
             form: { data: { turbo_confirm: "Delete this comment? This can't be undone." } }, class: "btn btn-danger" %>
     <% end %>
-    <% if readership = @reported_comment.readership %>
-      <% banned = readership.bans.current.by_moderators.first %>
-      <%= link_to banned ? "See project ban" : "Ban from this project", banned ? moderation_ban_path(banned) : new_moderation_reported_comment_ban_path(@reported_comment), class: "btn btn-secondary" %>
+    <% if @project_ban %>
+      <%= link_to "See project ban", moderation_ban_path(@project_ban), class: "btn btn-secondary" %>
+    <% elsif @readership %>
+      <%= link_to "Ban from this project", new_moderation_reported_comment_ban_path(@reported_comment), class: "btn btn-secondary" %>
     <% end %>
-    <% if app_ban = @reported_comment.commenter&.bans&.current&.first %>
+    <% if @app_ban %>
       <%# Only a link from the comment they were banned for, or it would say what else they've written. %>
-      <%= app_ban.reported_comment == @reported_comment ? link_to("See Open Book ban", moderation_ban_path(app_ban), class: "btn btn-secondary") : tag.p("Banned from Open Book.", class: "text-soft") %>
+      <%= @app_ban.reported_comment == @reported_comment ? link_to("See Open Book ban", moderation_ban_path(@app_ban), class: "btn btn-secondary") : tag.p("Banned from Open Book.", class: "text-soft") %>
     <% elsif @reported_comment.commenter&.can_be_banned? %>
       <%= link_to "Ban from Open Book", new_moderation_reported_comment_app_ban_path(@reported_comment), class: "btn btn-secondary" %>
     <% end %>
@@ -53,9 +54,9 @@
     <h2>Who this is</h2>
     <% if @identity_check %>
       <% if commenter = @reported_comment.commenter %>
-        <dl class="mt-2 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-1">
-          <dt class="text-soft">Name</dt><dd class="wrap-anywhere"><%= commenter.name %></dd>
-          <dt class="text-soft">Email address</dt><dd class="wrap-anywhere"><%= commenter.email_address %></dd>
+        <dl class="facts mt-2">
+          <dt>Name</dt><dd class="wrap-anywhere"><%= commenter.name %></dd>
+          <dt>Email address</dt><dd class="wrap-anywhere"><%= commenter.email_address %></dd>
         </dl>
       <% else %>
         <p class="mt-2">Their account has been deleted.</p>
@@ -65,10 +66,10 @@
       <%= button_to "Find out who this is", moderation_reported_comment_identity_checks_path(@reported_comment), class: "btn btn-secondary mt-3" %>
     <% end %>
 
-    <% if @reported_comment.identity_checks.any? %>
+    <% if @identity_checks.any? %>
       <h3 class="mt-6">Who has found out</h3>
       <ul class="mt-2 text-sm">
-        <% @reported_comment.identity_checks.includes(:moderator).each do |check| %>
+        <% @identity_checks.each do |check| %>
           <li class="py-1 wrap-anywhere"><%= check.moderator&.email_address || "A deleted moderator account" %>, <%= time_ago_in_words(check.created_at) %> ago</li>
         <% end %>
       </ul>

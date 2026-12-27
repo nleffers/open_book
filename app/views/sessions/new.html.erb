@@ -3,7 +3,7 @@
 <div class="mx-auto max-w-2xl">
   <h1>Sign in</h1>
 
-  <%= form_with url: session_url, class: "contents" do |form| %>
+  <%= form_with url: session_url do |form| %>
     <div class="my-5">
       <%= form.label :email_address %>
       <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "field mt-2" %>
@@ -14,10 +14,8 @@
       <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "field mt-2" %>
     </div>
 
-    <div class="col-span-6 sm:flex sm:items-center sm:gap-4">
-      <div class="inline">
-        <%= form.submit "Sign in", class: "btn btn-primary w-full sm:w-auto text-center" %>
-      </div>
+    <div class="sm:flex sm:items-center sm:gap-4">
+      <%= form.submit "Sign in", class: "btn btn-primary w-full sm:w-auto" %>
 
       <div class="mt-4 text-sm text-soft sm:mt-0">
         <%= link_to "Forgot password?", new_password_path, class: "link" %>
@@ -27,7 +25,7 @@
     </div>
   <% end %>
 
-  <% if User.demo_writer %>
+  <% if @demo %>
     <%# Open Book is invite-only, so a new account has nothing in it. The demo shows a writer's account that does. %>
     <div class="mt-10 pt-6 border-t border-line">
       <p class="text-soft">Have a look around a writer's account first, without signing up. It can't be changed.</p>

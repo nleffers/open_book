@@ -10,6 +10,7 @@ class SessionsController < ApplicationController
   limit_emails only: :create, if: :unconfirmed?, with: -> { redirect_to new_session_path, alert: "Try again tomorrow." }
 
   def new
+    @demo = User.demo_writer.present?
   end
 
   def create

@@ -14,7 +14,7 @@
       <%= form.label :password %>
       <%= form.password_field :password, required: true, autofocus: true, autocomplete: "current-password", maxlength: 72, class: "field mt-2" %>
     </div>
-    <%= form.submit "Confirm and sign in", class: "btn btn-primary w-full sm:w-auto text-center" %>
+    <%= form.submit "Confirm and sign in", class: "btn btn-primary w-full sm:w-auto" %>
   <% end %>
 
   <p class="mt-6 text-sm text-soft">Not the one who signed up, or forgot the password? <%= link_to "Choose a new password", new_password_path(email_address: @user.email_address), class: "link" %>. That confirms your address too.</p>

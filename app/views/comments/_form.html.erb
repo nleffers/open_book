@@ -1,3 +1,4 @@
+<%# locals: (comment:, url:) -%>
 <div id="comment_form">
   <%= form_with model: comment, url: url, class: "p-3", data: { passage_target: "form" } do |form| %>
     <% if comment.errors.any? %>

@@ -43,7 +43,7 @@
       <h3 class="mt-4">Invited</h3>
       <ul class="mt-2">
         <% @invitations.each do |invitation| %>
-          <li class="py-1"><%= invitation.email_address %>, sent <%= time_ago_in_words(invitation.updated_at) %> ago<%= " (expired)" if invitation.updated_at < Invitation::LIFETIME.ago %></li>
+          <li class="py-1"><%= invitation.email_address %>, sent <%= time_ago_in_words(invitation.updated_at) %> ago<%= " (expired)" if invitation.expired? %></li>
         <% end %>
       </ul>
     <% end %>

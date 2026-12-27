@@ -17,9 +17,11 @@ class Moderation::AppBansController < Moderation::BaseController
   end
 
   private
-    # Not found if there's nobody left to ban, or it's a demo account.
+    # Not found if there's nobody left to ban, or it's a demo account. The page says how many projects banning them would hide.
     def set_reported_comment
       @reported_comment = ReportedComment.find(params[:reported_comment_id])
       raise ActiveRecord::RecordNotFound unless @reported_comment.commenter&.can_be_banned?
+
+      @projects = @reported_comment.commenter.projects.count
     end
 end

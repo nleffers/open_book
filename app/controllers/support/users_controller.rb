@@ -19,7 +19,7 @@ class Support::UsersController < Support::BaseController
 
     if @active_request
       @projects = @user.projects.order(:title)
-      @series = @user.series.order(:title)
+      @series = @user.series.includes(:projects).order(:title)
     end
   end
 end

@@ -58,6 +58,10 @@ RSpec.describe "Banning someone from Open Book", type: :request do
       get moderation_reported_comment_path(second)
       expect(main.text).to include("Banned from Open Book.")
       expect(main.at_css("a[href='#{moderation_ban_path(made)}']")).to be_nil
+
+      made.lift!
+      get moderation_reported_comment_path(first)
+      expect(main.at_css("a[href='#{new_moderation_reported_comment_app_ban_path(first)}']").text).to eq("Ban from Open Book")
     end
 
     it "isn't offered for demo accounts, or ones that are gone" do

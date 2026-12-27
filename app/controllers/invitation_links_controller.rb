@@ -8,7 +8,7 @@ class InvitationLinksController < ApplicationController
     # project that's hidden, all look the same.
     @invitation = Invitation.not_hidden.find_by_token_for(:acceptance, params[:token])
     return render :expired, status: :not_found unless @invitation
-    return if authenticated?
+    return @acceptable = @invitation.acceptable_by?(Current.user) if authenticated?
 
     return_here_after_authenticating
     @has_account = User.exists?(email_address: @invitation.email_address)

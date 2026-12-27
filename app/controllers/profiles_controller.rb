@@ -7,6 +7,7 @@ class ProfilesController < ApplicationController
   limit_emails only: :update, if: :gives_new_address?, with: -> { redirect_to profile_path, alert: "Try again tomorrow." }
 
   def show
+    @sessions = @user.sessions.unexpired.order(created_at: :desc)
   end
 
   def edit

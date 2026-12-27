@@ -5,5 +5,5 @@
   <h1>Share <%= @chapter.display_title %> on Open Mic</h1>
   <p class="mt-2 text-soft">Everyone on Open Book will be able to read it and comment on it, and to see the comments it already has.</p>
 
-  <%= render "form", posting: @posting %>
+  <%= render "form", posting: @posting, url: project_draft_chapter_posting_path(@project, @draft.number, @chapter.position), pen_name: @project.writer.pen_name_or_name %>
 </div>

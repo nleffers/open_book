@@ -69,6 +69,19 @@ RSpec.describe "A draft's comments", type: :request do
   end
 
   describe "unread comments" do
+    it "are counted for each draft, with when the last one came" do
+      later = drafts(:second).chapters.create!(position: 1, title: "The Letter", body_html: "<p>The lamp had gone out again.</p>")
+      comment_on(opening, 4, 8, "Why twice?").update_columns(created_at: 3.days.ago)
+      comment_on(chapters(:storm), 3, 10, "Which morning?").update_columns(created_at: 2.days.ago)
+      comment_on(opening, 4, 8, "Seen it").update_columns(created_at: 1.day.ago, read_at: Time.current)
+      comment_on(later, 4, 8, "Better").update_columns(created_at: 5.days.ago)
+
+      sign_in_as users(:one)
+      get notifications_path
+      expect(html.css("main li").map { |item| item.text.squish })
+        .to eq([ "2 unread comments on The Lighthouse, draft 1 2 days ago", "1 unread comment on The Lighthouse, draft 2 5 days ago" ])
+    end
+
     it "are one line in the bell for each draft, until the page has shown them" do
       comment_on opening, 4, 8, "Why twice?"
       comment_on opening, 4, 8, "And why that week?"

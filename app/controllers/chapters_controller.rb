@@ -10,6 +10,7 @@ class ChaptersController < ApplicationController
     @next = @chapters.find { |chapter| chapter.position > @chapter.position }
 
     @whats_new = @draft.whats_new[@chapter.id]
+    @earlier_draft = @draft.earlier_draft if @whats_new
 
     # The writer has no readership, so their own visits aren't recorded.
     @readership = Current.user.invited_readerships.find_by(project: @project)

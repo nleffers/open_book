@@ -1,5 +1,5 @@
-<%# One ban and its appeal, for whoever made it. Pass where its buttons go, and a question to ask before turning an appeal down, if
-    there is one. %>
+<%# locals: (ban:, lift_url:, refusal_url:, refusal_question: nil) -%>
+<%# One ban and its appeal, for whoever made it. refusal_question is asked before turning an appeal down. %>
 <section class="mt-6">
   <h2>Reason</h2>
   <p class="mt-2 whitespace-pre-line wrap-anywhere"><%= ban.reason %></p>
@@ -21,6 +21,6 @@
 <% if ban.current? %>
   <div class="mt-8 flex flex-wrap gap-3">
     <%= button_to "Lift the ban", lift_url, class: "btn btn-primary" %>
-    <%= button_to "Turn down the appeal", refusal_url, form: { data: { turbo_confirm: local_assigns[:refusal_question] } }, class: "btn btn-secondary" if ban.appeal_waiting? %>
+    <%= button_to "Turn down the appeal", refusal_url, form: { data: { turbo_confirm: refusal_question } }, class: "btn btn-secondary" if ban.appeal_waiting? %>
   </div>
 <% end %>

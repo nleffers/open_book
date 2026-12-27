@@ -44,6 +44,16 @@ RSpec.describe "The demo", type: :request do
     expect(response).to redirect_to(new_session_path)
   end
 
+  it "doesn't try to mark comments read, as the writer's own page does" do
+    read_url = -> { html.at_css("[data-controller~=passage]")["data-passage-read-url-value"] }
+    sign_in_as users(:one)
+    get project_draft_chapter_path(projects(:novel), 1, 1)
+    expect(read_url.()).to eq(project_draft_chapter_read_comments_path(projects(:novel), 1, 1))
+    demo
+    get project_draft_chapter_path(projects(:novel), 1, 1)
+    expect(read_url.()).to be_blank
+  end
+
   it "opens its own Open Mic posting, but not someone else's" do
     own = Posting.create!(chapter: chapters(:opening))
     demo

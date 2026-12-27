@@ -5,7 +5,7 @@
   <h1><%= @chapter.display_title %> on Open Mic</h1>
   <p class="mt-2"><%= link_to "See it on Open Mic", posting_path(@posting), class: "link" %></p>
 
-  <%= render "form", posting: @posting %>
+  <%= render "form", posting: @posting, url: project_draft_chapter_posting_path(@project, @draft.number, @chapter.position), pen_name: @project.writer.pen_name_or_name %>
 
   <%# Its comments stay, and only the readers it's shared with can see it again. %>
   <%= button_to "Remove from Open Mic", project_draft_chapter_posting_path(@project, @draft.number, @chapter.position), method: :delete,

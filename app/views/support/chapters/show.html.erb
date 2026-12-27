@@ -9,7 +9,7 @@
     <h1><%= @chapter.display_title %></h1>
 
     <%# Support gets no copy guard, only a watermark, in case a screenshot of it gets out. %>
-    <article class="mt-8 prose prose-lg prose-book max-w-none font-serif"><%= sanitize(@chapter.body_html, scrubber: ManuscriptHtml::Scrubber.new) %></article>
+    <article class="mt-8 prose prose-lg prose-book max-w-none font-serif"><%= manuscript_html(@chapter.body_html) %></article>
     <%= render "chapters/watermark", mark: "Support" %>
   </div>
 

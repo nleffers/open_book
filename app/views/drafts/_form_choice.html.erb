@@ -1,3 +1,4 @@
+<%# locals: (form:, label:) -%>
 <%# What the writer is uploading or pasting, which decides what its chapters are called and where they start. %>
 <%= form.label :form, label %>
 <%= form.select :form, Draft::FORMS.keys, { prompt: "Choose one" }, required: true, aria: { describedby: "form_hint" }, class: "field mt-2" %>

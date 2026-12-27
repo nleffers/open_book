@@ -5,13 +5,13 @@
   <p class="mt-2 text-soft">Every ban moderators have made. Ones with an appeal to answer are first.</p>
 
   <% if @bans.any? %>
-    <ul class="panel mt-8 p-0 divide-y divide-line overflow-hidden">
+    <ul class="panel panel-links mt-8">
       <% @bans.each do |ban| %>
         <li>
-          <%= link_to moderation_ban_path(ban), class: "block px-6 py-4 -outline-offset-2 hover:bg-raised" do %>
+          <%= link_to moderation_ban_path(ban) do %>
             <span class="block font-semibold"><%= ban.pseudonym %></span>
             <span class="block text-sm text-soft">
-              Banned from <%= ban.from_app? ? "Open Book" : "a project" %> <%= time_ago_in_words(ban.created_at) %> ago<%= if ban.appeal_waiting? then ", appeal waiting" elsif !ban.current? then ", lifted" elsif ban.turned_down_at? then ", appeal turned down" end %>
+              <%= [ "Banned from #{ban.from_app? ? "Open Book" : "a project"} #{time_ago_in_words(ban.created_at)} ago", ban_status(ban) ].compact.join(", ") %>
             </span>
           <% end %>
         </li>

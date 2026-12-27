@@ -17,6 +17,7 @@ class SeriesController < ApplicationController
   end
 
   def show
+    @books = @series.projects.to_a
   end
 
   def edit

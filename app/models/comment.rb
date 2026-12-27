@@ -51,6 +51,16 @@ class Comment < ApplicationRecord
     readership ? readership.user : draft.project.writer
   end
 
+  # As readers see it.
+  def commenter_name
+    readership&.pseudonym || "Author"
+  end
+
+  # Nil if they haven't voted, or they're the writer, who can't.
+  def vote_by(readership)
+    votes.find { |vote| vote.readership_id == readership.id } if readership
+  end
+
   def deleted?
     deleted_at?
   end

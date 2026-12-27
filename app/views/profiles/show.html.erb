@@ -3,10 +3,10 @@
 <div class="mx-auto max-w-2xl">
   <h1>Profile</h1>
 
-  <dl class="mt-8 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-1">
-    <dt class="text-soft">Name</dt><dd><%= @user.name %></dd>
-    <dt class="text-soft">Pen name</dt><dd><%= @user.pen_name || "None" %></dd>
-    <dt class="text-soft">Email address</dt><dd><%= @user.email_address %></dd>
+  <dl class="facts mt-8">
+    <dt>Name</dt><dd><%= @user.name %></dd>
+    <dt>Pen name</dt><dd><%= @user.pen_name || "None" %></dd>
+    <dt>Email address</dt><dd><%= @user.email_address %></dd>
   </dl>
   <% if @user.unconfirmed_email_address %>
     <p class="mt-2 text-soft">To change it to <strong><%= @user.unconfirmed_email_address %></strong>, open the link we sent there.</p>
@@ -18,11 +18,11 @@
     <p class="mt-2 text-soft">About new drafts and chapters in the projects you read, and unread comments on your own. You can also turn emails off for one project you read, on its page.</p>
     <%= form_with model: @user, url: profile_path, class: "mt-4" do |form| %>
       <div class="flex items-center gap-2">
-        <%= form.check_box :email_notifications, class: "h-4 w-4" %>
+        <%= form.check_box :email_notifications %>
         <%= form.label :email_notifications, "Email me" %>
       </div>
       <div class="mt-2 flex items-center gap-2">
-        <%= form.check_box :in_app_notifications, class: "h-4 w-4" %>
+        <%= form.check_box :in_app_notifications %>
         <%= form.label :in_app_notifications, "Notify me in the app" %>
       </div>
       <%= form.submit "Save", class: "btn btn-primary mt-4" %>
@@ -35,7 +35,7 @@
       <div class="space-y-2" role="radiogroup" aria-labelledby="colors">
         <% { "light dark" => "Same as my device", "light" => "Light", "dark" => "Dark" }.each do |scheme, name| %>
           <div class="flex items-center gap-2">
-            <%= form.radio_button :color_scheme, scheme, class: "h-4 w-4" %>
+            <%= form.radio_button :color_scheme, scheme %>
             <%= form.label :color_scheme, name, value: scheme %>
           </div>
         <% end %>
@@ -50,7 +50,7 @@
       <h2>Where you're signed in</h2>
       <p class="mt-2 text-soft">Signing in lasts <%= Session::LIFETIME.inspect %>. Changing your password signs you out everywhere but here.</p>
       <ul class="mt-2 divide-y divide-line">
-        <% @user.sessions.unexpired.order(created_at: :desc).each do |session| %>
+        <% @sessions.each do |session| %>
           <li class="py-3 flex items-center justify-between gap-4">
             <div class="min-w-0 wrap-anywhere">
               <p><%= device_name(session) %><% if session == Current.session %>, <strong>this device</strong><% end %></p>

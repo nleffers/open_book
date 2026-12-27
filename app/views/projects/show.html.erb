@@ -5,7 +5,7 @@
 <p class="mt-1 text-soft">by <%= @project.writer.pen_name_or_name %></p>
 
 <% if @project.description.present? %>
-  <p class="mt-4"><%= @project.description %></p>
+  <p class="mt-4 whitespace-pre-line"><%= @project.description %></p>
 <% end %>
 
 <% if @project.writer == Current.user %>
@@ -19,7 +19,7 @@
   <p class="mt-4 text-soft">You're reading this as <strong><%= @readership.pseudonym %></strong>.</p>
   <% if Current.user.email_notifications? %>
     <%= form_with model: [ @project, @readership ], class: "mt-2 flex items-center gap-2 text-soft" do |form| %>
-      <%= form.check_box :emails, class: "h-4 w-4" %>
+      <%= form.check_box :emails %>
       <%= form.label :emails, "Email me when there are new drafts and chapters" %>
       <%= form.submit "Save", class: "btn btn-secondary px-3 py-1 ml-2" %>
     <% end %>

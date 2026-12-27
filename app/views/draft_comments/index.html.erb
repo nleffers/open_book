@@ -9,7 +9,7 @@
   <h1>Comments</h1>
 
   <% if @comments.any? %>
-    <ul class="panel mt-8 py-2 divide-y divide-line">
+    <ul class="panel panel-list mt-8">
       <% @comments.each do |comment| %>
         <li class="py-4">
           <div class="text-sm text-soft">
@@ -19,9 +19,8 @@
             <% end %>
             <%= render "comments/time", comment: comment %>
           </div>
-          <%# The chapter opens this comment's box. See openLinkedComment in passage_controller.js. %>
           <p class="mt-1">
-            <%= link_to project_draft_chapter_path(@project, @draft.number, comment.chapter.position, anchor: dom_id(comment)), class: "link" do %>
+            <%= link_to comment_page_path_for(comment, nil), class: "link" do %>
               <%= comment.chapter.display_title %>: <q class="font-serif italic"><%= truncate(comment.chapter.passage(comment.start_offset, comment.end_offset).squish, length: 200, separator: " ", omission: "…") %></q>
             <% end %>
           </p>
