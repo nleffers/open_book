@@ -1,8 +1,10 @@
 # The signed-in user's own page, from the menu in the header. Nobody else can see it.
 class ProfilesController < ApplicationController
+  include EmailLimit
   before_action :set_user
   # Each try can guess at the current password, or send an email.
   rate_limit to: 10, within: 3.minutes, only: %i[ update destroy ], if: :gives_password?, with: -> { redirect_to profile_path, alert: "Try again later." }
+  limit_emails only: :update, if: :gives_new_address?, with: -> { redirect_to profile_path, alert: "Try again tomorrow." }
 
   def show
   end
@@ -41,6 +43,10 @@ class ProfilesController < ApplicationController
     # Nothing that needs the current password is saved without it, and no email is sent.
     def gives_password?
       params[:user].try(:key?, :password_challenge)
+    end
+
+    def gives_new_address?
+      params[:user].try(:key?, :unconfirmed_email_address) && params[:user][:unconfirmed_email_address].present?
     end
 
     # Not Current.user itself, because the header shows its name, even one that's just been refused.

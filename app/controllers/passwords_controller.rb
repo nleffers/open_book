@@ -1,7 +1,9 @@
 class PasswordsController < ApplicationController
+  include EmailLimit
   allow_unauthenticated_access
   before_action :set_user_by_token, only: %i[ edit update ]
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_password_path, alert: "Try again later." }
+  limit_emails only: :create, with: -> { redirect_to new_password_path, alert: "Try again tomorrow." }
 
   def new
   end

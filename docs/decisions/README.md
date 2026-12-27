@@ -31,6 +31,7 @@ and what the choice costs. They're written right after the work they describe.
 | [0022](0022-confirming-addresses-at-sign-up.md) | Confirming email addresses at sign-up | Accepted |
 | [0023](0023-retrying-emails.md) | Trying emails again | Accepted |
 | [0024](0024-backups.md) | Backups | Accepted |
+| [0025](0025-limiting-emails.md) | Limiting one person's emails | Accepted |
 
 ## Format
 

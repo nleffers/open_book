@@ -1,6 +1,8 @@
 class RegistrationsController < ApplicationController
+  include EmailLimit
   allow_unauthenticated_access
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_registration_path, alert: "Try again later." }
+  limit_emails only: :create, with: -> { redirect_to new_registration_path, alert: "Try again tomorrow." }
 
   # Coming from an invite, the address it was sent to is filled in.
   def new

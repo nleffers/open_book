@@ -25,6 +25,14 @@ RSpec.describe "Sign-in and sign-out", type: :request do
     expect(response.body).to include("Try another email address or password.")
   end
 
+  it "refuses a request without an email address or password" do
+    [ {}, { email_address: "one@example.com" }, { password: "a guess" }, { email_address: { not: "text" }, password: "a guess" } ].each do |params|
+      post(session_path, params:)
+      expect(response).to redirect_to(new_session_path)
+      expect(flash[:alert]).to eq("Try another email address or password.")
+    end
+  end
+
   it "signs out, ending the session" do
     sign_in_as user
     expect { delete session_path }.to change(user.sessions, :count).by(-1)

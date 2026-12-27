@@ -126,6 +126,7 @@ Why things are built the way they are:
 - [0022. Confirming email addresses at sign-up](docs/decisions/0022-confirming-addresses-at-sign-up.md)
 - [0023. Trying emails again](docs/decisions/0023-retrying-emails.md)
 - [0024. Backups](docs/decisions/0024-backups.md)
+- [0025. Limiting one person's emails](docs/decisions/0025-limiting-emails.md)
 
 ## More
 
