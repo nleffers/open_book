@@ -41,6 +41,17 @@ RSpec.describe "Votes", type: :request do
     expect(buttons).to eq("Agree" => "false", "Disagree" => "false")
   end
 
+  it "shows a reader their own vote when they open the page, not anyone else's" do
+    comment.votes.create!(readership: Posting.create!(chapter: comment.chapter).readership_for(users(:four)), agree: false)
+    pressed = -> { Nokogiri::HTML5(response.body).css("button[aria-pressed=true]").map(&:text) - [ "A" ] }
+    sign_in_as users(:two)
+    get project_draft_chapter_path(novel, 1, 1)
+    expect(pressed.()).to be_empty
+    comment.votes.create!(readership: readerships(:reader), agree: true)
+    get project_draft_chapter_path(novel, 1, 1)
+    expect(pressed.()).to eq([ "Agree" ])
+  end
+
   it "doesn't let the writer vote" do
     sign_in_as users(:one)
     expect { vote_on comment, true }.not_to change(Vote, :count)

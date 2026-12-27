@@ -1,9 +1,9 @@
+<%# locals: (comment:, posting: nil) -%>
 <%# Edit and Delete, for whoever wrote the comment. While the form is open, it takes the place of the comment's text. %>
-<% posting = local_assigns[:posting] %>
-<% url = posting ? posting_comment_path(posting, comment) : project_draft_chapter_comment_path(comment.chapter.draft.project, comment.chapter.draft.number, comment.chapter.position, comment) %>
+<% url = comment_path_for(comment, posting) %>
 <div class="mt-1 flex flex-wrap items-start gap-2 text-xs">
   <%= tag.details class: "open:w-full", open: comment.errors.any?, data: { action: "toggle->passage#edit" } do %>
-    <summary class="inline-block rounded-md border border-line px-2 py-0.5 cursor-pointer">Edit</summary>
+    <summary class="btn-comment">Edit</summary>
     <%= form_with model: comment, url: url, class: "mt-2 text-sm" do |form| %>
       <% if comment.errors.any? %>
         <p class="mb-2 text-danger" role="alert"><%= comment.errors.full_messages.to_sentence %></p>
@@ -17,5 +17,5 @@
     <% end %>
   <% end %>
   <%= button_to "Delete", url, method: :delete, form: { data: { turbo_confirm: "Delete this comment? This can't be undone." } },
-        class: "rounded-md border border-line px-2 py-0.5 text-danger cursor-pointer" %>
+        class: "btn-comment text-danger" %>
 </div>

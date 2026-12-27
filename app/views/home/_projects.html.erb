@@ -1,3 +1,4 @@
+<%# locals: (projects:, none:) -%>
 <%# Projects as books on a shelf, spines out. A book's color comes from its id, so it keeps it when others come and go. %>
 <% if projects.any? %>
   <ul class="bookshelf mt-5" data-controller="bookshelf" data-action="pointerleave->bookshelf#close turbo:before-cache@document->bookshelf#close">

@@ -1,10 +1,11 @@
 <% content_for :title, "Edit series" %>
 
 <div class="mx-auto max-w-2xl">
+  <%# title_was, because the title might be one that's just been refused. %>
+  <p><%= link_to @series.title_was, series_path(@series), class: "link" %></p>
   <h1>Edit series</h1>
   <%= render "form", series: @series %>
 
-  <%# title_was, because the title might be one that's just been refused. %>
   <%= button_to "Delete series", series_path(@series), method: :delete,
         form: { data: { turbo_confirm: "Delete #{@series.title_was}? Its books are kept. This can't be undone." } },
         class: "btn btn-danger mt-12" %>

@@ -43,7 +43,7 @@ class CommentsController < ApplicationController
     end
 
     def render_form(comment, status: :ok)
-      render turbo_stream: turbo_stream.replace("comment_form", partial: "comments/form", locals: { comment:, url: form_url }), status:
+      render turbo_stream: turbo_stream.replace("comment_form", partial: "comments/form", locals: { comment:, url: helpers.comments_path_for(@chapter, @posting) }), status:
     end
 
     # The writer's comments have no readership.
@@ -53,10 +53,6 @@ class CommentsController < ApplicationController
 
     def own_buttons
       turbo_stream.update_all(".#{helpers.dom_id(@comment, :own)}", partial: "comments/own", locals: { comment: @comment, posting: @posting })
-    end
-
-    def form_url
-      @posting ? posting_comments_path(@posting) : project_draft_chapter_comments_path(@project, @draft.number, @chapter.position)
     end
 
     def comment_params

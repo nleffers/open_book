@@ -1,4 +1,5 @@
-<%# For the writer and for moderators. Pass the ban, and where to send it. %>
+<%# locals: (ban:, url:) -%>
+<%# For the writer and for moderators. %>
 <%= form_with model: ban, url: url, class: "mt-6" do |form| %>
   <%= render "shared/errors", record: ban, action: "this ban" %>
   <div class="my-5">

@@ -1,10 +1,11 @@
 <% content_for :title, "Edit project" %>
 
 <div class="mx-auto max-w-2xl">
+  <%# title_was, because the title might be one that's just been refused. %>
+  <p><%= link_to @project.title_was, @project, class: "link" %></p>
   <h1>Edit project</h1>
   <%= render "form", project: @project, series: @series %>
 
-  <%# title_was, because the title might be one that's just been refused. %>
   <%= button_to "Delete project", @project, method: :delete,
         form: { data: { turbo_confirm: "Delete #{@project.title_was}? Its drafts, chapters and comments go too, and your readers lose access. This can't be undone." } },
         class: "btn btn-danger mt-12" %>

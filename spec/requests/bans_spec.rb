@@ -236,6 +236,10 @@ RSpec.describe "Banning someone from a project", type: :request do
       follow_redirect!
       post main.at_css("form:has(button)")["action"]
       expect(made.reload).not_to be_current
+
+      # Once it's lifted, they can be banned again.
+      get moderation_reported_comment_path(reported_comment)
+      expect(main.text).to include("Ban from this project")
     end
 
     it "asks for a reason" do

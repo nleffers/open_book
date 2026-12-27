@@ -12,11 +12,7 @@
       <%= form.text_field :name, required: true, autocomplete: "name", class: "field mt-2" %>
     </div>
 
-    <div class="my-5">
-      <%= form.label :pen_name, "Pen name (optional)" %>
-      <%= form.text_field :pen_name, autocomplete: "off", aria: { describedby: "pen_name_hint" }, class: "field mt-2" %>
-      <p id="pen_name_hint" class="mt-1 text-sm text-soft">The name shown on your projects. Without one, it's your name. Readers never see your email address.</p>
-    </div>
+    <%= render "profiles/pen_name", form: %>
 
     <%= form.submit "Save name", class: "btn btn-primary" %>
   <% end %>
@@ -33,16 +29,7 @@
         <p id="email_hint" class="mt-1 text-sm text-soft">Leave it empty to keep the one you have. We'll send a new one a link, and your address changes once you've confirmed it from there.</p>
       </div>
 
-      <div class="my-5">
-        <%= form.label :password, "New password" %>
-        <%= form.password_field :password, autocomplete: "new-password", minlength: 15, maxlength: 72, aria: { describedby: "password_hint" }, class: "field mt-2" %>
-        <p id="password_hint" class="mt-1 text-sm text-soft">At least 15 characters. A few words together work well. Passwords found in known data breaches aren't accepted. Changing it signs you out everywhere else.</p>
-      </div>
-
-      <div class="my-5">
-        <%= form.label :password_confirmation, "Confirm new password" %>
-        <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72, class: "field mt-2" %>
-      </div>
+      <%= render "passwords/fields", form:, label: "New password", required: false, note: "Changing it signs you out everywhere else." %>
 
       <div class="my-5">
         <%= form.label :password_challenge, "Current password" %>

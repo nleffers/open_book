@@ -1,9 +1,9 @@
-<%# The draft's chapters that this person can open, by number: the first, the last, and two either side of this one. "…" stands for the rest. %>
-<% here = chapters.index(current) %>
+<%# locals: (chapters:, current:, draft:) -%>
+<%# The draft's chapters that this person can open, by number. "…" stands for the ones left out. %>
 <ol class="flex flex-wrap justify-center gap-1 text-sm">
-  <% chapters.each_with_index.chunk { |_, index| index.in?([ 0, chapters.size - 1 ]) || (index - here).abs <= 2 }.each do |shown, group| %>
-    <% if shown || group.one? %>
-      <% group.each do |chapter, _| %>
+  <% chapter_number_groups(chapters, current).each do |shown, group| %>
+    <% if shown %>
+      <% group.each do |chapter| %>
         <li>
           <%= link_to chapter.position, project_draft_chapter_path(draft.project, draft.number, chapter.position), title: chapter.display_title, aria: { label: chapter.display_title, current: ("page" if chapter == current) }, class: "page-number" %>
         </li>

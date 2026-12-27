@@ -30,6 +30,14 @@ RSpec.describe Ban, "from the whole app", type: :model do
     expect { described_class.new(user: writer, reason: "Rude", reported_comment:).save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
   end
 
+  it "hides their projects while it lasts, which a ban from one project doesn't" do
+    made = ban
+    expect(made.hidden_projects).to match_array([ novel, projects(:sequel) ])
+    made.lift!
+    expect(made.hidden_projects).to be_empty
+    expect(readerships(:reader).bans.create!(reason: "Rude").hidden_projects).to be_empty
+  end
+
   it "ends their sessions, and an address change that's waiting" do
     writer.sessions.create!
     writer.update!(unconfirmed_email_address: "new@example.com")

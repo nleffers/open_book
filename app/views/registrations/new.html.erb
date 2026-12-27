@@ -5,46 +5,31 @@
 
   <%= render "shared/errors", record: @user, action: "this account from being created" %>
 
-  <%= form_with model: @user, url: registration_path, class: "contents" do |form| %>
+  <%= form_with model: @user, url: registration_path do |form| %>
     <%= hidden_field_tag :invitation, params[:invitation], id: nil if params[:invitation] %>
     <div class="my-5">
       <%= form.label :name %>
       <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", class: "field mt-2" %>
     </div>
 
-    <div class="my-5">
-      <%= form.label :pen_name, "Pen name (optional)" %>
-      <%= form.text_field :pen_name, autocomplete: "off", aria: { describedby: "pen_name_hint" }, class: "field mt-2" %>
-      <p id="pen_name_hint" class="mt-1 text-sm text-soft">The name shown on your projects. Without one, it's your name. Readers never see your email address.</p>
-    </div>
+    <%= render "profiles/pen_name", form: %>
 
     <div class="my-5">
       <%= form.label :email_address %>
       <%= form.email_field :email_address, required: true, autocomplete: "username", class: "field mt-2" %>
     </div>
 
-    <div class="my-5">
-      <%= form.label :password %>
-      <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 15, maxlength: 72, aria: { describedby: "password_hint" }, class: "field mt-2" %>
-      <p id="password_hint" class="mt-1 text-sm text-soft">At least 15 characters. A few words together work well. Passwords found in known data breaches aren't accepted.</p>
-    </div>
-
-    <div class="my-5">
-      <%= form.label :password_confirmation, "Confirm password" %>
-      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, class: "field mt-2" %>
-    </div>
+    <%= render "passwords/fields", form: %>
 
     <div class="my-5 flex items-center gap-2">
-      <%= form.check_box :adult_confirmation, required: true, class: "h-4 w-4" %>
+      <%= form.check_box :adult_confirmation, required: true %>
       <%= form.label :adult_confirmation, "I'm 18 or older" %>
     </div>
 
     <p class="my-5 text-sm text-soft">See <%= link_to "what we keep and who can see it", privacy_policy_path, class: "link" %>.</p>
 
-    <div class="col-span-6 sm:flex sm:items-center sm:gap-4">
-      <div class="inline">
-        <%= form.submit "Sign up", class: "btn btn-primary w-full sm:w-auto text-center" %>
-      </div>
+    <div class="sm:flex sm:items-center sm:gap-4">
+      <%= form.submit "Sign up", class: "btn btn-primary w-full sm:w-auto" %>
 
       <div class="mt-4 text-sm text-soft sm:mt-0">
         Already have an account? <%= link_to "Sign in", new_session_path, class: "link" %>

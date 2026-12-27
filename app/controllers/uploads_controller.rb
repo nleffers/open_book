@@ -2,7 +2,7 @@
 class UploadsController < ApplicationController
   before_action :set_project
   before_action :set_upload, only: :show
-  before_action :wait_for_the_last_upload, only: %i[ new create ]
+  before_action :wait_for_the_last_upload, :set_last_draft, only: %i[ new create ]
 
   def new
     @upload = @project.uploads.new
@@ -41,6 +41,11 @@ class UploadsController < ApplicationController
     def wait_for_the_last_upload
       upload = Upload.unfinished.find_by(project: Current.user.projects)
       redirect_to project_upload_path(upload.project, upload), alert: "Wait for this upload to finish before starting another." if upload
+    end
+
+    # The one a Word file can be added to.
+    def set_last_draft
+      @last_draft = @project.drafts.last
     end
 
     # Active Storage would also accept the ID of a file that's already stored, so this only takes a new one.

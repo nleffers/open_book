@@ -1,8 +1,8 @@
+<%# locals: (comment:, for_writer:, viewer: nil, posting: nil) -%>
 <%# Also rendered for live updates, where nobody is signed in, so who's looking comes in as for_writer, and the page passes the reader as viewer.
     On Open Mic, posting is passed, for where the buttons go. %>
 <%# People can only edit and delete their own comments, and only vote on or report other people's. A live update goes to everyone, so it
     has both sets of buttons, and the box takes the wrong ones off. See addToList in passage_controller.js. %>
-<% viewer = local_assigns[:viewer] %>
 <% live = !local_assigns.key?(:viewer) %>
 <% own = !live && comment.readership_id == viewer&.id %>
 <li id="<%= dom_id(comment) %>" class="<%= dom_id(comment) %> py-2 border-t border-line first:border-t-0" data-passage-target="comment" data-start-offset="<%= comment.start_offset %>" data-end-offset="<%= comment.end_offset %>" data-readership-id="<%= comment.readership_id %>">
@@ -23,11 +23,11 @@
       <% if for_writer %>
         <div class="<%= dom_id(comment, :votes) %> text-xs"><%= render "comments/votes", comment: comment %></div>
       <% elsif !own %>
-        <div class="<%= dom_id(comment, :vote) %>" data-vote-buttons><%= render "comments/vote", comment: comment, vote: viewer && comment.votes.find { |vote| vote.readership_id == viewer.id }, posting: local_assigns[:posting] %></div>
+        <div class="<%= dom_id(comment, :vote) %>" data-vote-buttons><%= render "comments/vote", comment: comment, vote: comment.vote_by(viewer), posting: posting %></div>
       <% end %>
-      <%= render "comments/report", comment: comment, for_writer: for_writer, posting: local_assigns[:posting] unless own %>
+      <%= render "comments/report", comment: comment, for_writer: for_writer, posting: posting unless own %>
       <% if live || own %>
-        <div class="<%= dom_id(comment, :own) %>" data-own-buttons><%= render "comments/own", comment: comment, posting: local_assigns[:posting] %></div>
+        <div class="<%= dom_id(comment, :own) %>" data-own-buttons><%= render "comments/own", comment: comment, posting: posting %></div>
       <% end %>
     <% end %>
   </div>

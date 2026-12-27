@@ -21,6 +21,8 @@ class AppealsController < ApplicationController
     # A link that's been tampered with looks the same as one whose project is gone.
     def set_ban_by_token
       @ban = Ban.find_by_token_for(:appeal, params[:token])
-      render :invalid, status: :not_found unless @ban
+      return render :invalid, status: :not_found unless @ban
+
+      @hides_projects = @ban.hidden_projects.exists?
     end
 end

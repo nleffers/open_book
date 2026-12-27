@@ -1,3 +1,4 @@
+<%# locals: (user:) -%>
 <%# Support asking to see this user's account, or the flag that it can now. Only one is shown at a time. %>
 <% if allowed = user.access_requests.active.last %>
   <p class="py-2 px-3 mb-5 bg-warning text-on-warning rounded-lg" id="support_access">

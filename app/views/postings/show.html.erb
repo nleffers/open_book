@@ -19,8 +19,7 @@
       <h1 class="mt-2"><%= @chapter.display_title %></h1>
     <% end %>
 
-    <%= render "comments/passages", chapter: @chapter, comments: @comments, readership: @readership, posting: @posting,
-          url: posting_comments_path(@posting) %>
+    <%= render "comments/passages", chapter: @chapter, comments: @comments, readership: @readership, posting: @posting %>
     <%= render "chapters/watermark", mark: @readership.pseudonym if @readership %>
   </div>
 </div>

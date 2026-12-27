@@ -29,6 +29,8 @@ RSpec.describe "Series", type: :request do
     expect(response).to have_http_status(:unprocessable_content)
     patch series_path(saga), params: { series: { title: "" } }
     expect(response).to have_http_status(:unprocessable_content)
+    # The link back still has the title it has now.
+    expect(Nokogiri::HTML5(response.body).at_css("main a[href='#{series_path(saga)}']").text).to eq("The Salt Road")
   end
 
   it "can be deleted by its writer, and its books stay" do

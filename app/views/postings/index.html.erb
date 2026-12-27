@@ -6,10 +6,10 @@
 
   <% if @postings.any? %>
     <%# Opening one gives the reader a pseudonym, and Turbo would open it as soon as the pointer is over its link. %>
-    <ul class="panel mt-8 p-0 divide-y divide-line overflow-hidden" data-turbo-prefetch="false">
+    <ul class="panel panel-links mt-8" data-turbo-prefetch="false">
       <% @postings.each do |posting| %>
         <li>
-          <%= link_to posting_path(posting), class: "block px-6 py-4 -outline-offset-2 hover:bg-raised" do %>
+          <%= link_to posting_path(posting) do %>
             <% if posting.title %>
               <span class="block font-semibold"><%= posting.title %></span>
             <% end %>

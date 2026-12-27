@@ -192,6 +192,12 @@ RSpec.describe "The profile page", type: :request do
       expect(user.reload.unconfirmed_email_address).to be_nil
     end
 
+    it "doesn't need a new password, so the address can be changed by itself" do
+      sign_in_as user
+      get edit_profile_path
+      expect(html.css("input[required][type=password]").map { |field| field["name"] }).to eq([ "user[password_challenge]" ] * 2)
+    end
+
     it "keeps what was typed when it's refused" do
       save unconfirmed_email_address: "new@example.com", password_challenge: "the wrong password"
       expect(html.at_css("input[name='user[unconfirmed_email_address]']")["value"]).to eq("new@example.com")

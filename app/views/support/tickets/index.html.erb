@@ -5,10 +5,10 @@
   <p class="mt-2 text-soft">Problems people have reported, newest first.</p>
 
   <% if @tickets.any? %>
-    <ul class="panel mt-8 p-0 divide-y divide-line overflow-hidden">
+    <ul class="panel panel-links mt-8">
       <% @tickets.each do |ticket| %>
         <li>
-          <%= link_to support_ticket_path(ticket), class: "block px-6 py-4 -outline-offset-2 hover:bg-raised" do %>
+          <%= link_to support_ticket_path(ticket) do %>
             <span class="block font-semibold truncate"><%= ticket.body.lines.first %></span>
             <span class="block text-sm text-soft">
               <%= ticket.email_address %>, <%= time_ago_in_words(ticket.created_at) %> ago<%= ", closed" if ticket.closed? %>

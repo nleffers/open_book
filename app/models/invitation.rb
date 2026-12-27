@@ -22,6 +22,10 @@ class Invitation < ApplicationRecord
   # Sent, sent again, or gone: the bell of the person it's for counts it.
   after_commit { User.find_by(email_address:)&.update_bell }
 
+  def expired?
+    updated_at < LIFETIME.ago
+  end
+
   def message
     "#{project.writer.pen_name_or_name} invited you to read #{project.title}"
   end

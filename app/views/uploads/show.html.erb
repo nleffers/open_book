@@ -15,7 +15,7 @@
           <ul class="mt-1">
             <% folder.versions.each do |version| %>
               <li class="py-1 flex items-center gap-2">
-                <%= check_box_tag "upload[version_ids][]", version.id, false, id: "version_#{version.id}", class: "h-4 w-4" %>
+                <%= check_box_tag "upload[version_ids][]", version.id, false, id: "version_#{version.id}" %>
                 <%= label_tag "version_#{version.id}", version.snapshot ? "“#{version.snapshot}” snapshots (#{pluralize(version.scenes, "scene")})" : "Current text" %>
               </li>
             <% end %>

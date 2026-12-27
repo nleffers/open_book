@@ -5,20 +5,9 @@
 
   <%= render "shared/errors", record: @user, action: "your password from being changed" %>
 
-  <%= form_with url: password_path(params[:token]), method: :put, class: "contents" do |form| %>
-    <div class="my-5">
-      <%= form.label :password, "New password" %>
-      <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 15, maxlength: 72, aria: { describedby: "password_hint" }, class: "field mt-2" %>
-      <p id="password_hint" class="mt-1 text-sm text-soft">At least 15 characters. A few words together work well. Passwords found in known data breaches aren't accepted.</p>
-    </div>
+  <%= form_with url: password_path(params[:token]), method: :put do |form| %>
+    <%= render "passwords/fields", form:, label: "New password" %>
 
-    <div class="my-5">
-      <%= form.label :password_confirmation, "Confirm new password" %>
-      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, class: "field mt-2" %>
-    </div>
-
-    <div class="inline">
-      <%= form.submit "Save", class: "btn btn-primary w-full sm:w-auto text-center" %>
-    </div>
+    <%= form.submit "Save", class: "btn btn-primary w-full sm:w-auto" %>
   <% end %>
 </div>

@@ -15,7 +15,7 @@
       <p id="manuscript_hint" class="mt-2 text-sm text-soft">
         Formatting such as italics and centered text is kept. Fonts, text sizes, colors, indents and links aren't. A heading, or a line like "Chapter 1" or "Act 1", starts a new part.
       </p>
-      <%= tag.div (sanitize(@draft.manuscript, scrubber: ManuscriptHtml::Scrubber.new) if @draft.manuscript), contenteditable: true, role: "textbox", tabindex: 0,
+      <%= tag.div (manuscript_html(@draft.manuscript) if @draft.manuscript), contenteditable: true, role: "textbox", tabindex: 0,
             aria: { multiline: true, labelledby: "manuscript_label", describedby: "manuscript_hint" },
             data: { paste_target: "box", action: "paste->paste#paste" },
             class: "field mt-2 min-h-80 max-h-[70vh] overflow-y-auto prose prose-lg prose-book max-w-none font-serif" %>

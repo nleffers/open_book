@@ -84,6 +84,11 @@ class Ban < ApplicationRecord
     created_at + APPEAL_PERIOD
   end
 
+  # Their projects, if this is hiding them.
+  def hidden_projects
+    from_app? && current? && user ? user.projects : Project.none
+  end
+
   # When their projects can be deleted, if they were banned from the app. Nil while an appeal waits.
   def projects_kept_until
     if turned_down_at?

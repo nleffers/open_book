@@ -29,7 +29,7 @@
   <% end %>
 
   <% if @chapters.any? { |chapter| @whats_new.key?(chapter.id) } %>
-    <p class="mt-8 -mb-4 text-soft">New and updated since draft <%= @draft.earlier_draft.number %>.</p>
+    <p class="mt-8 -mb-4 text-soft">New and updated since draft <%= @earlier_draft.number %>.</p>
   <% end %>
   <% if @project.writer == Current.user && @chapters.any? %>
     <%= form_with scope: :draft, url: project_draft_viewable_chapters_path(@project, @draft.number), method: :patch, class: "panel mt-8", data: { controller: "select-all" } do |form| %>
@@ -37,13 +37,13 @@
       <%# Sent even when nothing is ticked, so every chapter can be hidden. %>
       <%= hidden_field_tag "draft[viewable_chapter_ids][]", "", id: nil %>
       <p class="mt-4 flex items-center gap-2">
-        <%= check_box_tag "select_all", nil, false, name: nil, class: "h-4 w-4", data: { select_all_target: "all", action: "select-all#toggle" } %>
+        <%= check_box_tag "select_all", nil, false, name: nil, data: { select_all_target: "all", action: "select-all#toggle" } %>
         <%= label_tag "select_all", "Select all", class: "font-medium" %>
       </p>
       <ul class="mt-2 divide-y divide-line border-y border-line">
         <% @chapters.each do |chapter| %>
           <li class="py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <%= check_box_tag "draft[viewable_chapter_ids][]", chapter.id, chapter.viewable, id: "viewable_#{chapter.id}", aria: { label: "Readers can see #{chapter.display_title}" }, class: "h-4 w-4", data: { select_all_target: "checkbox", action: "select-all#update" } %>
+            <%= check_box_tag "draft[viewable_chapter_ids][]", chapter.id, chapter.viewable, id: "viewable_#{chapter.id}", aria: { label: "Readers can see #{chapter.display_title}" }, data: { select_all_target: "checkbox", action: "select-all#update" } %>
             <%= link_to chapter.display_title, project_draft_chapter_path(@project, @draft.number, chapter.position), class: "link min-w-0" %>
             <% if @whats_new[chapter.id] %>
               <span class="text-sm text-accent font-semibold"><%= @whats_new[chapter.id] %></span>
@@ -60,7 +60,7 @@
     <% end %>
   <% elsif @chapters.any? %>
     <%# Opening a chapter marks it as read, and Turbo would open it as soon as the pointer is over its link. %>
-    <ul class="panel mt-8 py-2 divide-y divide-line" data-turbo-prefetch="false">
+    <ul class="panel panel-list mt-8" data-turbo-prefetch="false">
       <% @chapters.each do |chapter| %>
         <li class="py-2.5">
           <%= link_to chapter.display_title, project_draft_chapter_path(@project, @draft.number, chapter.position), class: "link" %>

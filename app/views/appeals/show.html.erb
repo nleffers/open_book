@@ -1,5 +1,3 @@
-<% readers = @ban.by_moderator? ? "Open Book's moderators" : "its writer" %>
-<% has_projects = @ban.from_app? && @ban.current? && @ban.user&.projects&.exists? %>
 <% content_for :title, "Your ban from #{@ban.from}" %>
 
 <div class="mx-auto max-w-2xl">
@@ -14,7 +12,7 @@
     <p class="mt-2 whitespace-pre-line wrap-anywhere"><%= @ban.reason %></p>
   </section>
 
-  <% if has_projects %>
+  <% if @hides_projects %>
     <section class="mt-8">
       <h2>Your projects</h2>
       <p class="mt-2">
@@ -31,7 +29,7 @@
   <section class="mt-8">
     <h2>Your appeal</h2>
     <% if @ban.can_be_appealed? %>
-      <p class="mt-2 text-soft">You can appeal once, until <%= @ban.appeal_until.strftime("%B %-d, %Y") %>. It goes to <%= readers %><%= ", under your pseudonym" unless @ban.from_app? %>, and you'll get the answer by email.</p>
+      <p class="mt-2 text-soft">You can appeal once, until <%= @ban.appeal_until.strftime("%B %-d, %Y") %>. It goes to <%= appeal_readers(@ban) %><%= ", under your pseudonym" unless @ban.from_app? %>, and you'll get the answer by email.</p>
       <%= form_with model: @ban, url: appeal_path(params[:token]), method: :patch, class: "mt-4" do |form| %>
         <%= render "shared/errors", record: @ban, action: "your appeal" %>
         <div class="my-5">
@@ -50,7 +48,7 @@
         <% elsif @ban.turned_down_at? %>
           Your appeal was turned down. The ban stays.
         <% elsif @ban.appealed_at? %>
-          Your appeal has gone to <%= readers %>. You'll get the answer by email.
+          Your appeal has gone to <%= appeal_readers(@ban) %>. You'll get the answer by email.
         <% else %>
           The time to appeal is over.
         <% end %>

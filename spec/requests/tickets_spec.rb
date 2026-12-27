@@ -27,6 +27,7 @@ RSpec.describe "Reporting a problem", type: :request do
   it "won't take one without an email address from someone who isn't signed in" do
     expect { post tickets_path, params: { ticket: { body: "I can't sign in" } } }.not_to change(Ticket, :count)
     expect(response).to have_http_status(:unprocessable_content)
+    expect(html.at_css("#error_explanation").text).to include("stopped this from being sent", "Email address can't be blank")
   end
 
   it "takes a signed-in user's account and address, without asking" do
