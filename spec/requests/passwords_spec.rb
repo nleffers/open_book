@@ -21,9 +21,9 @@ RSpec.describe "Password reset", type: :request do
     expect(flash[:notice]).to eq("Password reset instructions sent (if user with that email address exists).")
   end
 
-  it "changes the password and signs out everywhere" do
+  it "changes the password and signs out everywhere, which stops live updates" do
     sign_in_as user
-    expect { reset("a brand new long password") }.to change { user.sessions.count }.to(0)
+    expect { reset("a brand new long password") }.to change { user.sessions.count }.to(0).and have_enqueued_job(DisconnectJob).with(user)
     expect(response).to redirect_to(new_session_path)
     expect(user.reload.authenticate("a brand new long password")).to be_truthy
   end

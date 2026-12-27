@@ -43,7 +43,7 @@ class InvitationsController < ApplicationController
     return render :expired, status: :not_found unless @invitation
     return if authenticated?
 
-    session[:return_to_after_authenticating] = request.url
+    return_here_after_authenticating
     @has_account = User.exists?(email_address: @invitation.email_address)
   end
 

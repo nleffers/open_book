@@ -43,4 +43,25 @@
       <%= form.submit "Save colors", class: "btn btn-primary mt-4" %>
     <% end %>
   </section>
+
+  <%# Everyone who tries the demo shares its account, so they'd see each other's. %>
+  <% unless @user.demo? %>
+    <section class="mt-8">
+      <h2>Where you're signed in</h2>
+      <p class="mt-2 text-soft">Signing in lasts <%= Session::LIFETIME.inspect %>. Changing your password signs you out everywhere but here.</p>
+      <ul class="mt-2 divide-y divide-line">
+        <% @user.sessions.unexpired.order(created_at: :desc).each do |session| %>
+          <li class="py-3 flex items-center justify-between gap-4">
+            <div class="min-w-0 wrap-anywhere">
+              <p><%= device_name(session) %><% if session == Current.session %>, <strong>this device</strong><% end %></p>
+              <p class="text-sm text-soft">Signed in <%= time_ago_in_words(session.created_at) %> ago<%= " from #{session.ip_address}" if session.ip_address? %></p>
+            </div>
+            <% unless session == Current.session %>
+              <%= button_to "Sign out", other_session_path(session), method: :delete, form: { class: "shrink-0" }, aria: { label: "Sign out #{device_name(session)}" }, class: "btn btn-secondary btn-sm" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
 </div>

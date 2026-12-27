@@ -128,6 +128,7 @@ Why things are built the way they are:
 - [0024. Backups](docs/decisions/0024-backups.md)
 - [0025. Limiting one person's emails](docs/decisions/0025-limiting-emails.md)
 - [0026. Two-step sign-in for staff](docs/decisions/0026-two-step-sign-in.md)
+- [0027. Expiring sign-ins](docs/decisions/0027-expiring-sign-ins.md)
 
 ## More
 

@@ -24,7 +24,7 @@ class ApplicationController < ActionController::Base
     def require_second_step
       return if Current.session.second_step_at?
 
-      session[:return_to_after_authenticating] = request.url if request.get? || request.head?
+      return_here_after_authenticating
       redirect_to Current.user.otp_secret? ? new_second_step_path : new_authenticator_path
     end
 

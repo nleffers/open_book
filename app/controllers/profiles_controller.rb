@@ -15,8 +15,11 @@ class ProfilesController < ApplicationController
   def update
     if @user.update(user_params)
       EmailAddressesMailer.confirm(@user).deliver_later if user_params[:unconfirmed_email_address].present?
-      # Everywhere but here.
-      @user.sessions.where.not(id: Current.session.id).destroy_all if @user.saved_change_to_password_digest?
+      if @user.saved_change_to_password_digest?
+        # Everywhere but here.
+        @user.sessions.where.not(id: Current.session.id).destroy_all
+        DisconnectJob.perform_later(@user)
+      end
       respond_to do |format|
         format.html { redirect_to profile_path, notice: "Saved your profile." }
         # The header's light and dark toggle and text sizes, which stay on the page they're on.

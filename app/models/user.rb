@@ -27,6 +27,7 @@ class User < ApplicationRecord
   has_many :reports, foreign_key: :reporter_id, inverse_of: :reporter, dependent: :nullify
   has_many :identity_checks, foreign_key: :moderator_id, inverse_of: :moderator, dependent: :nullify
 
+  scope :staff, -> { where(support: true).or(where(moderator: true)) }
   scope :banned, -> { where(id: Ban.current.from_app.where.not(user_id: nil).select(:user_id)) }
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
