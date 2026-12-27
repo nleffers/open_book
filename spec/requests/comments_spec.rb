@@ -181,6 +181,42 @@ RSpec.describe "Comments", type: :request do
     end
   end
 
+  describe "posting too fast" do
+    let(:cache) { ActiveSupport::Cache::MemoryStore.new }
+
+    # The test environment has no cache, so this gives the limit one.
+    before { allow(ApplicationController.cache_store).to receive(:increment) { |*args, **options| cache.increment(*args, **options) } }
+
+    it "is more than 20 in 3 minutes, in private and on Open Mic together, and keeps what they typed" do
+      posting = Posting.create!(chapter: chapters(:opening))
+      sign_in_as users(:two)
+      19.times { comment_on chapters(:opening) }
+      post posting_comments_path(posting), params: { comment: { body: "Lovely", start_offset: 4, end_offset: 8 } }, as: :turbo_stream
+      expect(Comment.count).to eq(20)
+
+      expect { comment_on chapters(:opening), body: "One more" }.not_to change(Comment, :count)
+      expect(response).to have_http_status(:too_many_requests)
+      expect(new_form.at_css("[role=alert]").text).to eq("Try again in a few minutes.")
+      expect(new_form.at_css("textarea").text.strip).to eq("One more")
+      expect(new_form.at_css("form")["action"]).to eq("/projects/#{novel.id}/drafts/1/chapters/1/comments")
+      expect(new_form.at_css("[name='comment[start_offset]']")["value"]).to eq("4")
+      expect(new_form.at_css("[name='comment[end_offset]']")["value"]).to eq("8")
+
+      patch project_draft_chapter_comment_path(novel, 1, 1, Comment.last), params: { comment: { body: "Edited" } }, as: :turbo_stream
+      expect(response).to have_http_status(:ok)
+
+      travel 3.minutes + 1.second
+      expect { comment_on chapters(:opening) }.to change(Comment, :count).by(1)
+    end
+
+    it "is counted by account, not by network" do
+      sign_in_as users(:two)
+      21.times { comment_on chapters(:opening) }
+      sign_in_as users(:one)
+      expect { comment_on chapters(:opening) }.to change(Comment, :count).by(1)
+    end
+  end
+
   describe "people who can't see the chapter" do
     it "is a hidden chapter to a reader" do
       sign_in_as users(:two)
