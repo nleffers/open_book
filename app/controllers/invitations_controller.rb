@@ -1,8 +1,7 @@
-# The writer sends and cancels invites on their project's page. The person invited opens the link in the email, or finds the
-# invite with their notifications, and accepts it there (AcceptancesController) or declines it.
+# The writer sends and cancels invites on their project's page. The person invited opens the link in the email
+# (InvitationLinksController), or finds the invite with their notifications, and accepts it there (AcceptancesController) or declines it.
 class InvitationsController < ApplicationController
   include EmailLimit
-  allow_unauthenticated_access only: :show
   before_action :set_own_project, only: :create
   # Each invite sends an email, so the writer can't send a flood of them.
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to project_path(params[:project_id]), alert: "Try again later." }
@@ -33,18 +32,6 @@ class InvitationsController < ApplicationController
     else
       redirect_to notifications_path, notice: "Declined the invite to read #{project.title}.", status: :see_other
     end
-  end
-
-  # Opening the link accepts nothing, because some email services open links to check them.
-  def show
-    # A link that's expired, been tampered with, or belongs to an invite that's gone or a
-    # project that's hidden, all look the same.
-    @invitation = Invitation.not_hidden.find_by_token_for(:acceptance, params[:token])
-    return render :expired, status: :not_found unless @invitation
-    return if authenticated?
-
-    return_here_after_authenticating
-    @has_account = User.exists?(email_address: @invitation.email_address)
   end
 
   private

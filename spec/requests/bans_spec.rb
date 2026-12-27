@@ -77,7 +77,7 @@ RSpec.describe "Banning someone from a project", type: :request do
       follow_redirect!
       expect(main.css("button").map(&:text)).to eq([ "Lift the ban" ])
 
-      delete project_ban_path(novel, made)
+      post main.at_css("form:has(button)")["action"]
       expect(made.reload).not_to be_current
       follow_redirect!
       expect(main.css("button")).to be_empty
@@ -87,7 +87,7 @@ RSpec.describe "Banning someone from a project", type: :request do
       made = ban(reported_comment: ReportedComment.for(comment_by(reader)))
       get project_ban_path(novel, made)
       expect_not_found
-      delete project_ban_path(novel, made)
+      post project_ban_lift_path(novel, made)
       expect_not_found
       post project_ban_refusal_path(novel, made)
       expect_not_found
@@ -105,7 +105,7 @@ RSpec.describe "Banning someone from a project", type: :request do
     expect_not_found
     get project_ban_path(novel, made)
     expect_not_found
-    delete project_ban_path(novel, made)
+    post project_ban_lift_path(novel, made)
     expect_not_found
     expect(made.reload).to be_current
   end
@@ -233,7 +233,8 @@ RSpec.describe "Banning someone from a project", type: :request do
 
       post moderation_ban_refusal_path(made)
       expect(made.reload.turned_down_at).to be_present
-      delete moderation_ban_path(made)
+      follow_redirect!
+      post main.at_css("form:has(button)")["action"]
       expect(made.reload).not_to be_current
     end
 
@@ -263,6 +264,8 @@ RSpec.describe "Banning someone from a project", type: :request do
     it "is only for moderators' own bans" do
       made = ban
       get moderation_ban_path(made)
+      expect_not_found
+      post moderation_ban_lift_path(made)
       expect_not_found
       sign_in_as users(:one)
       get moderation_bans_path

@@ -2,7 +2,7 @@
 # (Moderation::AppBansController).
 class Moderation::BansController < Moderation::BaseController
   before_action :set_reported_comment, only: %i[ new create ]
-  before_action :set_ban, only: %i[ show destroy ]
+  before_action :set_ban, only: :show
 
   # Appeals to answer first.
   def index
@@ -28,12 +28,6 @@ class Moderation::BansController < Moderation::BaseController
   end
 
   def show
-  end
-
-  # Lifts it. The record stays.
-  def destroy
-    @ban.lift!
-    redirect_to moderation_ban_path(@ban), notice: "Lifted the ban on #{@ban.pseudonym}.", status: :see_other
   end
 
   private

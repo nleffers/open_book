@@ -8,7 +8,7 @@
 
   <% if @upload.choosing? %>
     <p class="mt-4">This project could be more than one draft. Tick what to import. Each one becomes its own draft.</p>
-    <%= form_with model: [ @project, @upload ] do |form| %>
+    <%= form_with url: project_upload_choice_path(@project, @upload) do |form| %>
       <% @folders.each do |folder| %>
         <fieldset class="mt-6">
           <legend class="font-semibold"><%= folder.everything ? "Everything in #{folder.title.presence || "the project"}" : folder.title %></legend>

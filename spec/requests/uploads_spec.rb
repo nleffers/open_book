@@ -122,14 +122,14 @@ RSpec.describe "Uploads", type: :request do
       expect(page.css("fieldset label").map(&:text)).to eq([ *[ "“Draft <1>” snapshots (1 scene)", "Current text" ] * 2, "Current text" ])
 
       expect {
-        patch project_upload_path(novel, upload), params: { upload: { version_ids: [ "ID-First try:0", "ID-Second try:current" ] } }
+        post page.at_css("form:has(fieldset)")["action"], params: { upload: { version_ids: [ "ID-First try:0", "ID-Second try:current" ] } }
       }.to have_enqueued_job(ConvertUploadJob).with(upload, "new", [ "ID-First try:0", "ID-Second try:current" ])
       expect(response).to redirect_to(project_upload_path(novel, upload))
     end
 
     it "needs something ticked" do
       [ {}, { upload: "x" }, { upload: { version_ids: [ "" ] } } ].each do |params|
-        expect { patch project_upload_path(novel, upload), params: }.not_to have_enqueued_job(ConvertUploadJob)
+        expect { post project_upload_choice_path(novel, upload), params: }.not_to have_enqueued_job(ConvertUploadJob)
       end
       follow_redirect!
       expect(response.body).to include("Tick at least one thing to import.")
@@ -147,7 +147,7 @@ RSpec.describe "Uploads", type: :request do
     it "isn't possible for a reader or a stranger" do
       [ users(:two), users(:four) ].each do |user|
         sign_in_as user
-        patch project_upload_path(novel, upload), params: { upload: { version_ids: [ "DRAFT:current" ] } }
+        post project_upload_choice_path(novel, upload), params: { upload: { version_ids: [ "DRAFT:current" ] } }
         expect(response).to have_http_status(:not_found)
       end
       expect(upload.reload).to be_choosing
@@ -163,15 +163,13 @@ RSpec.describe "Uploads", type: :request do
   end
 
   it "isn't found by a reader or a stranger, or through another project" do
-    [ users(:two), users(:four) ].each do |user|
+    [ [ users(:two), novel ], [ users(:four), novel ], [ users(:one), projects(:sequel) ] ].each do |user, project|
       sign_in_as user
-      get project_upload_path(novel, upload)
+      get project_upload_path(project, upload)
+      expect(response).to have_http_status(:not_found)
+      post project_upload_choice_path(project, upload), params: { upload: { version_ids: [ "DRAFT:current" ] } }
       expect(response).to have_http_status(:not_found)
     end
-
-    sign_in_as users(:one)
-    get project_upload_path(projects(:sequel), upload)
-    expect(response).to have_http_status(:not_found)
   end
 
   it "needs sign-in" do

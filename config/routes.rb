@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   root "home#show"
 
   resource :registration, only: %i[ new create ]
-  resource :session
+  resource :session, only: %i[ new create destroy ]
   # For support and moderator accounts, after their password: a code from an authenticator app, and setting up the app.
   resource :second_step, only: %i[ new create ]
   resource :authenticator, only: %i[ new create ]
@@ -18,7 +18,7 @@ Rails.application.routes.draw do
   resources :registration_confirmations, only: %i[ show update ], param: :token
   # The link sent to a new email address, such as /email_confirmations/abc123.
   resources :email_confirmations, only: %i[ show update ], param: :token
-  resources :passwords, param: :token
+  resources :passwords, only: %i[ new create edit update ], param: :token
 
   # Such as /projects/1/drafts/2/chapters/3: a draft goes by its number, and a chapter by its position.
   resources :projects, only: %i[ new create show edit update destroy ] do
@@ -26,12 +26,16 @@ Rails.application.routes.draw do
       # The writer banning someone, by the pseudonym they had.
       resources :bans, only: %i[ new create ]
     end
-    resources :bans, only: %i[ show destroy ] do
-      # The writer turning down an appeal.
+    resources :bans, only: :show do
+      # The writer lifting it, or turning down an appeal.
+      resource :lift, only: :create
       resource :refusal, only: :create
     end
     resources :invitations, only: %i[ create destroy ]
-    resources :uploads, only: %i[ new create show update ]
+    resources :uploads, only: %i[ new create show ] do
+      # The writer choosing what to import from a Scrivener project.
+      resource :choice, only: :create, controller: "upload_choices"
+    end
     resources :drafts, only: %i[ new create show edit update ], param: :number do
       # The writer choosing which chapters readers can see.
       resource :viewable_chapters, only: :update
@@ -54,7 +58,7 @@ Rails.application.routes.draw do
   end
 
   # The link in an invite's email, such as /invitations/abc123.
-  resources :invitations, only: :show, param: :token do
+  resources :invitations, only: :show, param: :token, controller: "invitation_links" do
     resource :acceptance, only: :create
   end
 
@@ -106,7 +110,8 @@ Rails.application.routes.draw do
       # From the whole app.
       resource :app_ban, only: %i[ new create ]
     end
-    resources :bans, only: %i[ index show destroy ] do
+    resources :bans, only: %i[ index show ] do
+      resource :lift, only: :create
       resource :refusal, only: :create
     end
   end
