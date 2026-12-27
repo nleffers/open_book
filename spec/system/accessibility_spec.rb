@@ -76,6 +76,7 @@ RSpec.describe "Accessibility", type: :system do
       expect_accessible new_registration_path
       refuse "Sign up"
       expect_accessible
+      expect_accessible privacy_policy_path
       expect_accessible new_ticket_path
       refuse "Send"
       expect_accessible
