@@ -181,6 +181,39 @@ RSpec.describe "Comments", type: :request do
     end
   end
 
+  describe "a comment's buttons" do
+    let(:opening) { chapters(:opening) }
+    let!(:authors) { opening.comments.create!(body: "Mine", start_offset: 4, end_offset: 8) }
+    let!(:readers) { opening.comments.create!(readership: readerships(:reader), body: "Theirs", start_offset: 4, end_offset: 8) }
+
+    def buttons(comment)
+      Nokogiri::HTML5(response.body).css("#comment_#{comment.id}").css("summary, form > button, [data-report-link] a").map(&:text)
+    end
+
+    it "are only the ones the person looking can use" do
+      sign_in_as users(:one)
+      get project_draft_chapter_path(novel, 1, 1)
+      expect(buttons(authors)).to eq([ "Edit", "Delete" ])
+      expect(buttons(readers)).to eq([ "Report", "Ban" ])
+
+      sign_in_as users(:two)
+      get project_draft_chapter_path(novel, 1, 1)
+      expect(buttons(authors)).to eq([ "Agree", "Disagree", "Report" ])
+      expect(buttons(readers)).to eq([ "Edit", "Delete" ])
+
+      sign_in_as users(:four)
+      get posting_path(Posting.create!(chapter: opening))
+      expect([ authors, readers ].map { |comment| buttons(comment) }).to all(eq([ "Agree", "Disagree", "Report" ]))
+    end
+
+    it "are all there in a live update, which goes to everyone" do
+      [ authors, readers ].each do |comment|
+        html = ApplicationController.render(partial: "comments/comment", locals: { comment:, for_writer: false })
+        expect(Nokogiri::HTML5.fragment(html).css("summary, form > button, [data-report-link] a").map(&:text)).to eq([ "Agree", "Disagree", "Report", "Edit", "Delete" ])
+      end
+    end
+  end
+
   describe "posting too fast" do
     let(:cache) { ActiveSupport::Cache::MemoryStore.new }
 
