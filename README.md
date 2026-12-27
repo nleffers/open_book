@@ -127,6 +127,7 @@ Why things are built the way they are:
 - [0023. Trying emails again](docs/decisions/0023-retrying-emails.md)
 - [0024. Backups](docs/decisions/0024-backups.md)
 - [0025. Limiting one person's emails](docs/decisions/0025-limiting-emails.md)
+- [0026. Two-step sign-in for staff](docs/decisions/0026-two-step-sign-in.md)
 
 ## More
 

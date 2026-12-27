@@ -1,0 +1,18 @@
+<% content_for :title, "Set up two-step sign-in" %>
+
+<div class="mx-auto max-w-2xl">
+  <h1>Set up two-step sign-in</h1>
+  <p class="mt-8">This account can see things other people's can't, so signing in to it takes a code from an authenticator app as well as the password.</p>
+
+  <ol class="mt-6 list-decimal ml-6 space-y-6">
+    <li>
+      Scan this with your authenticator app, or <%= link_to "open it on this device", Current.user.otp_uri(@secret), class: "link" %>.
+      <div class="mt-4 w-56 max-w-full"><%= otp_qr_code(Current.user.otp_uri(@secret)) %></div>
+      <p class="mt-4 text-sm text-soft">Can't scan it? Type this key into the app: <code class="wrap-anywhere"><%= @secret.scan(/.{1,4}/).join(" ") %></code></p>
+    </li>
+    <li>
+      Type the code the app shows.
+      <%= render "second_steps/code", url: authenticator_path, button: "Finish" %>
+    </li>
+  </ol>
+</div>

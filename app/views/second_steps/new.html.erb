@@ -1,0 +1,8 @@
+<% content_for :title, "Enter your code" %>
+
+<div class="mx-auto max-w-2xl">
+  <h1>Enter your code</h1>
+  <p class="mt-8">Open your authenticator app and type the code it shows for Open Book.</p>
+  <%= render "second_steps/code", url: second_step_path, button: "Sign in", autofocus: true %>
+  <p class="mt-6 text-sm text-soft">Lost the app? Ask whoever runs Open Book to reset it.</p>
+</div>

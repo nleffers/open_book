@@ -36,7 +36,10 @@
         <%= link_to "Open Book", root_path, class: "font-serif font-medium text-xl" %>
 
         <div class="flex flex-wrap items-center gap-x-3 sm:gap-x-5 gap-y-2 text-sm">
-          <% if authenticated? && Current.user.support? %>
+          <% if authenticated? && Current.user.staff? && !Current.session.second_step_at? %>
+            <%# Only "Sign out", until they've done the second step. %>
+            <%= render "shared/account_menu" %>
+          <% elsif authenticated? && Current.user.support? %>
             <%= link_to "Tickets", support_tickets_path, class: "hover:text-accent" %>
             <%= link_to "Users", support_users_path, class: "hover:text-accent" %>
             <%= render "shared/account_menu" %>
