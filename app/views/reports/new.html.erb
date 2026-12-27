@@ -18,7 +18,7 @@
 
     <%= form_with url: { action: :create }, scope: :report, class: "mt-6" do |form| %>
       <%= form.label :note, "Anything the moderators should know? (optional)" %>
-      <%= form.text_area :note, rows: 5, class: "field mt-2" %>
+      <%= form.text_area :note, value: @note, rows: 5, class: "field mt-2" %>
       <%= form.submit "Report", class: "btn btn-primary mt-4" %>
     <% end %>
   <% end %>

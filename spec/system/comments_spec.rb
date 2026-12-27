@@ -121,6 +121,22 @@ RSpec.describe "Commenting on a passage", type: :system do
     expect(Comment.last).to have_attributes(start_offset: 4, end_offset: 8, body: "And why that week?")
   end
 
+  it "keeps what someone typed when they're posting too fast, so they can send it again" do
+    sign_in_as users(:two)
+    open opening
+    allow(CommentsController.cache_store).to receive(:increment).and_return(21, 1)
+    select_text "lamp"
+    fill_in "comment[body]", with: "Why twice?"
+    click_on "Comment"
+    expect(box).to have_css("[role=alert]", text: "Try again in a few minutes.")
+    expect(box).to have_field("comment[body]", with: "Why twice?")
+
+    click_on "Comment"
+    expect(box).to have_css("li", text: "Why twice?")
+    expect(box).to have_no_css("[role=alert]").and have_field("comment[body]", with: "")
+    expect(Comment.sole).to have_attributes(start_offset: 4, end_offset: 8)
+  end
+
   it "finds the same words again across paragraphs and formatting" do
     chapter = drafts(:first).chapters.create!(position: 3, viewable: true, title: "Third",
       body_html: "<p>The <em>keeper</em> climbed.</p>\n<p>At the top, <strong>the light</strong> was out.</p>")

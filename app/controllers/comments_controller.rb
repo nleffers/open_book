@@ -2,6 +2,8 @@
 # edit and delete their own.
 class CommentsController < ApplicationController
   include CommentedChapter
+  # By account, on every chapter together.
+  rate_limit to: 20, within: 3.minutes, only: :create, by: -> { Current.user.id }, with: :refuse_for_now
   before_action :set_readership
   before_action :set_own_comment, only: %i[ update destroy ]
 
@@ -9,9 +11,9 @@ class CommentsController < ApplicationController
     comment = @chapter.comments.build(comment_params.merge(readership: @readership))
 
     if comment.save
-      render turbo_stream: turbo_stream.replace("comment_form", partial: "comments/form", locals: { comment: Comment.new(start_offset: comment.start_offset, end_offset: comment.end_offset), url: form_url })
+      render_form Comment.new(start_offset: comment.start_offset, end_offset: comment.end_offset)
     else
-      render turbo_stream: turbo_stream.replace("comment_form", partial: "comments/form", locals: { comment: comment, url: form_url }), status: :unprocessable_content
+      render_form comment, status: :unprocessable_content
     end
   end
 
@@ -33,6 +35,17 @@ class CommentsController < ApplicationController
   end
 
   private
+    # With what they typed still in the form.
+    def refuse_for_now
+      comment = Comment.new(comment_params)
+      comment.errors.add(:base, "Try again in a few minutes.")
+      render_form comment, status: :too_many_requests
+    end
+
+    def render_form(comment, status: :ok)
+      render turbo_stream: turbo_stream.replace("comment_form", partial: "comments/form", locals: { comment:, url: form_url }), status:
+    end
+
     # The writer's comments have no readership.
     def set_own_comment
       @comment = @chapter.comments.undeleted.where(readership: @readership).find(params[:id])

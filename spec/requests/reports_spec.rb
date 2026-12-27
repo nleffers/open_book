@@ -80,6 +80,30 @@ RSpec.describe "Reporting a comment", type: :request do
     }.not_to change { [ Readership.count, Report.count ] }
   end
 
+  it "is refused after 10 in 3 minutes, by account, and keeps what they typed" do
+    # The test environment has no cache, so this gives the limit one.
+    cache = ActiveSupport::Cache::MemoryStore.new
+    allow(ApplicationController.cache_store).to receive(:increment) { |*args, **options| cache.increment(*args, **options) }
+    *first, last = Array.new(11) { comment_by(nil) }
+    sign_in_as users(:two)
+    first.each { |comment| post path(comment), params: { report: { note: "" } } }
+    expect(Report.count).to eq(10)
+
+    expect { post path(last), params: { report: { note: "Rude" } } }.not_to change { [ Report.count, ReportedComment.count ] }
+    expect(response).to have_http_status(:too_many_requests)
+    expect(html.at_css("#flash, [role=alert]").text).to include("Try again in a few minutes.")
+    expect(html.at_css("main textarea").text.strip).to eq("Rude")
+
+    travel 3.minutes + 1.second
+    expect { post path(last), params: { report: { note: "Rude" } } }.to change(Report, :count).by(1)
+
+    theirs = Array.new(11) { comment_by(readerships(:reader)) }
+    sign_in_as users(:one)
+    10.times { |i| post path(theirs[i]), params: { report: { note: "" } } }
+    sign_in_as users(:two)
+    expect { post path(comment_by(nil)), params: { report: { note: "" } } }.to change(Report, :count).by(1)
+  end
+
   it "has a link on the draft's comments page" do
     comment = comment_by(readerships(:reader))
     sign_in_as users(:one)
