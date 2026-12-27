@@ -83,6 +83,7 @@ RSpec.describe "Two-step sign-in", type: :request do
 
     it "accepts each code once, until 30 seconds after the app stops showing it" do
       travel_to Time.utc(2027, 1, 5, 12, 0, 15)
+      sign_in moderator
       shown = code(secret)
       travel_to Time.utc(2027, 1, 5, 12, 0, 59)
       enter shown
@@ -125,8 +126,9 @@ RSpec.describe "Two-step sign-in", type: :request do
       expect_no_way_in
 
       travel 25.hours
+      sign_in moderator
       enter code(secret)
-      expect(response).to redirect_to(moderation_root_url)
+      expect(response).to redirect_to(root_url)
     end
 
     it "can be reset from the console, which signs them out and has them set it up again" do

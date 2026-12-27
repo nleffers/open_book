@@ -156,10 +156,10 @@ RSpec.describe "The profile page", type: :request do
       patch profile_path, params: { user: { unconfirmed_email_address: "", password: "", password_confirmation: "", password_challenge: current, **fields } }
     end
 
-    it "changes the password, and signs out everywhere else" do
+    it "changes the password, and signs out everywhere else, which stops live updates there" do
       here = user.sessions.last
       user.sessions.create!
-      save password: new_password, password_confirmation: new_password
+      expect { save password: new_password, password_confirmation: new_password }.to have_enqueued_job(DisconnectJob).with(user)
       expect(response).to redirect_to(profile_path)
       expect(user.reload.authenticate(new_password)).to be_truthy
       expect(user.sessions).to eq([ here ])

@@ -75,6 +75,6 @@ given when a password is refused. It recommends allowing at least 64 characters.
   - **Unicode normalization:** passwords aren't normalized (NIST recommends NFC), so the same
     password won't match if a device sends an accented letter as one character one time and as a
     letter plus an accent mark another.
-- The session cookie is permanent (20 years), signed and HTTP-only, as the generator writes it. A
-  session lasts until the reader signs out or the row in `sessions` is deleted; nothing expires it.
+- The session cookie is signed and HTTP-only, as the generator writes it. It was permanent (20 years),
+  and nothing expired a session, until #134 made them end by themselves (record 0027).
 - Password reset sends email, which the app can't do yet (#12).

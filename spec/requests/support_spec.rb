@@ -96,6 +96,7 @@ RSpec.describe "Support", type: :request do
       end
 
       travel 24.hours + 1.minute
+      sign_in_as support
       get chapter_path
       expect(response).to have_http_status(:not_found)
     end

@@ -19,6 +19,11 @@ production: &production
     command: "Upload.clear_left_behind"
     schedule: every 10 minutes
 
+  # Deletes sign-ins that have ended by themselves, with the IP address and browser they kept.
+  delete_expired_sessions:
+    command: "Session.expired.delete_all"
+    schedule: every hour at minute 42
+
   # Emails the moderators, if any comments have been reported or bans appealed since the last time.
   email_moderators:
     command: "ModeratorEmail.deliver"
