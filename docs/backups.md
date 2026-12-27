@@ -75,9 +75,10 @@ If the server is new, follow `docs/servers.md` first, up to and including the de
 
 1. **Check the backup** as above, so you know it can be read before anything is replaced.
 2. **Make a backup of how things are now,** if the database still works.
-3. **Stop the app.** Postgres keeps running, and won't replace a database that's in use.
+3. **Note which version is running, then stop the app.** Postgres keeps running, and won't replace a database that's in use.
 
    ```
+   bin/kamal app version -d staging
    bin/kamal app stop -d staging
    ```
 
@@ -90,13 +91,16 @@ If the server is new, follow `docs/servers.md` first, up to and including the de
    ```
 
    No output from `pg_restore` means it worked. If it stops partway, run it again before starting the app.
-5. **Start the app.** It runs any migrations that are newer than the backup.
+5. **Start the app,** with the version from step 3. Without it, Kamal looks for the commit that's checked out on your Mac. The app runs any
+   migrations that are newer than the backup.
 
    ```
-   bin/kamal app start -d staging
+   bin/kamal app start -d staging --version <version>
    ```
 
 6. **Check it:** sign in and open a chapter.
+
+These steps were tried on staging on 2026-12-26. It was down for about 45 seconds.
 
 ## If a backup fails
 
