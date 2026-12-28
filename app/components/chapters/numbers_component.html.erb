@@ -1,7 +1,5 @@
-<%# locals: (chapters:, current:, draft:) -%>
-<%# The draft's chapters that this person can open, by number. "…" stands for the ones left out. %>
 <ol class="flex flex-wrap justify-center gap-1 text-sm">
-  <% chapter_number_groups(chapters, current).each do |shown, group| %>
+  <% groups.each do |shown, group| %>
     <% if shown %>
       <% group.each do |chapter| %>
         <li>

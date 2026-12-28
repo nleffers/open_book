@@ -31,13 +31,13 @@ class Readership < ApplicationRecord
   # Takes a removed reader off any of the project's pages they have open. Everything under the header is replaced, and with it
   # the page's other live updates.
   def broadcast_removal
-    broadcast_update_to self, targets: "main", partial: "readerships/removed"
+    broadcast_update_to self, targets: "main", renderable: Readerships::RemovedComponent.new(readership: self)
   end
 
   # The same for someone who's been banned, whose Open Mic pages go too.
   def broadcast_ban
     broadcast_removal
-    broadcast_update_to self, :bans, targets: "main", partial: "readerships/removed"
+    broadcast_update_to self, :bans, targets: "main", renderable: Readerships::RemovedComponent.new(readership: self)
   end
 
   # Emails can be turned off for this project, or for every project in the user's profile.

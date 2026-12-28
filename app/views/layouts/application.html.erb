@@ -52,7 +52,7 @@
           <% elsif authenticated? %>
             <%= link_to "Open Mic", postings_path, class: "hover:text-accent" %>
             <%= link_to "Report a problem", new_ticket_path, class: "hover:text-accent" %>
-            <%= render "notifications/bell", user: Current.user %>
+            <%= render Notifications::BellComponent.new(user: Current.user) %>
             <%= render "shared/account_menu", user: Current.user %>
           <% else %>
             <%= link_to "Report a problem", new_ticket_path, class: "hover:text-accent" %>
@@ -64,7 +64,7 @@
     </header>
 
     <main id="main" tabindex="-1" class="outline-none mx-auto max-w-5xl px-5 pt-12 pb-24">
-      <%= render "access_requests/banner", user: Current.user if authenticated? && !Current.user.staff? %>
+      <%= render AccessRequests::BannerComponent.new(user: Current.user) if authenticated? && !Current.user.staff? %>
 
       <% if alert = flash[:alert] %>
         <p class="message bg-alert text-on-alert mb-5 inline-block wrap-anywhere" id="alert" role="alert"><%= alert %></p>

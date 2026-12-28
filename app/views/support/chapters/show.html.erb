@@ -10,7 +10,7 @@
 
     <%# Support gets no copy guard, only a watermark, in case a screenshot of it gets out. %>
     <article class="mt-8 prose prose-lg prose-book max-w-none font-serif"><%= manuscript_html(@chapter.body_html) %></article>
-    <%= render "chapters/watermark", mark: "Support" %>
+    <%= render Chapters::WatermarkComponent.new(mark: "Support") %>
   </div>
 
   <section class="mt-12" id="comments">
