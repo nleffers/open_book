@@ -3,7 +3,7 @@
 <div class="mx-auto max-w-2xl">
   <h1>Confirm your email address</h1>
 
-  <%= render "shared/errors", record: @user, action: "your address from being confirmed" %>
+  <%= render ErrorsComponent.new(record: @user, action: "your address from being confirmed") %>
 
   <p class="mt-8">Enter the password you chose for <strong class="wrap-anywhere"><%= @user.email_address %></strong> to finish signing up.</p>
 

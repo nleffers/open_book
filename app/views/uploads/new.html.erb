@@ -4,7 +4,7 @@
   <p><%= link_to @project.title, @project, class: "link" %></p>
   <h1>Upload a manuscript</h1>
 
-  <%= render "shared/errors", record: @upload, action: "this file from being uploaded" %>
+  <%= render ErrorsComponent.new(record: @upload, action: "this file from being uploaded") %>
 
   <%= form_with model: [ @project, @upload ], data: { controller: "writing-form", action: "change->writing-form#update" } do |form| %>
     <div class="my-5">

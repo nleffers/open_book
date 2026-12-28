@@ -1,5 +1,5 @@
 <%# locals: (series:) -%>
-<%= render "shared/errors", record: series, action: "this series from being saved" %>
+<%= render ErrorsComponent.new(record: series, action: "this series from being saved") %>
 
 <%= form_with model: series do |form| %>
   <div class="my-5">

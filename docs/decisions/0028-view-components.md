@@ -17,7 +17,7 @@ That logic was in the template, and could only be tested by requesting a whole p
   the gem.
 - **It replaces the old rule instead of adding to it,** so there's one answer to where a piece of a page goes. ViewComponent's own advice
   is to use components in place of partials.
-- **The partials are replaced in three parts,** starting with comments. Until the last one is merged, the app has some of each.
+- **The 26 partials this covers were all replaced,** in three pull requests that started with comments.
 
 ## Alternatives considered
 

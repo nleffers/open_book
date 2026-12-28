@@ -3,7 +3,7 @@
 <div class="mx-auto max-w-2xl">
   <h1>Confirm your email address</h1>
 
-  <%= render "shared/errors", record: @user, action: "this address from being confirmed" %>
+  <%= render ErrorsComponent.new(record: @user, action: "this address from being confirmed") %>
 
   <p class="mt-8">Use <strong><%= @email_address %></strong> for your Open Book account? You'll sign in with it, and emails will go there.</p>
   <%= button_to "Confirm", email_confirmation_path(params[:token]), method: :patch, class: "btn btn-primary mt-4" %>

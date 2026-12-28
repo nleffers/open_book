@@ -38,22 +38,22 @@
         <div class="flex flex-wrap items-center gap-x-3 sm:gap-x-5 gap-y-2 text-sm">
           <% if authenticated? && Current.user.staff? && !Current.session.second_step_at? %>
             <%# Only "Sign out", until they've done the second step. %>
-            <%= render "shared/account_menu", user: Current.user %>
+            <%= render AccountMenuComponent.new(user: Current.user) %>
           <% elsif authenticated? && Current.user.support? %>
             <%= link_to "Tickets", support_tickets_path, class: "hover:text-accent" %>
             <%= link_to "Users", support_users_path, class: "hover:text-accent" %>
-            <%= render "shared/account_menu", user: Current.user %>
+            <%= render AccountMenuComponent.new(user: Current.user) %>
           <% elsif authenticated? && Current.user.moderator? %>
             <% open_reports = ReportedComment.unclosed.count %>
             <%= link_to open_reports.zero? ? "Reports" : "Reports (#{open_reports})", moderation_reported_comments_path, class: "hover:text-accent" %>
             <% appeals = Ban.by_moderators.with_appeal_waiting.count %>
             <%= link_to appeals.zero? ? "Appeals" : "Appeals (#{appeals})", moderation_bans_path, class: "hover:text-accent" %>
-            <%= render "shared/account_menu", user: Current.user %>
+            <%= render AccountMenuComponent.new(user: Current.user) %>
           <% elsif authenticated? %>
             <%= link_to "Open Mic", postings_path, class: "hover:text-accent" %>
             <%= link_to "Report a problem", new_ticket_path, class: "hover:text-accent" %>
             <%= render Notifications::BellComponent.new(user: Current.user) %>
-            <%= render "shared/account_menu", user: Current.user %>
+            <%= render AccountMenuComponent.new(user: Current.user) %>
           <% else %>
             <%= link_to "Report a problem", new_ticket_path, class: "hover:text-accent" %>
             <%= link_to "Sign in", new_session_path, class: "hover:text-accent" %>
