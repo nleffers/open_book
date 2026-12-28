@@ -27,10 +27,10 @@
                 <strong>Author</strong>
               <% end %>
               on <q class="italic"><%= @chapter.passage(comment.start_offset, comment.end_offset) %></q>
-              <%= render "comments/time", comment: comment %>
+              <%= render Comments::TimeComponent.new(comment:) %>
             </p>
-            <%= render (comment.deleted? ? "comments/deleted" : "comments/body"), comment: comment %>
-            <div class="text-sm"><%= render "comments/votes", comment: comment, for_support: true %></div>
+            <%= render (comment.deleted? ? Comments::DeletedComponent : Comments::BodyComponent).new(comment:) %>
+            <div class="text-sm"><%= render Comments::VotesComponent.new(comment:, for_support: true) %></div>
           </li>
         <% end %>
       </ul>

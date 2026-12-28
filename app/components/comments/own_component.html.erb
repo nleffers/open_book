@@ -1,6 +1,3 @@
-<%# locals: (comment:, posting: nil) -%>
-<%# Edit and Delete, for whoever wrote the comment. While the form is open, it takes the place of the comment's text. %>
-<% url = comment_path_for(comment, posting) %>
 <div class="mt-1 flex flex-wrap items-start gap-2 text-xs">
   <%= tag.details class: "open:w-full", open: comment.errors.any?, data: { action: "toggle->passage#edit" } do %>
     <summary class="btn-comment">Edit</summary>

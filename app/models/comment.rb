@@ -23,9 +23,9 @@ class Comment < ApplicationRecord
   validate :not_too_many_overlapping_passages, on: :create, if: -> { chapter && errors.none? }
 
   after_create_commit do
-    broadcast_append_later_to chapter, :writer, target: "comments", locals: { for_writer: true }
-    broadcast_append_later_to chapter, :readers, target: "comments", locals: { for_writer: false }
-    broadcast_append_later_to chapter, :open_mic, target: "comments", locals: { for_writer: false, posting: chapter.posting } if chapter.posting
+    broadcast_append_later_to chapter, :writer, target: "comments", renderable: live_component(for_writer: true)
+    broadcast_append_later_to chapter, :readers, target: "comments", renderable: live_component(for_writer: false)
+    broadcast_append_later_to chapter, :open_mic, target: "comments", renderable: live_component(for_writer: false, posting: chapter.posting) if chapter.posting
   end
 
   after_create_commit :tell_the_writer, if: :readership
@@ -34,9 +34,9 @@ class Comment < ApplicationRecord
   after_update_commit do
     audiences.each do |audience|
       if deleted?
-        broadcast_update_later_to chapter, audience, targets: class_for(:content), partial: "comments/deleted"
+        broadcast_update_later_to chapter, audience, targets: class_for(:content), renderable: Comments::DeletedComponent.render_later(comment: self)
       else
-        broadcast_update_later_to chapter, audience, targets: class_for(:body), partial: "comments/body"
+        broadcast_update_later_to chapter, audience, targets: class_for(:body), renderable: Comments::BodyComponent.render_later(comment: self)
       end
     end
   end
@@ -87,7 +87,7 @@ class Comment < ApplicationRecord
 
   # Sends the writer's page the comment's new votes.
   def broadcast_votes
-    broadcast_update_later_to chapter, :writer, targets: class_for(:votes), partial: "comments/votes"
+    broadcast_update_later_to chapter, :writer, targets: class_for(:votes), renderable: Comments::VotesComponent.render_later(comment: self)
   end
 
   private
@@ -96,6 +96,11 @@ class Comment < ApplicationRecord
     def tell_the_writer
       draft.project.writer.update_bell
       NotificationsMailer.unread_comments(draft).deliver_later if draft.comments.unread.minimum(:id) == id
+    end
+
+    # For a live update, which is rendered later, in a job.
+    def live_component(**)
+      Comments::CommentComponent.render_later(comment: self, live: true, **)
     end
 
     # The pages the comment is on.

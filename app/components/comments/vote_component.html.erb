@@ -1,8 +1,6 @@
-<%# locals: (comment:, vote:, posting: nil) -%>
-<%# A reader's Agree and Disagree buttons. The one they chose is pressed, and pressing it again takes it back. %>
 <div class="mt-1 flex gap-2">
   <% { true => "Agree", false => "Disagree" }.each do |agree, label| %>
-    <% chosen = vote&.agree == agree %>
+    <% chosen = chosen?(agree) %>
     <%= button_to label, vote_path_for(comment, posting), method: (chosen ? :delete : :patch), params: (chosen ? {} : { vote: { agree: agree } }), aria: { pressed: chosen },
           class: "btn-comment aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent" %>
   <% end %>

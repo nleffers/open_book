@@ -6,7 +6,7 @@
 
   <div class="panel mt-6">
     <p class="text-sm text-soft"><strong><%= @comment.commenter_name %></strong></p>
-    <%= render "comments/body", comment: @comment %>
+    <%= render Comments::BodyComponent.new(comment: @comment) %>
   </div>
 
   <% if @reported %>

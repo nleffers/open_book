@@ -1,0 +1,6 @@
+<% votes_by_side.each do |side, votes| %>
+  <p class="mt-1 text-soft">
+    <strong><%= votes.size %> <%= side %>:</strong>
+    <%= voter_names(votes) %>
+  </p>
+<% end %>

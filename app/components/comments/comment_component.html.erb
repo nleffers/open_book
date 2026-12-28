@@ -1,0 +1,25 @@
+<li id="<%= dom_id(comment) %>" class="<%= dom_id(comment) %> py-2 border-t border-line first:border-t-0" data-passage-target="comment" data-start-offset="<%= comment.start_offset %>" data-end-offset="<%= comment.end_offset %>" data-readership-id="<%= comment.readership_id %>">
+  <p class="text-soft">
+    <%= render Comments::CommenterComponent.new(comment:, for_writer:) %>
+    <%= render Comments::TimeComponent.new(comment:) %>
+  </p>
+  <div class="<%= dom_id(comment, :content) %> group/comment">
+    <% if comment.deleted? %>
+      <%= render Comments::DeletedComponent.new(comment:) %>
+    <% else %>
+      <% if unread? %>
+        <span data-passage-target="unread" hidden></span>
+      <% end %>
+      <div class="<%= dom_id(comment, :body) %> group-has-[details[open]]/comment:hidden"><%= render Comments::BodyComponent.new(comment:) %></div>
+      <% if for_writer %>
+        <div class="<%= dom_id(comment, :votes) %> text-xs"><%= render Comments::VotesComponent.new(comment:) %></div>
+      <% elsif !own? %>
+        <div class="<%= dom_id(comment, :vote) %>" data-vote-buttons><%= render Comments::VoteComponent.new(comment:, vote: comment.vote_by(viewer), posting:) %></div>
+      <% end %>
+      <%= render Comments::ReportComponent.new(comment:, for_writer:, posting:) unless own? %>
+      <% if own_buttons? %>
+        <div class="<%= dom_id(comment, :own) %>" data-own-buttons><%= render Comments::OwnComponent.new(comment:, posting:) %></div>
+      <% end %>
+    <% end %>
+  </div>
+</li>
