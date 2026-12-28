@@ -1,5 +1,5 @@
 <% content_for :title, @project.title %>
-<%= render "readerships/live", readership: @readership if @readership %>
+<%= render Readerships::LiveComponent.new(readership: @readership) if @readership %>
 
 <h1><%= @project.title %></h1>
 <p class="mt-1 text-soft">by <%= @project.writer.pen_name_or_name %></p>

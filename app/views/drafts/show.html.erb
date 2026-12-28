@@ -1,5 +1,5 @@
 <% content_for :title, "#{@project.title}, draft #{@draft.number}" %>
-<%= render "readerships/live", readership: @readership if @readership %>
+<%= render Readerships::LiveComponent.new(readership: @readership) if @readership %>
 
 <div class="mx-auto max-w-3xl">
   <p><%= link_to @project.title, @project, class: "link" %></p>

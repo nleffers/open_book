@@ -1,5 +1,5 @@
 <% content_for :title, "#{@chapter.display_title}, #{@project.title}" %>
-<%= render "readerships/live", readership: @readership if @readership %>
+<%= render Readerships::LiveComponent.new(readership: @readership) if @readership %>
 <%= turbo_stream_from @chapter, (@readership ? :readers : :writer), channel: CommentsChannel, data: { page: request.request_id } %>
 <%# Opening a chapter marks it as read, and Turbo would open it as soon as the pointer is over its link. %>
 <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-x-8" data-turbo-prefetch="false" data-controller="reader"
@@ -14,7 +14,7 @@
 
   <% if @chapters.many? %>
     <nav aria-label="<%= @draft.unit.pluralize.capitalize %>" class="mb-6 lg:col-start-1 lg:row-start-1">
-      <%= render "chapters/numbers", chapters: @chapters, current: @chapter, draft: @draft %>
+      <%= render Chapters::NumbersComponent.new(chapters: @chapters, current: @chapter, draft: @draft) %>
     </nav>
   <% end %>
 
@@ -25,7 +25,7 @@
     <% end %>
 
     <%= render Comments::PassagesComponent.new(chapter: @chapter, comments: @comments, readership: @readership) %>
-    <%= render "chapters/watermark", mark: @readership.pseudonym if @readership %>
+    <%= render Chapters::WatermarkComponent.new(mark: @readership.pseudonym) if @readership %>
   </div>
 
   <% if @chapters.many? %>
@@ -35,7 +35,7 @@
         <%= link_to "←\u00A0#{@previous.display_title}", project_draft_chapter_path(@project, @draft.number, @previous.position), rel: "prev", class: "link col-start-1 row-start-2 justify-self-start wrap-anywhere md:row-start-1" %>
       <% end %>
       <div class="col-span-2 row-start-1 md:col-span-1 md:col-start-2">
-        <%= render "chapters/numbers", chapters: @chapters, current: @chapter, draft: @draft %>
+        <%= render Chapters::NumbersComponent.new(chapters: @chapters, current: @chapter, draft: @draft) %>
       </div>
       <% if @next %>
         <%= link_to "#{@next.display_title}\u00A0→", project_draft_chapter_path(@project, @draft.number, @next.position), rel: "next", class: "link col-start-2 row-start-2 justify-self-end text-right wrap-anywhere md:col-start-3 md:row-start-1" %>
@@ -43,5 +43,5 @@
     </nav>
   <% end %>
 
-  <%= render "chapters/reader", chapter: @chapter, draft: @draft, readership: @readership, previous_chapter: @previous, next_chapter: @next %>
+  <%= render Chapters::ReaderComponent.new(chapter: @chapter, draft: @draft, readership: @readership, previous_chapter: @previous, next_chapter: @next) %>
 </div>

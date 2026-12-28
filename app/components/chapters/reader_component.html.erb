@@ -1,7 +1,3 @@
-<%# locals: (chapter:, draft:, readership:, previous_chapter:, next_chapter:) -%>
-<%# The chapter on its own, filling the screen. reader_controller.js opens it, and copies the chapter's text in without its comments.
-    On a computer it scrolls down, with black on both sides. On a phone or tablet (pointer-coarse) it's in pages to swipe through.
-    A reader gets the copy guard and their watermark here too. It's never printed, so the writer's printer gets the page itself. %>
 <%= tag.dialog class: "reader print:hidden", aria: { labelledby: "reader_title" },
       data: { reader_target: "dialog", controller: ("no-copy" if readership), action: "close->reader#closed #{"copy->no-copy#cancel contextmenu->no-copy#cancel" if readership}" } do %>
   <button type="button" class="absolute top-2 right-2 pointer-fine:right-6 z-1 rounded-md border border-line bg-raised p-2 cursor-pointer hover:bg-quiet" aria-label="Close" data-action="reader#close">
@@ -19,10 +15,10 @@
       <% if previous_chapter || next_chapter %>
         <nav aria-label="Previous and next <%= draft.unit.pluralize %>" class="mt-12 flex justify-between gap-6 break-inside-avoid">
           <% if previous_chapter %>
-            <%= link_to "←\u00A0#{previous_chapter.display_title}", project_draft_chapter_path(draft.project, draft.number, previous_chapter.position), rel: "prev", class: "link min-w-0 wrap-anywhere" %>
+            <%= link_to "←\u00A0#{previous_chapter.display_title}", path_to(previous_chapter), rel: "prev", class: "link min-w-0 wrap-anywhere" %>
           <% end %>
           <% if next_chapter %>
-            <%= link_to "#{next_chapter.display_title}\u00A0→", project_draft_chapter_path(draft.project, draft.number, next_chapter.position), rel: "next", class: "link ml-auto min-w-0 text-right wrap-anywhere" %>
+            <%= link_to "#{next_chapter.display_title}\u00A0→", path_to(next_chapter), rel: "next", class: "link ml-auto min-w-0 text-right wrap-anywhere" %>
           <% end %>
         </nav>
       <% end %>
@@ -31,7 +27,7 @@
 
   <% if readership %>
     <div class="absolute inset-0 mx-auto max-w-3xl pointer-coarse:max-w-none pointer-events-none">
-      <%= render "chapters/watermark", mark: readership.pseudonym, id: "reader_watermark" %>
+      <%= render Chapters::WatermarkComponent.new(mark: readership.pseudonym, id: "reader_watermark") %>
     </div>
   <% end %>
 <% end %>

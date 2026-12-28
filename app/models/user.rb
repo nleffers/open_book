@@ -96,7 +96,7 @@ class User < ApplicationRecord
   # Replaces every page they have open, then ends its live updates. Their sessions have to be gone first, or it would connect again.
   # Disconnecting waits a few seconds, because it can overtake the new page and leave them on the old one.
   def close_pages
-    broadcast_update_to self, :notifications, targets: "main", partial: "bans/signed_out", locals: {}
+    broadcast_update_to self, :notifications, targets: "main", renderable: Bans::SignedOutComponent.new
     DisconnectJob.set(wait: 5.seconds).perform_later(self)
   end
 
@@ -140,7 +140,7 @@ class User < ApplicationRecord
 
   # Shows the new count in the header of any page they have open.
   def update_bell
-    broadcast_replace_later_to self, :notifications, target: "notification_bell", partial: "notifications/bell", locals: { user: self }
+    broadcast_replace_later_to self, :notifications, target: "notification_bell", renderable: Notifications::BellComponent.render_later(user: self)
   end
 
   # False if another account has taken the address since.
