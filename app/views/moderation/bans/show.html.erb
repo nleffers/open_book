@@ -15,6 +15,6 @@
     </p>
   <% end %>
 
-  <%= render "bans/ban", ban: @ban, lift_url: moderation_ban_lift_path(@ban), refusal_url: moderation_ban_refusal_path(@ban),
-        refusal_question: ("Turn down the appeal? Their #{pluralize(@hidden_projects, "project")} will be deleted for good a day later, unless you lift the ban before then." if @hidden_projects.positive?) %>
+  <%= render Bans::DetailsComponent.new(ban: @ban, lift_url: moderation_ban_lift_path(@ban), refusal_url: moderation_ban_refusal_path(@ban),
+        refusal_question: ("Turn down the appeal? Their #{pluralize(@hidden_projects, "project")} will be deleted for good a day later, unless you lift the ban before then." if @hidden_projects.positive?)) %>
 </div>

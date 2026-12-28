@@ -3,7 +3,7 @@
 <div class="mx-auto max-w-2xl">
   <h1>Sign up</h1>
 
-  <%= render "shared/errors", record: @user, action: "this account from being created" %>
+  <%= render ErrorsComponent.new(record: @user, action: "this account from being created") %>
 
   <%= form_with model: @user, url: registration_path do |form| %>
     <%= hidden_field_tag :invitation, params[:invitation], id: nil if params[:invitation] %>

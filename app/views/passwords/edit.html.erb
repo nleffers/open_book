@@ -3,7 +3,7 @@
 <div class="mx-auto max-w-2xl">
   <h1>Update your password</h1>
 
-  <%= render "shared/errors", record: @user, action: "your password from being changed" %>
+  <%= render ErrorsComponent.new(record: @user, action: "your password from being changed") %>
 
   <%= form_with url: password_path(params[:token]), method: :put do |form| %>
     <%= render "passwords/fields", form:, label: "New password" %>

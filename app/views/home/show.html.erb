@@ -7,12 +7,12 @@
     <h2>Writing</h2>
     <%= link_to "New project", new_project_path, class: "btn btn-primary" %>
   </div>
-  <%= render "projects", projects: @writing, none: "You haven't written any projects yet." %>
+  <%= render Projects::BookshelfComponent.new(projects: @writing, none: "You haven't written any projects yet.") %>
 </section>
 
 <section class="mt-12">
   <h2>Reading</h2>
-  <%= render "projects", projects: @reading, none: "Nobody has shared a project with you yet." %>
+  <%= render Projects::BookshelfComponent.new(projects: @reading, none: "Nobody has shared a project with you yet.") %>
 </section>
 
 <section class="mt-12">

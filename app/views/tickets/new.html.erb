@@ -4,7 +4,7 @@
   <h1>Report a problem</h1>
   <p class="mt-2 text-soft">Tell support what went wrong. They'll answer by email.</p>
 
-  <%= render "shared/errors", record: @ticket, action: "this from being sent" %>
+  <%= render ErrorsComponent.new(record: @ticket, action: "this from being sent") %>
 
   <%= form_with model: @ticket, class: "mt-8" do |form| %>
     <% unless authenticated? %>

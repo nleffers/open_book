@@ -1,5 +1,5 @@
 <%# locals: (posting:, url:, pen_name:) -%>
-<%= render "shared/errors", record: posting, action: "this posting from being saved" %>
+<%= render ErrorsComponent.new(record: posting, action: "this posting from being saved") %>
 
 <%= form_with model: posting, url: do |form| %>
   <div class="my-5">

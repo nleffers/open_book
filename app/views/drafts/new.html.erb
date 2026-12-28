@@ -4,7 +4,7 @@
   <p><%= link_to @project.title, @project, class: "link" %></p>
   <h1>Paste a draft</h1>
 
-  <%= render "shared/errors", record: @draft, action: "this draft from being saved" %>
+  <%= render ErrorsComponent.new(record: @draft, action: "this draft from being saved") %>
 
   <%= form_with model: @draft, url: project_drafts_path(@project), data: { controller: "paste", action: "paste#submit" } do |form| %>
     <%= form.hidden_field :manuscript, value: nil, data: { paste_target: "manuscript" } %>
