@@ -40,6 +40,7 @@ writer's account with a project already in it, without signing up. The demo can'
 - **Postgres 18** for everything stored: data, background jobs, cache and live updates, through
   Solid Queue, Solid Cache and Solid Cable
 - **Hotwire** (Turbo and Stimulus) with import maps, and **Tailwind CSS**
+- **ViewComponent** for the reusable pieces of a page
 - **Kamal** for deploys, run from GitHub Actions
 - **RSpec** for tests
 
@@ -129,6 +130,7 @@ Why things are built the way they are:
 - [0025. Limiting one person's emails](docs/decisions/0025-limiting-emails.md)
 - [0026. Two-step sign-in for staff](docs/decisions/0026-two-step-sign-in.md)
 - [0027. Expiring sign-ins](docs/decisions/0027-expiring-sign-ins.md)
+- [0028. ViewComponent for the pieces of a page](docs/decisions/0028-view-components.md)
 
 ## More
 

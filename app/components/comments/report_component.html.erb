@@ -1,5 +1,3 @@
-<%# locals: (comment:, for_writer:, posting: nil) -%>
-<%# What can be done about someone else's comment. Everyone can report it, and the writer can ban the reader who made it. %>
 <p class="mt-1 flex gap-3 text-xs" data-report-link>
   <%= link_to "Report", report_path_for(comment, posting), class: "link" %>
   <% if for_writer && comment.readership %>

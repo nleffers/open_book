@@ -208,7 +208,7 @@ RSpec.describe "Comments", type: :request do
 
     it "are all there in a live update, which goes to everyone" do
       [ authors, readers ].each do |comment|
-        html = ApplicationController.render(partial: "comments/comment", locals: { comment:, for_writer: false })
+        html = ApplicationController.render(Comments::CommentComponent.new(comment:, for_writer: false, live: true), layout: false)
         expect(Nokogiri::HTML5.fragment(html).css("summary, form > button, [data-report-link] a").map(&:text)).to eq([ "Agree", "Disagree", "Report", "Edit", "Delete" ])
       end
     end

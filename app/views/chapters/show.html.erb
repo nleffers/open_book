@@ -24,7 +24,7 @@
       <p class="mt-2 text-sm text-accent font-semibold"><%= @whats_new %> since draft <%= @earlier_draft.number %></p>
     <% end %>
 
-    <%= render "comments/passages", chapter: @chapter, comments: @comments, readership: @readership %>
+    <%= render Comments::PassagesComponent.new(chapter: @chapter, comments: @comments, readership: @readership) %>
     <%= render "chapters/watermark", mark: @readership.pseudonym if @readership %>
   </div>
 

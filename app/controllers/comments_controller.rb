@@ -21,7 +21,7 @@ class CommentsController < ApplicationController
   def update
     if @comment.update(params.expect(comment: [ :body ]))
       render turbo_stream: [
-        turbo_stream.update_all(".#{helpers.dom_id(@comment, :body)}", partial: "comments/body", locals: { comment: @comment }),
+        turbo_stream.update_all(".#{helpers.dom_id(@comment, :body)}", Comments::BodyComponent.new(comment: @comment)),
         own_buttons
       ]
     else
@@ -31,7 +31,7 @@ class CommentsController < ApplicationController
 
   def destroy
     @comment.remove!
-    render turbo_stream: turbo_stream.update_all(".#{helpers.dom_id(@comment, :content)}", partial: "comments/deleted", locals: { comment: @comment })
+    render turbo_stream: turbo_stream.update_all(".#{helpers.dom_id(@comment, :content)}", Comments::DeletedComponent.new(comment: @comment))
   end
 
   private
@@ -52,7 +52,7 @@ class CommentsController < ApplicationController
     end
 
     def own_buttons
-      turbo_stream.update_all(".#{helpers.dom_id(@comment, :own)}", partial: "comments/own", locals: { comment: @comment, posting: @posting })
+      turbo_stream.update_all(".#{helpers.dom_id(@comment, :own)}", Comments::OwnComponent.new(comment: @comment, posting: @posting))
     end
 
     def comment_params

@@ -13,19 +13,19 @@
       <% @comments.each do |comment| %>
         <li class="py-4">
           <div class="text-sm text-soft">
-            <%= render "comments/commenter", comment: comment, for_writer: true %>
+            <%= render Comments::CommenterComponent.new(comment:, for_writer: true) %>
             <% if comment.unread? %>
               <span class="text-accent font-semibold">Unread</span>
             <% end %>
-            <%= render "comments/time", comment: comment %>
+            <%= render Comments::TimeComponent.new(comment:) %>
           </div>
           <p class="mt-1">
             <%= link_to comment_page_path_for(comment, nil), class: "link" do %>
               <%= comment.chapter.display_title %>: <q class="font-serif italic"><%= truncate(comment.chapter.passage(comment.start_offset, comment.end_offset).squish, length: 200, separator: " ", omission: "…") %></q>
             <% end %>
           </p>
-          <%= render "comments/body", comment: comment %>
-          <%= render "comments/report", comment: comment, for_writer: true %>
+          <%= render Comments::BodyComponent.new(comment:) %>
+          <%= render Comments::ReportComponent.new(comment:, for_writer: true) %>
         </li>
       <% end %>
     </ul>

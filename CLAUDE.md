@@ -16,12 +16,14 @@
 
 1. Pages don't query the database (`where`, `count`, `exists?` and so on). The controller does, and the page shows what it's
    given. The header and support's banner are the exceptions, because they're on every page.
-2. Anything a page has to work out goes in a helper, or in the model if it's a fact about the record. For example, where a
-   comment's buttons go is in `CommentsHelper`, and whether an invite has expired is `Invitation#expired?`.
-3. A partial only uses what it's passed, and its first line says what that is: `<%# locals: (comment:, posting: nil) -%>`. Rails
-   then raises an error if something is missing or misspelled. Kaminari's partials are the gem's own, so they don't have one.
-4. Markup used more than once becomes a partial. Something that's styled the same way three or more times, such as a button or a
-   list, gets a class in `application.css`.
+2. A reusable piece of a page is a component in `app/components`, named for what it shows, such as `Comments::VotesComponent`.
+   Markup used more than once becomes one. It only uses what it's passed, and its spec checks what it renders.
+3. Anything a component works out goes in its class. Anything a page works out goes in a helper, and so does anything several
+   components share, such as where a comment's buttons go (`CommentsHelper`). A fact about the record goes in the model, such as
+   `Invitation#expired?`.
+4. The only partials are forms, parts of forms, and Kaminari's. The first line of ours says what it's passed:
+   `<%# locals: (form:, label: "Password") -%>`. Rails then raises an error if something is missing or misspelled.
+5. Something that's styled the same way three or more times, such as a button or a list, gets a class in `application.css`.
 
 ## Where code goes
 

@@ -23,21 +23,6 @@ module CommentsHelper
     posting ? posting_path(posting, anchor:) : project_draft_chapter_path(*place_of(comment.chapter), anchor:)
   end
 
-  # Where the writer's page says which comments have been read. The demo's always stay unread.
-  def read_comments_path_for(chapter, readership)
-    project_draft_chapter_read_comments_path(*place_of(chapter)) unless readership || chapter.draft.project.writer.demo?
-  end
-
-  # Who voted. To the writer, a reader from Open Mic is only their pseudonym. Support sees everyone's email address.
-  def voter_names(votes, for_support:)
-    votes.map { |vote|
-      reader = vote.readership
-      email_address = reader.user&.email_address if for_support || !reader.open_mic
-      email_address ||= "a deleted account" if for_support
-      email_address ? "#{reader.pseudonym} (#{email_address})" : reader.pseudonym
-    }.join(", ")
-  end
-
   private
     def place_of(chapter)
       [ chapter.draft.project, chapter.draft.number, chapter.position ]

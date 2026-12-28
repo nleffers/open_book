@@ -1,9 +1,6 @@
-<%# locals: (chapter:, comments:, readership:, posting: nil) -%>
-<%# A chapter's text and the comments on it, for the chapter's own page and Open Mic's, which passes its posting. The writer
-    has no readership. A reader gets the copy guard. %>
 <%# Comments stay hidden until someone hovers over (or taps) a highlighted passage, or selects some text. The list of passages is for the
     keyboard and screen readers, and passage_controller.js fills it in. %>
-<div class="group/chapter relative" data-controller="passage words" data-passage-read-url-value="<%= read_comments_path_for(chapter, readership) %>" data-passage-max-overlapping-value="<%= Comment::MAX_OVERLAPPING_PASSAGES %>" data-passage-viewer-value="<%= readership&.id %>"
+<div class="group/chapter relative" data-controller="passage words" data-passage-read-url-value="<%= read_comments_path %>" data-passage-max-overlapping-value="<%= Comment::MAX_OVERLAPPING_PASSAGES %>" data-passage-viewer-value="<%= readership&.id %>"
   data-action="selectionchange@document->passage#select keydown.esc@document->passage#close mousedown@document->passage#closeIfOutside words:chosen->passage#chosen
     turbo:submit-start->passage#sending turbo:before-stream-render@document->passage#keepFocus">
   <ul class="sr-only" aria-label="Passages with comments" data-passage-target="passages"></ul>
@@ -24,7 +21,7 @@
 
   <%# Every comment on the chapter, for the box to show the ones on a passage. New ones are added here live. %>
   <ul id="comments" hidden>
-    <%= render comments, for_writer: readership.nil?, viewer: readership, posting: posting %>
+    <%= render Comments::CommentComponent.with_collection(comments, for_writer: readership.nil?, viewer: readership, posting:) %>
   </ul>
 
   <div class="absolute z-10 w-80 max-w-full flex flex-col rounded-md border border-line bg-raised shadow-lg text-sm" role="dialog" aria-label="Comments" tabindex="-1"

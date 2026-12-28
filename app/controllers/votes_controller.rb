@@ -28,6 +28,6 @@ class VotesController < ApplicationController
 
     # Only to the reader who pressed it. Every copy of the comment on their page has the class, so the open box updates too.
     def render_buttons(vote)
-      render turbo_stream: turbo_stream.update_all(".#{helpers.dom_id(@comment, :vote)}", partial: "comments/vote", locals: { comment: @comment, vote: vote, posting: @posting })
+      render turbo_stream: turbo_stream.update_all(".#{helpers.dom_id(@comment, :vote)}", Comments::VoteComponent.new(comment: @comment, vote:, posting: @posting))
     end
 end

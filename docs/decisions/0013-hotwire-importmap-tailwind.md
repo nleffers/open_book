@@ -24,7 +24,7 @@ has a project of its own. This front end was decided on Dec 16.
 
 **Live comments use two streams per chapter:** one for the writer, whose comments show who wrote them,
 and one for readers, whose comments show only pseudonyms. A comment is rendered once for each, in a
-background job where nobody is signed in, so the partial is told which audience it's for instead of
+background job where nobody is signed in, so the component is told which audience it's for instead of
 looking at who's signed in.
 
 **Subscribing goes through `CommentsChannel`,** a subclass of Turbo's channel that also checks the
