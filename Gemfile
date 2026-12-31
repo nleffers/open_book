@@ -30,7 +30,7 @@ gem "rotp", "~> 6.4"
 gem "rqrcode", "~> 3.2"
 
 # Reads zipped Scrivener projects [https://github.com/rubyzip/rubyzip]
-gem "rubyzip", "~> 3.7", require: "zip"
+gem "rubyzip", "~> 3.10", require: "zip"
 
 # Pagination, such as Open Mic's list [https://github.com/kaminari/kaminari]
 gem "kaminari", "~> 1.3"
