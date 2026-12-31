@@ -91,5 +91,5 @@ group :test do
   gem "axe-core-rspec", "~> 4.14"
 
   # Stops specs from making real HTTP requests, and stubs the ones they expect [https://github.com/bblimke/webmock]
-  gem "webmock", "~> 5.1"
+  gem "webmock", "~> 6.0"
 end
